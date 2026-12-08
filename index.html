@@ -270,12 +270,12 @@
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 318px 1fr;
+      grid-template-columns: clamp(305px, 21vw, 370px) 1fr;
       gap: 12px;
       padding: 10px 14px 10px;
-      max-width: 1600px;
+      max-width: none;
       width: 100%;
-      margin: 0 auto;
+      margin: 0;
     }
 
     @media (max-width: 1024px) {
@@ -2204,7 +2204,63 @@
       return best;
     }
 
-    // ===== CARGA DE ARCHIVOS EXCEL / CSV =====
+    // ===== CARGA DE ARCHIVOS EXCEL / CSV (LOCAL O DESDE GITHUB PAGES) =====
+    function ingestCsvText(text, filename, shouldOpenModal = true) {
+      const matrix = parseCsvToMatrix(text);
+      const tbl = extractSheetTable(matrix);
+      if (!tbl.rows.length) {
+        if (shouldOpenModal) alert('El archivo CSV no contiene filas con datos.');
+        return false;
+      }
+      const autoMap = detectColumnsForSheet(tbl.headers, tbl.rows);
+      loadedWorkbookState = {
+        filename,
+        sheets: [{ name: 'CSV', headers: tbl.headers, rows: tbl.rows, autoMap }],
+        activeSheetIdx: 0
+      };
+      populateMapperControls(0);
+      executeCrossRefAndProcess(0, autoMap);
+      if (shouldOpenModal) openModal('dbModal');
+      return true;
+    }
+
+    function ingestExcelBuffer(arrayBuffer, filename, shouldOpenModal = true) {
+      if (typeof XLSX === 'undefined') {
+        if (shouldOpenModal) alert('No se pudo cargar SheetJS para leer Excel. Puedes subir un archivo CSV.');
+        return false;
+      }
+      try {
+        const wb = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array', cellDates: true });
+        const sheetsParsed = wb.SheetNames.map(name => {
+          const matrix = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '' });
+          const tbl = extractSheetTable(matrix);
+          const autoMap = detectColumnsForSheet(tbl.headers, tbl.rows);
+          return { name, headers: tbl.headers, rows: tbl.rows, autoMap };
+        }).filter(s => s.rows.length > 0);
+
+        if (!sheetsParsed.length) {
+          if (shouldOpenModal) alert('El archivo Excel no contiene hojas con datos.');
+          return false;
+        }
+
+        // Elegir automáticamente la hoja principal de movimientos (la que tiene columna cantidad + más filas)
+        let bestSheetIdx = 0, bestSheetScore = -1;
+        sheetsParsed.forEach((sh, idx) => {
+          const sc = sh.rows.length + (sh.autoMap.qty >= 0 ? 5000 : 0) + (sh.autoMap.sku >= 0 ? 2000 : 0);
+          if (sc > bestSheetScore) { bestSheetScore = sc; bestSheetIdx = idx; }
+        });
+
+        loadedWorkbookState = { filename, sheets: sheetsParsed, activeSheetIdx: bestSheetIdx };
+        populateMapperControls(bestSheetIdx);
+        executeCrossRefAndProcess(bestSheetIdx, sheetsParsed[bestSheetIdx].autoMap);
+        if (shouldOpenModal) openModal('dbModal');
+        return true;
+      } catch (err) {
+        if (shouldOpenModal) alert('Error al procesar el archivo Excel: ' + err.message);
+        return false;
+      }
+    }
+
     function handleFileUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -2212,54 +2268,44 @@
 
       if (ext === 'csv') {
         const r = new FileReader();
-        r.onload = e => {
-          const matrix = parseCsvToMatrix(e.target.result);
-          const tbl = extractSheetTable(matrix);
-          const autoMap = detectColumnsForSheet(tbl.headers, tbl.rows);
-          loadedWorkbookState = {
-            filename: file.name,
-            sheets: [{ name: 'CSV', headers: tbl.headers, rows: tbl.rows, autoMap }],
-            activeSheetIdx: 0
-          };
-          populateMapperControls(0);
-          executeCrossRefAndProcess(0, autoMap);
-          openModal('dbModal');
-        };
+        r.onload = e => ingestCsvText(e.target.result, file.name, true);
         r.readAsText(file, 'UTF-8');
-      } else if (typeof XLSX !== 'undefined') {
-        const r = new FileReader();
-        r.onload = e => {
-          try {
-            const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
-            const sheetsParsed = wb.SheetNames.map(name => {
-              const matrix = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '' });
-              const tbl = extractSheetTable(matrix);
-              const autoMap = detectColumnsForSheet(tbl.headers, tbl.rows);
-              return { name, headers: tbl.headers, rows: tbl.rows, autoMap };
-            }).filter(s => s.rows.length > 0);
-
-            if (!sheetsParsed.length) return alert('El archivo Excel no contiene hojas con datos.');
-
-            // Elegir automáticamente la hoja principal de movimientos (la que tiene columna cantidad + más filas)
-            let bestSheetIdx = 0, bestSheetScore = -1;
-            sheetsParsed.forEach((sh, idx) => {
-              const sc = sh.rows.length + (sh.autoMap.qty >= 0 ? 5000 : 0) + (sh.autoMap.sku >= 0 ? 2000 : 0);
-              if (sc > bestSheetScore) { bestSheetScore = sc; bestSheetIdx = idx; }
-            });
-
-            loadedWorkbookState = { filename: file.name, sheets: sheetsParsed, activeSheetIdx: bestSheetIdx };
-            populateMapperControls(bestSheetIdx);
-            executeCrossRefAndProcess(bestSheetIdx, sheetsParsed[bestSheetIdx].autoMap);
-            openModal('dbModal');
-          } catch (err) {
-            alert('Error al procesar el archivo Excel: ' + err.message);
-          }
-        };
-        r.readAsArrayBuffer(file);
       } else {
-        alert('No se pudo cargar SheetJS para leer Excel. Puedes subir un archivo CSV.');
+        const r = new FileReader();
+        r.onload = e => ingestExcelBuffer(e.target.result, file.name, true);
+        r.readAsArrayBuffer(file);
       }
       event.target.value = '';
+    }
+
+    // Autodetección silenciosa de base de datos alojada en el mismo repositorio de GitHub Pages
+    async function tryLoadRepoDatabase() {
+      if (window.location.protocol === 'file:') return; // En local file:// se usa el botón Subir Excel
+      const candidates = [
+        { path: './data/base_datos.xlsx', type: 'xlsx' },
+        { path: './base_datos.xlsx',      type: 'xlsx' },
+        { path: './data/base_datos.csv',  type: 'csv'  },
+        { path: './base_datos.csv',       type: 'csv'  }
+      ];
+      for (const c of candidates) {
+        try {
+          const resp = await fetch(`${c.path}?v=${Date.now()}`, { cache: 'no-store' });
+          if (!resp.ok) continue;
+          const label = c.path.replace('./', '');
+          if (c.type === 'csv') {
+            const txt = await resp.text();
+            // Evitar páginas 404 HTML devueltas con 200
+            if (txt.trim().toLowerCase().startsWith('<!doctype') || txt.trim().toLowerCase().startsWith('<html')) continue;
+            if (ingestCsvText(txt, `${label} (GitHub)`, false)) return;
+          } else {
+            const buf = await resp.arrayBuffer();
+            if (buf.byteLength < 64) continue;
+            if (ingestExcelBuffer(buf, `${label} (GitHub)`, false)) return;
+          }
+        } catch (_) {
+          // Continuar silenciosamente al siguiente candidato
+        }
+      }
     }
 
     function parseCsvToMatrix(text) {
@@ -2558,7 +2604,10 @@
       runSimulation();
     }
 
-    window.addEventListener('DOMContentLoaded', () => applyPreset('quad'));
+    window.addEventListener('DOMContentLoaded', () => {
+      applyPreset('quad');
+      tryLoadRepoDatabase();
+    });
   </script>
 </body>
 </html>
