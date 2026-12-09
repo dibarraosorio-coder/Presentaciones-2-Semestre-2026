@@ -1246,7 +1246,7 @@
     top: 0;
     left: 0;
     right: 0;
-    bottom: 80px;
+    bottom: 76px;
     padding: 4px 6px;
     background: #060C18;
   }
@@ -1556,24 +1556,25 @@
     z-index: 80;
   }
 
-  /* PRIVATE PRESENTER CONTROL DOCK — SLIM 80px 2-ROW BAR (STRICTLY OUTSIDE #studioStage) */
+  /* PRIVATE PRESENTER CONTROL DOCK — SLIM 76px 2-ROW BAR (STRICTLY OUTSIDE #studioStage) */
   body.studio-mode #studioControls {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 80px;
+    height: 76px;
     background: #070E1C;
     border-top: 1.5px solid rgba(255, 255, 255, 0.14);
     display: flex;
     flex-direction: column;
     justify-content: center;
     padding: 3px 10px;
-    gap: 4px;
+    gap: 3px;
     z-index: 900;
     color: #FFFFFF;
     font-size: 11.5px;
     overflow-x: auto;
+    overflow-y: hidden;
   }
 
   .ctrl-row {
@@ -1625,7 +1626,7 @@
     color: #FFFFFF;
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 6px;
-    height: 28px;
+    height: 26px;
     padding: 0 8px;
     font-family: inherit;
     font-size: 11.4px;
@@ -1681,7 +1682,7 @@
     color: #FFFFFF;
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 6px;
-    height: 28px;
+    height: 26px;
     padding: 0 6px;
     font-family: inherit;
     font-size: 11.4px;
@@ -1702,7 +1703,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    height: 28px;
+    height: 26px;
     padding: 0 8px;
     border-radius: 6px;
     background: rgba(255, 255, 255, 0.06);
@@ -1882,10 +1883,10 @@
     border-top: 1px solid rgba(255, 255, 255, 0.10);
   }
 
-  /* ================= PRIVATE TELEPROMPTER / GUION PANEL (v7 — TOP-CENTER WEBCAM MODE, STRICTLY OUTSIDE #studioStage) ================= */
+  /* ================= PRIVATE TELEPROMPTER / GUION PANEL (v8 — FULL-WIDTH AUTO-FIT NO-SCROLL TOP MODE, STRICTLY OUTSIDE #studioStage) ================= */
   :root {
-    --script-top-h: 174px;
-    --script-top-maxw: 660px;
+    --script-top-h: 148px;
+    --script-top-maxw: 100%;
   }
 
   #scriptPanel {
@@ -1910,33 +1911,33 @@
     box-shadow: -8px 0 28px rgba(0, 0, 0, 0.45);
   }
   body.studio-mode.script-right #scriptPanel {
-    bottom: 80px;
+    bottom: 76px;
   }
   body.script-right #viewport {
     right: 350px;
   }
 
-  /* TOP-CENTER WEBCAM TELEPROMPTER MODE (DEFAULT: text sits right at top-center under laptop camera!) */
+  /* TOP WEBCAM TELEPROMPTER MODE (DEFAULT: full screen width + auto-fit height so full paragraph shows with ZERO scroll!) */
   body.script-top #scriptPanel {
     display: flex;
-    flex-direction: column-reverse; /* puts reading text at top=0px directly below webcam lens, controls bar below text! */
+    flex-direction: column-reverse; /* reading text at top=0px directly below webcam lens; thin control bar below text */
     top: 0;
     left: 0;
     right: 0;
-    height: var(--script-top-h, 174px);
+    height: var(--script-top-h, 148px);
     border-bottom: 2px solid rgba(251, 191, 36, 0.50);
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.50);
   }
   body.script-top #viewport {
-    top: var(--script-top-h, 174px);
+    top: var(--script-top-h, 148px);
     right: 0;
   }
   body.studio-mode.script-top #viewport {
-    top: var(--script-top-h, 174px);
+    top: var(--script-top-h, 148px);
     right: 0;
   }
 
-  /* Subtle top-center webcam eye-line marker (visible only in Top mode) */
+  /* Ultra-subtle webcam alignment tick at very top center */
   #spCamMarker {
     display: none;
     position: absolute;
@@ -1945,15 +1946,16 @@
     transform: translateX(-50%);
     z-index: 10;
     pointer-events: none;
-    background: rgba(217, 119, 36, 0.92);
+    background: rgba(217, 119, 36, 0.90);
     color: #070E1C;
-    font-size: 9px;
+    font-size: 8.5px;
     font-weight: 800;
     letter-spacing: 0.08em;
-    padding: 0 10px 1px;
-    border-bottom-left-radius: 6px;
-    border-bottom-right-radius: 6px;
-    box-shadow: 0 2px 10px rgba(217, 119, 36, 0.45);
+    padding: 0 9px;
+    line-height: 11px;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    opacity: 0.85;
   }
   body.script-top #spCamMarker {
     display: inline-block;
@@ -1972,7 +1974,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 8px;
     padding: 5px 10px;
     background: #0F1D36;
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -1983,8 +1985,8 @@
   body.script-top .sp-header {
     border-bottom: none;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
-    padding: 4px 12px;
-    height: 32px;
+    padding: 3px 14px;
+    height: 30px;
   }
   .sp-head-left,
   .sp-head-right {
@@ -1992,6 +1994,24 @@
     align-items: center;
     gap: 5px;
     flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+  #spTopHeading {
+    display: none;
+    font-size: 11.4px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #FBBF24;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+    flex: 1;
+    min-width: 0;
+  }
+  body.script-top #spTopHeading {
+    display: block;
   }
   .sp-badge-private {
     display: inline-flex;
@@ -2012,10 +2032,10 @@
     color: #E2E8F0;
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 5px;
-    height: 23px;
+    height: 22px;
     padding: 0 6px;
     font-family: inherit;
-    font-size: 11px;
+    font-size: 10.8px;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
@@ -2053,9 +2073,9 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 2px 9px;
+    padding: 1px 8px;
     border-radius: 999px;
-    font-size: 11.2px;
+    font-size: 11px;
     font-weight: 700;
     white-space: nowrap;
   }
@@ -2075,7 +2095,7 @@
     color: #CCFBF1;
   }
   .sp-time {
-    font-size: 11.2px;
+    font-size: 11px;
     font-weight: 700;
     color: #94A3B8;
     font-variant-numeric: tabular-nums;
@@ -2086,13 +2106,13 @@
     flex: 1;
     overflow-y: auto;
     padding: 10px 13px 14px;
-    font-size: var(--script-font-size, 16px);
-    line-height: 1.50;
+    font-size: var(--script-font-size, 15px);
+    line-height: 1.44;
     color: #F8FAFC;
     scroll-behavior: auto;
   }
   .sp-body::-webkit-scrollbar {
-    width: 7px;
+    width: 6px;
   }
   .sp-body::-webkit-scrollbar-track {
     background: rgba(255, 255, 255, 0.04);
@@ -2102,15 +2122,18 @@
     border-radius: 999px;
   }
 
-  /* Narrow centered teleprompter reading column directly beneath center laptop webcam */
+  /* Full-width clean layout in TOP mode -> every paragraph fits with ZERO scrolling */
   body.script-top .sp-body {
-    padding: 13px 20px 10px;
-    max-width: var(--script-top-maxw, 660px);
+    padding: 10px 26px 6px;
+    max-width: var(--script-top-maxw, 100%);
     width: 100%;
     margin: 0 auto;
-    border-left: 1px solid rgba(251, 191, 36, 0.18);
-    border-right: 1px solid rgba(251, 191, 36, 0.18);
-    background: rgba(15, 29, 54, 0.38);
+    line-height: 1.38;
+  }
+  body.script-top.script-top-narrow .sp-body {
+    border-left: 1px solid rgba(251, 191, 36, 0.20);
+    border-right: 1px solid rgba(251, 191, 36, 0.20);
+    background: rgba(15, 29, 54, 0.36);
   }
 
   .sp-slide-heading {
@@ -2121,28 +2144,50 @@
     color: #FBBF24;
     margin-bottom: 5px;
   }
+  /* In Top mode, slide heading lives inside the bottom bar (#spTopHeading) to save vertical pixels! */
   body.script-top .sp-slide-heading {
-    text-align: center;
-    margin-bottom: 4px;
+    display: none;
+  }
+
+  .sp-blocks-wrap {
+    display: block;
+  }
+  /* Side-by-side 2-column layout for dual-speaker slides (e.g. Slide 7: Diego left, Natali right) in Top full-width mode */
+  body.script-top:not(.script-top-narrow) .sp-blocks-wrap.dual-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+    font-size: 0.94em;
+    line-height: 1.34;
+  }
+  body.script-top .sp-glossary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 7px;
   }
 
   .sp-block {
-    margin-bottom: 9px;
+    margin-bottom: 6px;
+  }
+  body.script-top .sp-block:last-child {
+    margin-bottom: 0;
   }
   .sp-block.dimmed {
-    opacity: 0.56;
-    font-size: 0.92em;
+    opacity: 0.68;
+    font-size: 0.90em;
     border-top: 1px dashed rgba(255, 255, 255, 0.14);
-    padding-top: 7px;
-    margin-top: 7px;
+    padding-top: 4px;
+    margin-top: 4px;
   }
   .sp-subspeaker {
     display: inline-block;
-    font-size: 0.80em;
+    font-size: 0.78em;
     font-weight: 700;
-    padding: 1px 7px;
+    padding: 0 7px;
+    line-height: 18px;
     border-radius: 5px;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }
   .sp-subspeaker.diego {
     background: rgba(217, 119, 36, 0.25);
@@ -2163,14 +2208,14 @@
     font-weight: 700;
   }
   .sp-cue {
-    margin-top: 8px;
-    padding: 7px 10px;
-    border-radius: 7px;
+    margin-top: 6px;
+    padding: 4px 10px;
+    border-radius: 6px;
     background: rgba(15, 118, 110, 0.20);
     border: 1px solid rgba(45, 212, 191, 0.42);
     color: #CCFBF1;
-    font-size: 0.84em;
-    line-height: 1.38;
+    font-size: 0.82em;
+    line-height: 1.32;
   }
   .sp-cue strong {
     color: #5EEAD4;
@@ -2181,20 +2226,23 @@
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-left: 3px solid #FBBF24;
     border-radius: 7px;
-    padding: 8px 10px;
-    margin-bottom: 8px;
-    font-size: 13px;
-    line-height: 1.38;
+    padding: 6px 9px;
+    margin-bottom: 6px;
+    font-size: 12.4px;
+    line-height: 1.32;
+  }
+  body.script-top .sp-glossary-item {
+    margin-bottom: 0;
   }
   .sp-glossary-item .g-term {
     font-weight: 700;
     color: #FDE68A;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }
   .sp-glossary-item .g-ex {
     color: #93C5FD;
-    margin-top: 3px;
-    font-size: 12.2px;
+    margin-top: 2px;
+    font-size: 11.6px;
   }
 
   .sp-footer {
@@ -3229,7 +3277,7 @@
 <!-- PRIVATE TELEPROMPTER / GUION PANEL (STRICTLY OUTSIDE #studioStage -> 100% INVISIBLE IN RECORDING) -->
 <aside id="scriptPanel" aria-label="Guion privado de exposición">
   <span id="spCamMarker">▲ CÁMARA</span>
-  <div class="sp-header">
+  <div class="sp-header" id="spHeader">
     <div class="sp-head-left">
       <span class="sp-badge-private" title="Este panel queda 100% fuera de la captura de video">👁 NO SE GRABA</span>
       <span id="spTopMetaInline">
@@ -3238,15 +3286,16 @@
         <span id="spTopNextCue">· Sig.: <strong>Diap. 2 · Natali</strong></span>
       </span>
     </div>
+    <div id="spTopHeading">Diapositiva 1 · Portada y apertura</div>
     <div class="sp-head-right">
       <button class="sp-mini-btn active" id="spTabScript" onclick="setScriptTab('script')" title="Ver libreto de la diapositiva actual">📜 Guion</button>
       <button class="sp-mini-btn" id="spTabGlossary" onclick="setScriptTab('glossary')" title="Ver 5 conceptos clave en palabras simples">🧠 Claves</button>
-      <button class="sp-mini-btn" onclick="changeScriptFontSize(-1.5)" title="Reducir letra">A−</button>
-      <button class="sp-mini-btn" onclick="changeScriptFontSize(1.5)" title="Agrandar letra">A+</button>
-      <button class="sp-mini-btn" id="spBtnAutoScroll" onclick="toggleScriptAutoScroll()" title="Desplazamiento automático tipo teleprompter (también puedes usar flechas ↑ y ↓)">⏬</button>
-      <button class="sp-mini-btn sp-top-only active" id="spBtnTopWidth" onclick="toggleScriptTopWidth()" title="Alternar ancho centrado bajo la cámara (660px) o ancho completo (1060px)">↔ Cámara</button>
-      <button class="sp-mini-btn sp-top-only" id="spBtnTopHeight" onclick="toggleScriptTopHeight()" title="Alternar altura del teleprompter (Compacto / Alto)">↕ Alto</button>
-      <button class="sp-mini-btn" id="spBtnPos" onclick="toggleScriptPosition()" title="Cambiar posición entre Arriba (cerca de la cámara) y Derecha">◫ Derecha</button>
+      <button class="sp-mini-btn" onclick="changeScriptFontSize(-1)" title="Reducir letra">A−</button>
+      <button class="sp-mini-btn" onclick="changeScriptFontSize(1)" title="Agrandar letra">A+</button>
+      <button class="sp-mini-btn" id="spBtnAutoScroll" onclick="toggleScriptAutoScroll()" title="Desplazamiento automático opcional">⏬</button>
+      <button class="sp-mini-btn sp-top-only active" id="spBtnTopWidth" onclick="toggleScriptTopWidth()" title="Alternar entre ancho completo de pantalla (sin scroll) y columna centrada">↔ Completo</button>
+      <button class="sp-mini-btn sp-top-only active" id="spBtnTopHeight" onclick="toggleScriptTopHeight()" title="Auto ajusta el alto exacto para ver todo el párrafo sin scroll; Fijo mantiene altura constante en todas las diapositivas">↕ Auto</button>
+      <button class="sp-mini-btn" id="spBtnPos" onclick="toggleScriptPosition()" title="Cambiar posición entre Arriba y Derecha">◫ Derecha</button>
       <button class="sp-mini-btn" onclick="openScriptPopout()" title="Abrir guion en ventana independiente (ideal para 2.ª pantalla)">🪟</button>
       <button class="sp-mini-btn" onclick="setScriptMode('hidden')" title="Ocultar guion (tecla G)">✕</button>
     </div>
@@ -3576,47 +3625,127 @@
   ];
 
   let scriptMode = 'hidden'; // 'hidden' | 'right' | 'top'
-  let scriptLastOpenMode = 'top'; // DEFAULT: Top-Center right beneath laptop webcam!
+  let scriptLastOpenMode = 'top'; // DEFAULT: Top full-width zero-scroll mode!
   let scriptTab = 'script'; // 'script' | 'glossary'
-  let scriptFontSize = parseFloat(localStorage.getItem('stockSeguroScriptFont') || '16');
-  let scriptTopWide = localStorage.getItem('stockSeguroScriptTopWide') === '1';
-  let scriptTopTall = localStorage.getItem('stockSeguroScriptTopTall') === '1';
-
-  function applyScriptTopMetrics() {
-    document.documentElement.style.setProperty('--script-top-maxw', scriptTopWide ? '1060px' : '660px');
-    document.documentElement.style.setProperty('--script-top-h', scriptTopTall ? '230px' : '174px');
-    const bW = document.getElementById('spBtnTopWidth');
-    if (bW) {
-      bW.textContent = scriptTopWide ? '↔ Ancho' : '↔ Cámara';
-      bW.classList.toggle('active', !scriptTopWide);
-    }
-    const bH = document.getElementById('spBtnTopHeight');
-    if (bH) {
-      bH.textContent = scriptTopTall ? '↕ Compacto' : '↕ Alto';
-      bH.classList.toggle('active', scriptTopTall);
-    }
-  }
-
-  function toggleScriptTopWidth() {
-    scriptTopWide = !scriptTopWide;
-    localStorage.setItem('stockSeguroScriptTopWide', scriptTopWide ? '1' : '0');
-    applyScriptTopMetrics();
-  }
-
-  function toggleScriptTopHeight() {
-    scriptTopTall = !scriptTopTall;
-    localStorage.setItem('stockSeguroScriptTopTall', scriptTopTall ? '1' : '0');
-    applyScriptTopMetrics();
-    fitDeck();
-  }
+  let scriptFontSize = parseFloat(localStorage.getItem('stockSeguroScriptFontV8') || '15');
+  let scriptTopNarrow = localStorage.getItem('stockSeguroScriptTopNarrow') === '1'; // false = 100% full width!
+  let scriptTopFixedMode = localStorage.getItem('stockSeguroScriptTopFixed') === '1'; // false = auto-fit exact paragraph height!
+  let scriptHeightLockedForRec = null; // numeric px while recording so #studioStage resolution never jumps mid-video
   let scriptAutoScroll = false;
   let scriptAutoRaf = null;
   let scriptLastScrollTs = 0;
   let scriptPopoutWin = null;
 
+  function applyScriptTopWidthClass() {
+    document.documentElement.style.setProperty('--script-top-maxw', scriptTopNarrow ? '760px' : '100%');
+    document.body.classList.toggle('script-top-narrow', scriptTopNarrow);
+    const bW = document.getElementById('spBtnTopWidth');
+    if (bW) {
+      bW.textContent = scriptTopNarrow ? '↔ Centro' : '↔ Completo';
+      bW.classList.toggle('active', !scriptTopNarrow);
+    }
+    const bH = document.getElementById('spBtnTopHeight');
+    if (bH) {
+      bH.textContent = scriptTopFixedMode ? '↕ Fijo' : '↕ Auto';
+      bH.classList.toggle('active', !scriptTopFixedMode);
+    }
+  }
+
+  function measureBodyNeededHeight(htmlContent) {
+    const panel = document.getElementById('scriptPanel');
+    const body = document.getElementById('spBody');
+    const header = document.getElementById('spHeader');
+    if (!panel || !body) return 160;
+    const headerH = (header && header.offsetHeight) ? header.offsetHeight : 30;
+    const prevHtml = body.innerHTML;
+    const prevHeight = panel.style.height;
+    const prevOverflow = body.style.overflowY;
+    // Temporarily measure natural unconstrained height at current width
+    body.innerHTML = htmlContent;
+    body.style.overflowY = 'visible';
+    panel.style.height = 'auto';
+    const bodyScrollH = body.scrollHeight;
+    // Restore immediately before repaint
+    body.innerHTML = prevHtml;
+    body.style.overflowY = prevOverflow;
+    panel.style.height = prevHeight;
+    return Math.ceil(bodyScrollH + headerH + 6);
+  }
+
+  function measureMaxTopScriptHeight() {
+    if (scriptMode !== 'top') return 180;
+    let maxH = 120;
+    for (let i = 0; i < SLIDE_SCRIPTS.length; i++) {
+      const h = measureBodyNeededHeight(buildScriptBlocksHtml(i));
+      if (h > maxH) maxH = h;
+    }
+    const maxAllowed = Math.floor(window.innerHeight * 0.44);
+    return Math.max(110, Math.min(maxAllowed, maxH));
+  }
+
+  function syncScriptTopHeight() {
+    if (mobileTargetPeerId || scriptMode !== 'top') return;
+    applyScriptTopWidthClass();
+    const panel = document.getElementById('scriptPanel');
+    const body = document.getElementById('spBody');
+    const header = document.getElementById('spHeader');
+    if (!panel || !body) return;
+
+    let targetH;
+    const maxAllowed = Math.floor(window.innerHeight * 0.48);
+
+    if (scriptHeightLockedForRec !== null) {
+      targetH = scriptHeightLockedForRec;
+    } else if (scriptTopFixedMode) {
+      targetH = measureMaxTopScriptHeight();
+    } else {
+      // Exact auto-fit height so the ENTIRE current paragraph displays with ZERO scrolling!
+      const headerH = (header && header.offsetHeight) ? header.offsetHeight : 30;
+      const prevOverflow = body.style.overflowY;
+      panel.style.height = 'auto';
+      body.style.overflowY = 'visible';
+      const needed = Math.ceil(body.scrollHeight + headerH + 6);
+      body.style.overflowY = prevOverflow;
+      panel.style.height = '';
+      targetH = Math.max(96, Math.min(maxAllowed, needed));
+    }
+
+    document.documentElement.style.setProperty('--script-top-h', `${targetH}px`);
+    fitDeck();
+  }
+
+  function lockScriptHeightForRecording() {
+    if (scriptMode !== 'top') return;
+    scriptHeightLockedForRec = measureMaxTopScriptHeight();
+    document.documentElement.style.setProperty('--script-top-h', `${scriptHeightLockedForRec}px`);
+    fitDeck();
+  }
+
+  function unlockScriptHeightAfterRecording() {
+    if (scriptHeightLockedForRec === null) return;
+    scriptHeightLockedForRec = null;
+    syncScriptTopHeight();
+  }
+
+  function toggleScriptTopWidth() {
+    scriptTopNarrow = !scriptTopNarrow;
+    localStorage.setItem('stockSeguroScriptTopNarrow', scriptTopNarrow ? '1' : '0');
+    applyScriptTopWidthClass();
+    if (scriptHeightLockedForRec === null) syncScriptTopHeight();
+  }
+
+  function toggleScriptTopHeight() {
+    scriptTopFixedMode = !scriptTopFixedMode;
+    localStorage.setItem('stockSeguroScriptTopFixed', scriptTopFixedMode ? '1' : '0');
+    applyScriptTopWidthClass();
+    if (scriptHeightLockedForRec === null) syncScriptTopHeight();
+  }
+
   function buildScriptBlocksHtml(idx) {
     const sc = SLIDE_SCRIPTS[idx] || SLIDE_SCRIPTS[0];
+    const hasDualSpeakers = sc.blocks.filter(b => b.subSpeaker).length >= 2;
     let out = `<div class="sp-slide-heading">${sc.heading}</div>`;
+    out += `<div class="sp-blocks-wrap${hasDualSpeakers ? ' dual-cols' : ''}">`;
     sc.blocks.forEach(b => {
       out += `<div class="sp-block${b.dimmed ? ' dimmed' : ''}">`;
       if (b.subSpeaker) {
@@ -3624,6 +3753,7 @@
       }
       out += `${b.html}</div>`;
     });
+    out += `</div>`;
     if (sc.cue) {
       out += `<div class="sp-cue">${sc.cue}</div>`;
     }
@@ -3631,10 +3761,11 @@
   }
 
   function buildGlossaryHtml() {
-    let out = '<div class="sp-slide-heading">🧠 5 Conceptos Clave en palabras simples</div>';
+    let out = '<div class="sp-slide-heading">🧠 5 Conceptos Clave en palabras simples</div><div class="sp-glossary-grid">';
     GLOSSARY_ITEMS.forEach(g => {
       out += `<div class="sp-glossary-item"><div class="g-term">${g.term}</div><div>${g.simple}</div><div class="g-ex">${g.ex}</div></div>`;
     });
+    out += '</div>';
     return out;
   }
 
@@ -3658,6 +3789,13 @@
     const topTm = document.getElementById('spTopTime');
     topTm.textContent = `${sc.duration} · ${sc.range}`;
 
+    const topHead = document.getElementById('spTopHeading');
+    if (topHead) {
+      topHead.textContent = scriptTab === 'glossary'
+        ? '🧠 5 Conceptos Clave en palabras simples'
+        : sc.heading;
+    }
+
     body.style.setProperty('--script-font-size', `${scriptFontSize}px`);
     if (scriptTab === 'glossary') {
       body.innerHTML = buildGlossaryHtml();
@@ -3678,6 +3816,7 @@
     }
 
     updateScriptButtons();
+    syncScriptTopHeight();
     syncScriptPopout();
   }
 
@@ -3693,7 +3832,7 @@
       bPos.textContent = scriptMode === 'top' ? '◫ Derecha' : '⬒ Arriba';
       bPos.title = scriptMode === 'top'
         ? 'Mover guion al costado derecho (maximiza altura de diapositivas)'
-        : 'Mover guion arriba (modo teleprompter cerca de la cámara)';
+        : 'Mover guion arriba (ancho completo sin scroll cerca de la cámara)';
     }
 
     const tSc = document.getElementById('spTabScript');
@@ -3710,7 +3849,7 @@
     if (mode === 'right' || mode === 'top') {
       scriptLastOpenMode = mode;
     }
-    applyScriptTopMetrics();
+    applyScriptTopWidthClass();
     document.body.classList.toggle('script-right', mode === 'right');
     document.body.classList.toggle('script-top', mode === 'top');
     if (mode === 'hidden') stopScriptAutoScroll();
@@ -3737,10 +3876,11 @@
   }
 
   function changeScriptFontSize(delta) {
-    scriptFontSize = Math.max(12.5, Math.min(24, scriptFontSize + delta));
-    localStorage.setItem('stockSeguroScriptFont', String(scriptFontSize));
+    scriptFontSize = Math.max(12, Math.min(22, scriptFontSize + delta));
+    localStorage.setItem('stockSeguroScriptFontV8', String(scriptFontSize));
     const body = document.getElementById('spBody');
     if (body) body.style.setProperty('--script-font-size', `${scriptFontSize}px`);
+    if (scriptHeightLockedForRec === null) syncScriptTopHeight();
     syncScriptPopout();
   }
 
@@ -3766,7 +3906,7 @@
       if (body && body.scrollHeight > body.clientHeight + 4) {
         const dt = (ts - scriptLastScrollTs) / 1000;
         scriptLastScrollTs = ts;
-        body.scrollTop += dt * 16; // gentle readable teleprompter pace
+        body.scrollTop += dt * 16;
         if (body.scrollTop + body.clientHeight >= body.scrollHeight - 2) {
           stopScriptAutoScroll();
           return;
@@ -5511,6 +5651,8 @@
   async function startStudioRecording() {
     if (isRecording) return;
     try {
+      // Lock top teleprompter height to fit all 13 slides with zero scroll & keep 16:9 recording resolution 100% constant
+      lockScriptHeightForRecording();
       const qual = document.getElementById('qualitySelect')?.value || '1080p-hq';
       const is1080 = qual !== '720p';
       const bitrate = qual === '1080p-ultra' ? 12000000 : (qual === '1080p-hq' ? 8000000 : 4500000);
@@ -5644,6 +5786,7 @@
         displayStream.getTracks().forEach(t => t.stop());
         displayStream = null;
       }
+      unlockScriptHeightAfterRecording();
       setHint('Grabación cancelada · Listo para intentar nuevamente');
     }
   }
@@ -5701,6 +5844,7 @@
       const el = document.getElementById(id);
       if (el) el.disabled = false;
     });
+    unlockScriptHeightAfterRecording();
   }
 
   // Keyboard shortcuts
@@ -5742,7 +5886,7 @@
     }
   });
 
-  window.addEventListener('resize', fitDeck);
+  window.addEventListener('resize', () => { if (scriptMode === 'top' && scriptHeightLockedForRec === null) { syncScriptTopHeight(); } else { fitDeck(); } });
   if (!mobileTargetPeerId) {
     fitDeck();
     renderSlide();
