@@ -1386,8 +1386,8 @@
   /* Visible mini-monitor inside private #studioControls (STRICTLY OUTSIDE #studioStage)
      Prevents Chrome/Edge from throttling/freezing offscreen <video> decoding! */
   #tabCaptureVideo {
-    width: 36px;
-    height: 20px;
+    width: 44px;
+    height: 24px;
     border-radius: 4px;
     border: 1px solid rgba(52, 211, 153, 0.65);
     background: #040812;
@@ -3293,14 +3293,15 @@
         <span class="rec-fps-tag" id="recFpsTag">0 fps</span>
       </div>
       <video id="tabCaptureVideo" autoplay playsinline muted title="Monitor en vivo de captura (NO aparece en el video)"></video>
-      <select id="qualitySelect" class="st-select" title="1080p Fluido equilibra nitidez y movimiento real a 30 fps sin congelamientos">
-        <option value="1080p-hq" selected>1080p Fluido (5M)</option>
-        <option value="720p">720p Ultra-Fluido (3M)</option>
-        <option value="1080p-ultra">1080p Alta (7M)</option>
+      <select id="qualitySelect" class="st-select" title="Alta tasa de bits (10M-14M) para textos y tablas ultra nítidos con movimiento fluido a 30 fps">
+        <option value="1080p-hq" selected>1080p Nítido (10M)</option>
+        <option value="1080p-ultra">1080p Ultra (14M)</option>
+        <option value="720p">720p Nítido (6M)</option>
       </select>
-      <select id="formatSelect" class="st-select" title="WebM (VP8) y MP4 (H.264) graban movimiento fluido en tiempo real sin trabarse">
-        <option value="webm" selected>WebM (VP8 Fluido)</option>
-        <option value="mp4">MP4 (H.264)</option>
+      <select id="formatSelect" class="st-select" title="MP4 (H.264) usa aceleración GPU: textos nítidos + 30 fps fluidos; WebM (VP9) da nitidez máxima">
+        <option value="mp4" selected>MP4 (H.264 Nítido)</option>
+        <option value="webm-vp9">WebM (VP9 Ultra)</option>
+        <option value="webm-h264">WebM (H.264/VP8)</option>
       </select>
       <select id="syncSelect" class="st-select" title="Ajusta el micro-retardo de tu voz para sincronizarla con tus labios">
         <option value="0">Sincr: 0 ms</option>
@@ -5338,14 +5339,15 @@
   }
 
   // =========================================================================
-  // RECORDING ENGINE v9: ANTI-FREEZE 30 FPS CANVAS COMPOSITOR + REAL-TIME VP8/H.264
-  // Fixes Chrome/Edge frozen-frame bug caused by CropTarget + VP9 + contentHint='detail' + offscreen video throttling
+  // RECORDING ENGINE v10: SUPERSAMPLED CRISP HD + ANTI-FREEZE 30 FPS COMPOSITOR
+  // Keeps 100% smooth 30 fps motion (visible decoder monitor, no CropTarget/detail freeze)
+  // AND restores razor-sharp slide text (4K/HiDPI tab capture, high-quality scaling, High-Profile H.264/VP9 at 10-14 Mbps)
   // =========================================================================
   const tabCaptureVideo = document.getElementById('tabCaptureVideo');
   const recCanvas = document.createElement('canvas');
   recCanvas.width = 1920;
   recCanvas.height = 1080;
-  const recCtx = recCanvas.getContext('2d', { alpha: false, desynchronized: true });
+  const recCtx = recCanvas.getContext('2d', { alpha: false });
   let recLoopActive = false;
   let recPumpTimer = null;
   let recRafId = null;
@@ -5354,6 +5356,8 @@
   let recFrameCounter = 0;
   let recLastDrawTime = 0;
   let recStopCleanupTimer = null;
+  let recLastCropW = 0;
+  let recLastCropH = 0;
 
   function formatTime(sec) {
     const m = String(Math.floor(sec / 60)).padStart(2, '0');
@@ -5362,24 +5366,38 @@
   }
 
   function pickSupportedMime() {
-    const pref = document.getElementById('formatSelect')?.value || 'webm';
-    // Prefer real-time VP8 (never freezes CPU like software VP9) and standard H.264 profiles
-    const webmCandidates = [
-      { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
-      { mime: 'video/webm;codecs=h264,opus', ext: 'webm' },
-      { mime: 'video/webm', ext: 'webm' },
-      { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' }
-    ];
+    const pref = document.getElementById('formatSelect')?.value || 'mp4';
+    // High-Profile H.264 MP4 -> GPU hardware-accelerated, razor-sharp slides + smooth 30 fps!
     const mp4Candidates = [
-      { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
-      { mime: 'video/mp4;codecs=avc1.4d401f,mp4a.40.2', ext: 'mp4' },
+      { mime: 'video/mp4;codecs=avc1.640032,mp4a.40.2', ext: 'mp4' },
+      { mime: 'video/mp4;codecs=avc1.64002a,mp4a.40.2', ext: 'mp4' },
       { mime: 'video/mp4;codecs=avc1.4d402a,mp4a.40.2', ext: 'mp4' },
       { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4' },
       { mime: 'video/mp4', ext: 'mp4' }
     ];
-    const candidates = pref === 'mp4'
-      ? [...mp4Candidates, ...webmCandidates]
-      : [...webmCandidates, ...mp4Candidates];
+    // VP9 WebM -> maximum sharpness for text & charts
+    const webmVp9Candidates = [
+      { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+      { mime: 'video/webm;codecs=h264,opus', ext: 'webm' },
+      { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+      { mime: 'video/webm', ext: 'webm' }
+    ];
+    // H.264/VP8 WebM -> hardware-accelerated or lightweight smooth WebM
+    const webmFastCandidates = [
+      { mime: 'video/webm;codecs=h264,opus', ext: 'webm' },
+      { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+      { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+      { mime: 'video/webm', ext: 'webm' }
+    ];
+
+    let candidates;
+    if (pref === 'webm-vp9') {
+      candidates = [...webmVp9Candidates, ...mp4Candidates];
+    } else if (pref === 'webm-h264') {
+      candidates = [...webmFastCandidates, ...mp4Candidates];
+    } else {
+      candidates = [...mp4Candidates, ...webmFastCandidates, ...webmVp9Candidates];
+    }
 
     for (const c of candidates) {
       if (window.MediaRecorder && MediaRecorder.isTypeSupported(c.mime)) {
@@ -5399,22 +5417,39 @@
     if (!vidW || !vidH) return false;
 
     recCtx.imageSmoothingEnabled = true;
-    recCtx.imageSmoothingQuality = 'medium';
+    recCtx.imageSmoothingQuality = 'high';
 
     if (recCapturedIsTab) {
       const rect = studioStage.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return false;
 
-      const vw = window.innerWidth || 1;
-      const vh = window.innerHeight || 1;
-      const scaleX = vidW / vw;
-      const scaleY = vidH / vh;
+      const vpW = document.documentElement.clientWidth || window.innerWidth || 1;
+      const vpH = document.documentElement.clientHeight || window.innerHeight || 1;
 
-      const sx = Math.max(0, Math.min(vidW - 2, Math.round(rect.left * scaleX)));
-      const sy = Math.max(0, Math.min(vidH - 2, Math.round(rect.top * scaleY)));
-      const sw = Math.max(2, Math.min(vidW - sx, Math.round(rect.width * scaleX)));
-      const sh = Math.max(2, Math.min(vidH - sy, Math.round(rect.height * scaleY)));
+      // Account for any letterboxing if the browser enforces a fixed capture aspect ratio
+      const vidAspect = vidW / vidH;
+      const vpAspect = vpW / vpH;
+      let contentX = 0, contentY = 0, contentW = vidW, contentH = vidH;
+      if (Math.abs(vidAspect - vpAspect) > 0.03) {
+        if (vidAspect > vpAspect) {
+          contentW = vidH * vpAspect;
+          contentX = (vidW - contentW) / 2;
+        } else {
+          contentH = vidW / vpAspect;
+          contentY = (vidH - contentH) / 2;
+        }
+      }
 
+      const scaleX = contentW / vpW;
+      const scaleY = contentH / vpH;
+
+      const sx = Math.max(0, Math.min(vidW - 2, contentX + rect.left * scaleX));
+      const sy = Math.max(0, Math.min(vidH - 2, contentY + rect.top * scaleY));
+      const sw = Math.max(2, Math.min(vidW - sx, rect.width * scaleX));
+      const sh = Math.max(2, Math.min(vidH - sy, rect.height * scaleY));
+
+      recLastCropW = Math.round(sw);
+      recLastCropH = Math.round(sh);
       recCtx.drawImage(tabCaptureVideo, sx, sy, sw, sh, 0, 0, recCanvas.width, recCanvas.height);
     } else {
       // Fallback if user accidentally picked Entire Screen / Window instead of Current Tab
@@ -5425,6 +5460,8 @@
       const dh = Math.round(vidH * scale);
       const dx = Math.round((recCanvas.width - dw) / 2);
       const dy = Math.round((recCanvas.height - dh) / 2);
+      recLastCropW = vidW;
+      recLastCropH = vidH;
       recCtx.drawImage(tabCaptureVideo, 0, 0, vidW, vidH, dx, dy, dw, dh);
     }
 
@@ -5455,7 +5492,6 @@
 
     recPumpTimer = setInterval(() => {
       if (!recLoopActive || isPaused) return;
-      // Backup pump if rAF is delayed
       if (performance.now() - recLastDrawTime >= 35) {
         recLastDrawTime = performance.now();
         drawCroppedStageFrame();
@@ -5587,17 +5623,22 @@
     try {
       const qual = document.getElementById('qualitySelect')?.value || '1080p-hq';
       const is1080 = qual !== '720p';
-      const bitrate = qual === '1080p-ultra' ? 7000000 : (qual === '1080p-hq' ? 5000000 : 3000000);
+      const bitrate = qual === '1080p-ultra' ? 14000000 : (qual === '1080p-hq' ? 10000000 : 6000000);
 
       recCanvas.width = is1080 ? 1920 : 1280;
       recCanvas.height = is1080 ? 1080 : 720;
+
+      // Request FULL native/HiDPI supersampled tab resolution so cropping #studioStage NEVER loses sharpness!
+      const dpr = Math.max(window.devicePixelRatio || 1, 2);
+      const capW = Math.min(3840, Math.max(is1080 ? 2560 : 1920, Math.round((window.innerWidth || 1920) * dpr)));
+      const capH = Math.min(2160, Math.max(is1080 ? 1440 : 1080, Math.round((window.innerHeight || 1080) * dpr)));
 
       setHint('Selecciona "Esta pestaña" y presiona "Permitir"...');
       displayStream = await navigator.mediaDevices.getDisplayMedia({
         video: {
           displaySurface: 'browser',
-          width: { ideal: is1080 ? 1920 : 1280 },
-          height: { ideal: is1080 ? 1080 : 720 },
+          width: { ideal: capW },
+          height: { ideal: capH },
           frameRate: { ideal: 30, max: 30 }
         },
         audio: true,
@@ -5624,7 +5665,7 @@
         throw new Error('No se recibió señal de video de la pestaña.');
       }
 
-      // Always record via locked-resolution 30fps Canvas Compositor (immune to F11/resize/CropTarget freeze!)
+      // Locked-resolution 30fps High-Quality Canvas Compositor (NO contentHint='motion' blur, NO contentHint='detail' freeze!)
       usingNativeRegionCrop = false;
       recCtx.fillStyle = '#0B162B';
       recCtx.fillRect(0, 0, recCanvas.width, recCanvas.height);
@@ -5633,9 +5674,6 @@
 
       recCanvasStream = recCanvas.captureStream(30);
       const outputVideoTrack = recCanvasStream.getVideoTracks()[0];
-      if (outputVideoTrack && 'contentHint' in outputVideoTrack) {
-        try { outputVideoTrack.contentHint = 'motion'; } catch (e) {}
-      }
 
       const tracks = [outputVideoTrack];
       const mixedAudioTrack = await buildSyncedAudioTrack(micStream, displayStream);
@@ -5647,8 +5685,8 @@
       const { mime, ext } = pickSupportedMime();
       recordedChunks = [];
       const recOpts = mime
-        ? { mimeType: mime, videoBitsPerSecond: bitrate, audioBitsPerSecond: 160000 }
-        : { videoBitsPerSecond: bitrate, audioBitsPerSecond: 160000 };
+        ? { mimeType: mime, videoBitsPerSecond: bitrate, audioBitsPerSecond: 192000 }
+        : { videoBitsPerSecond: bitrate, audioBitsPerSecond: 192000 };
       mediaRecorder = new MediaRecorder(combinedStream, recOpts);
 
       mediaRecorder.ondataavailable = (e) => {
@@ -5657,7 +5695,7 @@
 
       mediaRecorder.onerror = (ev) => {
         console.error('Error MediaRecorder:', ev);
-        setHint('⚠️ Error en la grabación · Intenta con 720p Ultra-Fluido o formato WebM (VP8)');
+        setHint('⚠️ Error en la grabación · Intenta con 720p Nítido o WebM (H.264/VP8)');
       };
 
       mediaRecorder.onstop = () => {
@@ -5674,7 +5712,7 @@
           a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 10000);
           const mb = (blob.size / (1024 * 1024)).toFixed(1);
-          setHint(`Video descargado (${mb} MB .${ext}) · Revisa tu carpeta Descargas`);
+          setHint(`Video HD descargado (${mb} MB .${ext}) · Revisa tu carpeta Descargas`);
         } else {
           setHint('⚠️ El archivo salió vacío · Intenta nuevamente seleccionando "Esta pestaña"');
         }
@@ -5717,10 +5755,12 @@
         }
       }, 1000);
 
+      const mbpsTag = `${Math.round(bitrate / 1000000)}M`;
+      const srcTag = recLastCropW > 0 ? `${recLastCropW}×${recLastCropH}px` : 'HD';
       if (!recCapturedIsTab) {
         setHint(`⚠️ Grabando pantalla/ventana · Para recortar barras elige "Esta pestaña"`);
       } else {
-        setHint(`Grabando en vivo (${is1080 ? '1080p' : '720p'} · .${ext} · Guion y controles ocultos)`);
+        setHint(`Grabando ${is1080 ? '1080p' : '720p'} (${mbpsTag} .${ext} · fuente ${srcTag}) · Guion oculto`);
       }
     } catch (err) {
       console.warn('Grabación cancelada:', err);
@@ -5767,7 +5807,6 @@
     if (mediaRecorder && mediaRecorder.state !== 'inactive') {
       try { mediaRecorder.requestData(); } catch (e) {}
       mediaRecorder.stop();
-      // Safety cleanup if onstop ever fails to fire
       recStopCleanupTimer = setTimeout(cleanupRecordingStreams, 2500);
     } else {
       cleanupRecordingStreams();
