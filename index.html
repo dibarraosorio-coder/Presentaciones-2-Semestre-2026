@@ -1246,7 +1246,7 @@
     top: 0;
     left: 0;
     right: 0;
-    bottom: 80px;
+    bottom: 76px;
     padding: 4px 6px;
     background: #060C18;
   }
@@ -1383,14 +1383,30 @@
     display: block;
   }
 
+  /* Visible mini-monitor inside private #studioControls (STRICTLY OUTSIDE #studioStage)
+     Prevents Chrome/Edge from throttling/freezing offscreen <video> decoding! */
   #tabCaptureVideo {
-    position: fixed;
-    left: -9999px;
-    top: -9999px;
-    width: 2px;
-    height: 2px;
-    opacity: 0.001;
-    pointer-events: none;
+    width: 36px;
+    height: 20px;
+    border-radius: 4px;
+    border: 1px solid rgba(52, 211, 153, 0.65);
+    background: #040812;
+    object-fit: cover;
+    display: none;
+    flex-shrink: 0;
+  }
+  #tabCaptureVideo.active-cap {
+    display: block;
+  }
+  .rec-fps-tag {
+    font-size: 10.2px;
+    font-weight: 700;
+    color: #34D399;
+    margin-left: 3px;
+    display: none;
+  }
+  .rec-fps-tag.visible {
+    display: inline;
   }
 
   .cam-name-badge {
@@ -1556,24 +1572,25 @@
     z-index: 80;
   }
 
-  /* PRIVATE PRESENTER CONTROL DOCK — SLIM 80px 2-ROW BAR (STRICTLY OUTSIDE #studioStage) */
+  /* PRIVATE PRESENTER CONTROL DOCK — SLIM 76px 2-ROW BAR (STRICTLY OUTSIDE #studioStage) */
   body.studio-mode #studioControls {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 80px;
+    height: 76px;
     background: #070E1C;
     border-top: 1.5px solid rgba(255, 255, 255, 0.14);
     display: flex;
     flex-direction: column;
     justify-content: center;
     padding: 3px 10px;
-    gap: 4px;
+    gap: 3px;
     z-index: 900;
     color: #FFFFFF;
     font-size: 11.5px;
     overflow-x: auto;
+    overflow-y: hidden;
   }
 
   .ctrl-row {
@@ -1625,7 +1642,7 @@
     color: #FFFFFF;
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 6px;
-    height: 28px;
+    height: 26px;
     padding: 0 8px;
     font-family: inherit;
     font-size: 11.4px;
@@ -1681,7 +1698,7 @@
     color: #FFFFFF;
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 6px;
-    height: 28px;
+    height: 26px;
     padding: 0 6px;
     font-family: inherit;
     font-size: 11.4px;
@@ -1702,7 +1719,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    height: 28px;
+    height: 26px;
     padding: 0 8px;
     border-radius: 6px;
     background: rgba(255, 255, 255, 0.06);
@@ -1910,7 +1927,7 @@
     box-shadow: -8px 0 28px rgba(0, 0, 0, 0.45);
   }
   body.studio-mode.script-right #scriptPanel {
-    bottom: 80px;
+    bottom: 76px;
   }
   body.script-right #viewport {
     right: 350px;
@@ -3044,7 +3061,6 @@
           <video id="cam1Video" class="cam-video mirrored" autoplay playsinline muted></video>
           <canvas id="cam1Canvas" class="cam-canvas" width="640" height="360"></canvas>
           <iframe id="cam1Iframe" class="cam-iframe" allow="camera; microphone; autoplay; fullscreen; display-capture"></iframe>
-          <video id="tabCaptureVideo" autoplay playsinline muted></video>
           <span class="cam-name-badge" id="cam1Badge">Diego Ibarra</span>
           <div id="cam1Placeholder" class="cam-off-placeholder">
             <span style="font-size: 18px;">📷</span>
@@ -3271,17 +3287,19 @@
   <div class="ctrl-row">
     <div class="ctrl-group">
       <span class="private-tag" title="Esta barra queda 100% recortada fuera del video final">👁 NO SE GRABA</span>
-      <div class="rec-status-pill">
+      <div class="rec-status-pill" title="Tiempo grabado y cuadros por segundo reales">
         <span class="rec-dot" id="recDot"></span>
         <span id="recTimer">00:00</span>
+        <span class="rec-fps-tag" id="recFpsTag">0 fps</span>
       </div>
-      <select id="qualitySelect" class="st-select" title="1080p Nítido usa captura nativa sin reescalado y 8 Mbps para texto ultra claro">
-        <option value="1080p-hq" selected>1080p Nítido (8M)</option>
-        <option value="1080p-ultra">1080p Máxima (12M)</option>
-        <option value="720p">720p Fluido (4.5M)</option>
+      <video id="tabCaptureVideo" autoplay playsinline muted title="Monitor en vivo de captura (NO aparece en el video)"></video>
+      <select id="qualitySelect" class="st-select" title="1080p Fluido equilibra nitidez y movimiento real a 30 fps sin congelamientos">
+        <option value="1080p-hq" selected>1080p Fluido (5M)</option>
+        <option value="720p">720p Ultra-Fluido (3M)</option>
+        <option value="1080p-ultra">1080p Alta (7M)</option>
       </select>
-      <select id="formatSelect" class="st-select" title="WebM (VP9) conserva la máxima nitidez en textos y gráficos en Chrome/Edge">
-        <option value="webm" selected>WebM (VP9)</option>
+      <select id="formatSelect" class="st-select" title="WebM (VP8) y MP4 (H.264) graban movimiento fluido en tiempo real sin trabarse">
+        <option value="webm" selected>WebM (VP8 Fluido)</option>
         <option value="mp4">MP4 (H.264)</option>
       </select>
       <select id="syncSelect" class="st-select" title="Ajusta el micro-retardo de tu voz para sincronizarla con tus labios">
@@ -5320,17 +5338,22 @@
   }
 
   // =========================================================================
-  // RECORDING ENGINE v5: NATIVE GPU REGION CAPTURE (CropTarget) + HIGH BITRATE VP9/H.264
+  // RECORDING ENGINE v9: ANTI-FREEZE 30 FPS CANVAS COMPOSITOR + REAL-TIME VP8/H.264
+  // Fixes Chrome/Edge frozen-frame bug caused by CropTarget + VP9 + contentHint='detail' + offscreen video throttling
   // =========================================================================
   const tabCaptureVideo = document.getElementById('tabCaptureVideo');
   const recCanvas = document.createElement('canvas');
   recCanvas.width = 1920;
   recCanvas.height = 1080;
-  const recCtx = recCanvas.getContext('2d', { alpha: false });
+  const recCtx = recCanvas.getContext('2d', { alpha: false, desynchronized: true });
   let recLoopActive = false;
-  let recFallbackTimer = null;
-  let recVfcId = null;
+  let recPumpTimer = null;
+  let recRafId = null;
   let recCanvasStream = null;
+  let recCapturedIsTab = true;
+  let recFrameCounter = 0;
+  let recLastDrawTime = 0;
+  let recStopCleanupTimer = null;
 
   function formatTime(sec) {
     const m = String(Math.floor(sec / 60)).padStart(2, '0');
@@ -5340,16 +5363,16 @@
 
   function pickSupportedMime() {
     const pref = document.getElementById('formatSelect')?.value || 'webm';
-    // Prefer VP9 first for WebM -> dramatically sharper slides/text than VP8
+    // Prefer real-time VP8 (never freezes CPU like software VP9) and standard H.264 profiles
     const webmCandidates = [
-      { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
       { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
-      { mime: 'video/webm', ext: 'webm' }
+      { mime: 'video/webm;codecs=h264,opus', ext: 'webm' },
+      { mime: 'video/webm', ext: 'webm' },
+      { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' }
     ];
-    // Prefer High-Profile H.264 for sharp 1080p MP4
     const mp4Candidates = [
-      { mime: 'video/mp4;codecs=avc1.640032,mp4a.40.2', ext: 'mp4' },
-      { mime: 'video/mp4;codecs=avc1.64002a,mp4a.40.2', ext: 'mp4' },
+      { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+      { mime: 'video/mp4;codecs=avc1.4d401f,mp4a.40.2', ext: 'mp4' },
       { mime: 'video/mp4;codecs=avc1.4d402a,mp4a.40.2', ext: 'mp4' },
       { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4' },
       { mime: 'video/mp4', ext: 'mp4' }
@@ -5367,70 +5390,88 @@
   }
 
   function drawCroppedStageFrame() {
-    if (!tabCaptureVideo.videoWidth || !tabCaptureVideo.videoHeight) return false;
-    const rect = studioStage.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return false;
-
-    const vw = window.innerWidth || 1;
-    const vh = window.innerHeight || 1;
-    const scaleX = tabCaptureVideo.videoWidth / vw;
-    const scaleY = tabCaptureVideo.videoHeight / vh;
-
-    const sx = Math.max(0, Math.round(rect.left * scaleX));
-    const sy = Math.max(0, Math.round(rect.top * scaleY));
-    const sw = Math.min(tabCaptureVideo.videoWidth - sx, Math.round(rect.width * scaleX));
-    const sh = Math.min(tabCaptureVideo.videoHeight - sy, Math.round(rect.height * scaleY));
-
-    if (sw <= 0 || sh <= 0) return false;
+    if (!tabCaptureVideo) return false;
+    if (tabCaptureVideo.paused && tabCaptureVideo.srcObject) {
+      tabCaptureVideo.play().catch(() => {});
+    }
+    const vidW = tabCaptureVideo.videoWidth;
+    const vidH = tabCaptureVideo.videoHeight;
+    if (!vidW || !vidH) return false;
 
     recCtx.imageSmoothingEnabled = true;
-    recCtx.imageSmoothingQuality = 'high';
-    recCtx.drawImage(tabCaptureVideo, sx, sy, sw, sh, 0, 0, recCanvas.width, recCanvas.height);
+    recCtx.imageSmoothingQuality = 'medium';
+
+    if (recCapturedIsTab) {
+      const rect = studioStage.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return false;
+
+      const vw = window.innerWidth || 1;
+      const vh = window.innerHeight || 1;
+      const scaleX = vidW / vw;
+      const scaleY = vidH / vh;
+
+      const sx = Math.max(0, Math.min(vidW - 2, Math.round(rect.left * scaleX)));
+      const sy = Math.max(0, Math.min(vidH - 2, Math.round(rect.top * scaleY)));
+      const sw = Math.max(2, Math.min(vidW - sx, Math.round(rect.width * scaleX)));
+      const sh = Math.max(2, Math.min(vidH - sy, Math.round(rect.height * scaleY)));
+
+      recCtx.drawImage(tabCaptureVideo, sx, sy, sw, sh, 0, 0, recCanvas.width, recCanvas.height);
+    } else {
+      // Fallback if user accidentally picked Entire Screen / Window instead of Current Tab
+      recCtx.fillStyle = '#0B162B';
+      recCtx.fillRect(0, 0, recCanvas.width, recCanvas.height);
+      const scale = Math.min(recCanvas.width / vidW, recCanvas.height / vidH);
+      const dw = Math.round(vidW * scale);
+      const dh = Math.round(vidH * scale);
+      const dx = Math.round((recCanvas.width - dw) / 2);
+      const dy = Math.round((recCanvas.height - dh) / 2);
+      recCtx.drawImage(tabCaptureVideo, 0, 0, vidW, vidH, dx, dy, dw, dh);
+    }
+
+    recFrameCounter++;
     return true;
   }
 
   function startFrameSyncedCaptureLoop() {
     recLoopActive = true;
-    const hasRVFC = typeof tabCaptureVideo.requestVideoFrameCallback === 'function';
+    recFrameCounter = 0;
+    recLastDrawTime = 0;
 
-    if (hasRVFC) {
-      const onVideoFrame = () => {
-        if (!recLoopActive) return;
-        if (!isPaused) drawCroppedStageFrame();
-        recVfcId = tabCaptureVideo.requestVideoFrameCallback(onVideoFrame);
-      };
-      recVfcId = tabCaptureVideo.requestVideoFrameCallback(onVideoFrame);
+    // Dual-clock 30 FPS compositor pump: rAF for smooth visual sync + 33ms interval backup
+    const pump = () => {
+      if (!recLoopActive || isPaused) return;
+      const now = performance.now();
+      if (now - recLastDrawTime < 28) return; // cap cleanly around 30 fps
+      recLastDrawTime = now;
+      drawCroppedStageFrame();
+    };
 
-      recFallbackTimer = setInterval(() => {
-        if (recLoopActive && !isPaused) drawCroppedStageFrame();
-      }, 250);
-    } else {
-      let lastDraw = 0;
-      const onRaf = (ts) => {
-        if (!recLoopActive) return;
-        if (!isPaused && ts - lastDraw >= 32) {
-          lastDraw = ts;
-          drawCroppedStageFrame();
-        }
-        recVfcId = requestAnimationFrame(onRaf);
-      };
-      recVfcId = requestAnimationFrame(onRaf);
-    }
+    const rafTick = () => {
+      if (!recLoopActive) return;
+      pump();
+      recRafId = requestAnimationFrame(rafTick);
+    };
+    recRafId = requestAnimationFrame(rafTick);
+
+    recPumpTimer = setInterval(() => {
+      if (!recLoopActive || isPaused) return;
+      // Backup pump if rAF is delayed
+      if (performance.now() - recLastDrawTime >= 35) {
+        recLastDrawTime = performance.now();
+        drawCroppedStageFrame();
+      }
+    }, 33);
   }
 
   function stopFrameSyncedCaptureLoop() {
     recLoopActive = false;
-    if (recFallbackTimer) {
-      clearInterval(recFallbackTimer);
-      recFallbackTimer = null;
+    if (recPumpTimer) {
+      clearInterval(recPumpTimer);
+      recPumpTimer = null;
     }
-    if (recVfcId !== null) {
-      if (typeof tabCaptureVideo.cancelVideoFrameCallback === 'function') {
-        try { tabCaptureVideo.cancelVideoFrameCallback(recVfcId); } catch (e) {}
-      } else {
-        cancelAnimationFrame(recVfcId);
-      }
-      recVfcId = null;
+    if (recRafId !== null) {
+      cancelAnimationFrame(recRafId);
+      recRafId = null;
     }
   }
 
@@ -5443,7 +5484,7 @@
           return;
         }
         tries++;
-        if (tries > 60) {
+        if (tries > 80) {
           resolve(false);
           return;
         }
@@ -5453,9 +5494,9 @@
     });
   }
 
-  function buildSyncedAudioTrack(localMicStream, tabStream) {
-    const micTracks = localMicStream ? localMicStream.getAudioTracks() : [];
-    const tabTracks = tabStream ? tabStream.getAudioTracks() : [];
+  async function buildSyncedAudioTrack(localMicStream, tabStream) {
+    const micTracks = localMicStream ? localMicStream.getAudioTracks().filter(t => t.readyState === 'live') : [];
+    const tabTracks = tabStream ? tabStream.getAudioTracks().filter(t => t.readyState === 'live') : [];
 
     // Also pull Direct Link remote audio tracks if tab audio wasn't shared
     const peerAudioTracks = [];
@@ -5463,7 +5504,7 @@
       [1, 2].forEach(id => {
         const c = camState[id];
         if (c.mode === 'peer' && c.audioMode === 'with-audio' && c.stream) {
-          c.stream.getAudioTracks().forEach(t => peerAudioTracks.push(t));
+          c.stream.getAudioTracks().filter(t => t.readyState === 'live').forEach(t => peerAudioTracks.push(t));
         }
       });
     }
@@ -5477,6 +5518,9 @@
 
     try {
       recAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (recAudioCtx.state === 'suspended') {
+        await recAudioCtx.resume().catch(() => {});
+      }
       recAudioDest = recAudioCtx.createMediaStreamDestination();
 
       if (micTracks.length) {
@@ -5508,22 +5552,52 @@
     }
   }
 
+  function cleanupRecordingStreams() {
+    if (recStopCleanupTimer) {
+      clearTimeout(recStopCleanupTimer);
+      recStopCleanupTimer = null;
+    }
+    stopFrameSyncedCaptureLoop();
+    if (recCanvasStream) {
+      recCanvasStream.getTracks().forEach(t => t.stop());
+      recCanvasStream = null;
+    }
+    if (displayStream) {
+      displayStream.getTracks().forEach(t => t.stop());
+      displayStream = null;
+    }
+    if (recAudioCtx) {
+      recAudioCtx.close().catch(() => {});
+      recAudioCtx = null;
+      recAudioDest = null;
+    }
+    if (tabCaptureVideo) {
+      tabCaptureVideo.srcObject = null;
+      tabCaptureVideo.classList.remove('active-cap');
+    }
+    const fpsEl = document.getElementById('recFpsTag');
+    if (fpsEl) {
+      fpsEl.classList.remove('visible');
+      fpsEl.textContent = '0 fps';
+    }
+  }
+
   async function startStudioRecording() {
     if (isRecording) return;
     try {
       const qual = document.getElementById('qualitySelect')?.value || '1080p-hq';
       const is1080 = qual !== '720p';
-      const bitrate = qual === '1080p-ultra' ? 12000000 : (qual === '1080p-hq' ? 8000000 : 4500000);
+      const bitrate = qual === '1080p-ultra' ? 7000000 : (qual === '1080p-hq' ? 5000000 : 3000000);
 
       recCanvas.width = is1080 ? 1920 : 1280;
       recCanvas.height = is1080 ? 1080 : 720;
 
-      setHint('Selecciona esta pestaña y presiona "Permitir"...');
+      setHint('Selecciona "Esta pestaña" y presiona "Permitir"...');
       displayStream = await navigator.mediaDevices.getDisplayMedia({
         video: {
           displaySurface: 'browser',
-          width: { ideal: is1080 ? 2560 : 1920 },
-          height: { ideal: is1080 ? 1440 : 1080 },
+          width: { ideal: is1080 ? 1920 : 1280 },
+          height: { ideal: is1080 ? 1080 : 720 },
           frameRate: { ideal: 30, max: 30 }
         },
         audio: true,
@@ -5534,47 +5608,37 @@
       });
 
       const [videoTrack] = displayStream.getVideoTracks();
-      // Hint Chrome's encoder to prioritize sharp text/graphics over motion blur
-      if ('contentHint' in videoTrack) {
-        try { videoTrack.contentHint = 'detail'; } catch (e) {}
+      const settings = typeof videoTrack.getSettings === 'function' ? videoTrack.getSettings() : {};
+      recCapturedIsTab = !settings.displaySurface || settings.displaySurface === 'browser';
+
+      // Show live mini-monitor INSIDE private #studioControls (STRICTLY OUTSIDE #studioStage)
+      // Guarantees Chrome/Edge decodes every frame at 30fps with ZERO offscreen throttling!
+      const videoOnlyTabStream = new MediaStream([videoTrack]);
+      tabCaptureVideo.muted = true;
+      tabCaptureVideo.playsInline = true;
+      tabCaptureVideo.srcObject = videoOnlyTabStream;
+      tabCaptureVideo.classList.add('active-cap');
+      await tabCaptureVideo.play().catch(() => {});
+      const ready = await waitForTabVideoReady();
+      if (!ready) {
+        throw new Error('No se recibió señal de video de la pestaña.');
       }
 
+      // Always record via locked-resolution 30fps Canvas Compositor (immune to F11/resize/CropTarget freeze!)
       usingNativeRegionCrop = false;
-      let outputVideoTrack = null;
+      recCtx.fillStyle = '#0B162B';
+      recCtx.fillRect(0, 0, recCanvas.width, recCanvas.height);
+      drawCroppedStageFrame();
+      startFrameSyncedCaptureLoop();
 
-      // TRY NATIVE GPU REGION CAPTURE (CropTarget) -> ZERO CANVAS RESAMPLING BLUR!
-      if (typeof window.CropTarget !== 'undefined' && typeof CropTarget.fromElement === 'function' && typeof videoTrack.cropTo === 'function') {
-        try {
-          const cropTarget = await CropTarget.fromElement(studioStage);
-          await videoTrack.cropTo(cropTarget);
-          usingNativeRegionCrop = true;
-          outputVideoTrack = videoTrack;
-        } catch (cropErr) {
-          console.warn('Region Capture no disponible en esta selección, usando recorte HD:', cropErr);
-          usingNativeRegionCrop = false;
-        }
-      }
-
-      if (!usingNativeRegionCrop) {
-        const videoOnlyTabStream = new MediaStream([videoTrack]);
-        tabCaptureVideo.srcObject = videoOnlyTabStream;
-        await tabCaptureVideo.play().catch(() => {});
-        await waitForTabVideoReady();
-
-        recCtx.fillStyle = '#0B162B';
-        recCtx.fillRect(0, 0, recCanvas.width, recCanvas.height);
-        drawCroppedStageFrame();
-        startFrameSyncedCaptureLoop();
-
-        recCanvasStream = recCanvas.captureStream(30);
-        outputVideoTrack = recCanvasStream.getVideoTracks()[0];
-        if (outputVideoTrack && 'contentHint' in outputVideoTrack) {
-          try { outputVideoTrack.contentHint = 'detail'; } catch (e) {}
-        }
+      recCanvasStream = recCanvas.captureStream(30);
+      const outputVideoTrack = recCanvasStream.getVideoTracks()[0];
+      if (outputVideoTrack && 'contentHint' in outputVideoTrack) {
+        try { outputVideoTrack.contentHint = 'motion'; } catch (e) {}
       }
 
       const tracks = [outputVideoTrack];
-      const mixedAudioTrack = buildSyncedAudioTrack(micStream, displayStream);
+      const mixedAudioTrack = await buildSyncedAudioTrack(micStream, displayStream);
       if (mixedAudioTrack) {
         tracks.push(mixedAudioTrack);
       }
@@ -5583,26 +5647,37 @@
       const { mime, ext } = pickSupportedMime();
       recordedChunks = [];
       const recOpts = mime
-        ? { mimeType: mime, videoBitsPerSecond: bitrate, audioBitsPerSecond: 192000 }
-        : { videoBitsPerSecond: bitrate, audioBitsPerSecond: 192000 };
+        ? { mimeType: mime, videoBitsPerSecond: bitrate, audioBitsPerSecond: 160000 }
+        : { videoBitsPerSecond: bitrate, audioBitsPerSecond: 160000 };
       mediaRecorder = new MediaRecorder(combinedStream, recOpts);
 
       mediaRecorder.ondataavailable = (e) => {
         if (e.data && e.data.size > 0) recordedChunks.push(e.data);
       };
 
+      mediaRecorder.onerror = (ev) => {
+        console.error('Error MediaRecorder:', ev);
+        setHint('⚠️ Error en la grabación · Intenta con 720p Ultra-Fluido o formato WebM (VP8)');
+      };
+
       mediaRecorder.onstop = () => {
         const blob = new Blob(recordedChunks, { type: mime || 'video/webm' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
-        a.href = url;
-        a.download = `Stock_Seguro_Presentacion_${stamp}.${ext}`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
-        setHint(`Video HD descargado (.${ext}) · Revisa tu carpeta Descargas`);
+        cleanupRecordingStreams();
+        if (blob.size > 0) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+          a.href = url;
+          a.download = `Stock_Seguro_Presentacion_${stamp}.${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          const mb = (blob.size / (1024 * 1024)).toFixed(1);
+          setHint(`Video descargado (${mb} MB .${ext}) · Revisa tu carpeta Descargas`);
+        } else {
+          setHint('⚠️ El archivo salió vacío · Intenta nuevamente seleccionando "Esta pestaña"');
+        }
       };
 
       videoTrack.onended = () => {
@@ -5615,6 +5690,11 @@
       recSeconds = 0;
       document.getElementById('recTimer').textContent = '00:00';
       document.getElementById('recDot').className = 'rec-dot live';
+      const fpsEl = document.getElementById('recFpsTag');
+      if (fpsEl) {
+        fpsEl.textContent = '30 fps';
+        fpsEl.classList.add('visible');
+      }
       document.getElementById('btnRecStart').disabled = true;
       document.getElementById('btnRecPause').disabled = false;
       document.getElementById('btnRecPause').textContent = '⏸';
@@ -5628,22 +5708,23 @@
         if (!isPaused) {
           recSeconds++;
           document.getElementById('recTimer').textContent = formatTime(recSeconds);
+          const currentFps = recFrameCounter;
+          recFrameCounter = 0;
+          if (fpsEl) {
+            fpsEl.textContent = `${currentFps} fps`;
+            fpsEl.style.color = currentFps >= 15 ? '#34D399' : '#FBBF24';
+          }
         }
       }, 1000);
 
-      const modeTag = usingNativeRegionCrop ? 'Captura Nativa GPU' : 'Recorte HD';
-      setHint(`Grabando (${modeTag} · ${Math.round(bitrate/1000000)} Mbps .${ext}) · Barra oculta`);
+      if (!recCapturedIsTab) {
+        setHint(`⚠️ Grabando pantalla/ventana · Para recortar barras elige "Esta pestaña"`);
+      } else {
+        setHint(`Grabando en vivo (${is1080 ? '1080p' : '720p'} · .${ext} · Guion y controles ocultos)`);
+      }
     } catch (err) {
       console.warn('Grabación cancelada:', err);
-      stopFrameSyncedCaptureLoop();
-      if (recAudioCtx) {
-        recAudioCtx.close().catch(() => {});
-        recAudioCtx = null;
-      }
-      if (displayStream) {
-        displayStream.getTracks().forEach(t => t.stop());
-        displayStream = null;
-      }
+      cleanupRecordingStreams();
       setHint('Grabación cancelada · Listo para intentar nuevamente');
     }
   }
@@ -5657,7 +5738,7 @@
       document.getElementById('btnRecPause').textContent = '▶';
       setHint('Grabación en pausa (presiona P para reanudar)');
     } else {
-      if (!usingNativeRegionCrop) drawCroppedStageFrame();
+      drawCroppedStageFrame();
       mediaRecorder.resume();
       isPaused = false;
       document.getElementById('recDot').className = 'rec-dot live';
@@ -5672,25 +5753,6 @@
     isPaused = false;
     if (recTimerInterval) clearInterval(recTimerInterval);
     recTimerInterval = null;
-    stopFrameSyncedCaptureLoop();
-
-    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-      mediaRecorder.stop();
-    }
-    if (recCanvasStream) {
-      recCanvasStream.getTracks().forEach(t => t.stop());
-      recCanvasStream = null;
-    }
-    if (displayStream) {
-      displayStream.getTracks().forEach(t => t.stop());
-      displayStream = null;
-    }
-    if (recAudioCtx) {
-      recAudioCtx.close().catch(() => {});
-      recAudioCtx = null;
-      recAudioDest = null;
-    }
-    tabCaptureVideo.srcObject = null;
 
     document.getElementById('recDot').className = 'rec-dot';
     document.getElementById('btnRecStart').disabled = false;
@@ -5701,6 +5763,15 @@
       const el = document.getElementById(id);
       if (el) el.disabled = false;
     });
+
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      try { mediaRecorder.requestData(); } catch (e) {}
+      mediaRecorder.stop();
+      // Safety cleanup if onstop ever fails to fire
+      recStopCleanupTimer = setTimeout(cleanupRecordingStreams, 2500);
+    } else {
+      cleanupRecordingStreams();
+    }
   }
 
   // Keyboard shortcuts
