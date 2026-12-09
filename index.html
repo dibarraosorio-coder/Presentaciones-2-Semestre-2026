@@ -1195,8 +1195,15 @@
     object-fit: cover;
   }
 
-  #camVideo {
-    display: none;
+  #camVideo,
+  #tabCaptureVideo {
+    position: fixed;
+    left: -9999px;
+    top: -9999px;
+    width: 2px;
+    height: 2px;
+    opacity: 0.001;
+    pointer-events: none;
   }
 
   .cam-off-placeholder {
@@ -2203,6 +2210,7 @@
       <div class="cam-section">
         <div class="cam-box">
           <video id="camVideo" autoplay playsinline muted></video>
+          <video id="tabCaptureVideo" autoplay playsinline muted></video>
           <canvas id="camCanvas" width="640" height="360"></canvas>
           <div id="camPlaceholder" class="cam-off-placeholder">
             <span style="font-size: 22px;">📷</span>
@@ -2260,6 +2268,10 @@
       <span class="rec-dot" id="recDot"></span>
       <span id="recTimer">00:00</span>
     </div>
+    <select id="formatSelect" class="st-select" title="Formato de video (WebM es el más estable en Windows/Chrome)">
+      <option value="webm" selected>Video: WebM (Estable HD)</option>
+      <option value="mp4">Video: MP4 (H.264 HD)</option>
+    </select>
     <button class="st-btn rec-start" id="btnRecStart" onclick="startStudioRecording()">⏺ Grabar</button>
     <button class="st-btn" id="btnRecPause" onclick="togglePauseRecording()" disabled title="Pausar/Reanudar (P)">⏸ Pausar</button>
     <button class="st-btn rec-stop" id="btnRecStop" onclick="stopStudioRecording()" disabled>⏹ Detener y Descargar</button>
@@ -2334,8 +2346,8 @@
         stageH = availH;
         stageW = stageH * (16 / 9);
       }
-      stageW = Math.floor(stageW);
-      stageH = Math.floor(stageH);
+      stageW = Math.floor(stageW / 2) * 2;
+      stageH = Math.floor(stageH / 2) * 2;
       studioStage.style.width = `${stageW}px`;
       studioStage.style.height = `${stageH}px`;
 
@@ -2757,7 +2769,15 @@
     fitDeck();
   }
 
-  // ---------------- RECORDING (CROPPED STRICTLY TO #studioStage) ----------------
+  // ---------------- RECORDING (CLEAN 1920x1080 CANVAS CROP — ZERO GREEN ARTIFACTS) ----------------
+  const tabCaptureVideo = document.getElementById('tabCaptureVideo');
+  const recCanvas = document.createElement('canvas');
+  recCanvas.width = 1920;
+  recCanvas.height = 1080;
+  const recCtx = recCanvas.getContext('2d', { alpha: false });
+  let recDrawTimer = null;
+  let recCanvasStream = null;
+
   function formatTime(sec) {
     const m = String(Math.floor(sec / 60)).padStart(2, '0');
     const s = String(sec % 60).padStart(2, '0');
@@ -2765,19 +2785,73 @@
   }
 
   function pickSupportedMime() {
-    const candidates = [
-      { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
-      { mime: 'video/mp4', ext: 'mp4' },
-      { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+    const pref = document.getElementById('formatSelect')?.value || 'webm';
+    // NOTE: Never use avc1.42E01E (H.264 Level 3.0 SD) at 1080p — it causes green corrupted frames on Windows!
+    const webmCandidates = [
       { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+      { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
       { mime: 'video/webm', ext: 'webm' }
     ];
+    const mp4Candidates = [
+      { mime: 'video/mp4;codecs=avc1.4d402a,mp4a.40.2', ext: 'mp4' },
+      { mime: 'video/mp4;codecs=avc1.64002a,mp4a.40.2', ext: 'mp4' },
+      { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4' },
+      { mime: 'video/mp4', ext: 'mp4' }
+    ];
+    const candidates = pref === 'mp4'
+      ? [...mp4Candidates, ...webmCandidates]
+      : [...webmCandidates, ...mp4Candidates];
+
     for (const c of candidates) {
       if (window.MediaRecorder && MediaRecorder.isTypeSupported(c.mime)) {
         return c;
       }
     }
     return { mime: '', ext: 'webm' };
+  }
+
+  function drawCroppedStageFrame() {
+    if (!tabCaptureVideo.videoWidth || !tabCaptureVideo.videoHeight) return false;
+    const rect = studioStage.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return false;
+
+    const vw = window.innerWidth || 1;
+    const vh = window.innerHeight || 1;
+    const scaleX = tabCaptureVideo.videoWidth / vw;
+    const scaleY = tabCaptureVideo.videoHeight / vh;
+
+    const sx = Math.max(0, Math.round(rect.left * scaleX));
+    const sy = Math.max(0, Math.round(rect.top * scaleY));
+    const sw = Math.min(tabCaptureVideo.videoWidth - sx, Math.round(rect.width * scaleX));
+    const sh = Math.min(tabCaptureVideo.videoHeight - sy, Math.round(rect.height * scaleY));
+
+    if (sw <= 0 || sh <= 0) return false;
+
+    recCtx.imageSmoothingEnabled = true;
+    recCtx.imageSmoothingQuality = 'high';
+    recCtx.fillStyle = '#0B162B';
+    recCtx.fillRect(0, 0, recCanvas.width, recCanvas.height);
+    recCtx.drawImage(tabCaptureVideo, sx, sy, sw, sh, 0, 0, recCanvas.width, recCanvas.height);
+    return true;
+  }
+
+  function waitForTabVideoReady() {
+    return new Promise((resolve) => {
+      let tries = 0;
+      const check = () => {
+        if (tabCaptureVideo.readyState >= 2 && tabCaptureVideo.videoWidth > 0) {
+          resolve(true);
+          return;
+        }
+        tries++;
+        if (tries > 60) {
+          resolve(false);
+          return;
+        }
+        setTimeout(check, 50);
+      };
+      check();
+    });
   }
 
   async function startStudioRecording() {
@@ -2797,20 +2871,23 @@
 
       const [videoTrack] = displayStream.getVideoTracks();
 
-      // Crop strictly to #studioStage so the bottom control dock is 100% invisible!
-      let cropped = false;
-      if (window.CropTarget && typeof videoTrack.cropTo === 'function') {
-        try {
-          const cropTarget = await CropTarget.fromElement(studioStage);
-          await videoTrack.cropTo(cropTarget);
-          cropped = true;
-        } catch (cropErr) {
-          console.warn('Region Capture crop fallback:', cropErr);
-        }
-      }
+      // Feed captured tab into hidden video and crop cleanly via fixed 1920x1080 Canvas
+      // (avoids Windows GPU CropTarget stride bugs & guarantees the bottom bar is 100% excluded)
+      tabCaptureVideo.srcObject = displayStream;
+      await tabCaptureVideo.play().catch(() => {});
+      await waitForTabVideoReady();
 
-      // Combine cropped video + live microphone audio
-      const tracks = [videoTrack];
+      // Render initial keyframe before MediaRecorder starts
+      drawCroppedStageFrame();
+
+      // Keep rendering cropped 16:9 stage steadily at 30 fps
+      if (recDrawTimer) clearInterval(recDrawTimer);
+      recDrawTimer = setInterval(() => {
+        if (!isPaused) drawCroppedStageFrame();
+      }, 33);
+
+      recCanvasStream = recCanvas.captureStream(30);
+      const tracks = [...recCanvasStream.getVideoTracks()];
       if (userMediaStream && userMediaStream.getAudioTracks().length > 0) {
         tracks.push(...userMediaStream.getAudioTracks());
       }
@@ -2818,9 +2895,10 @@
 
       const { mime, ext } = pickSupportedMime();
       recordedChunks = [];
-      mediaRecorder = mime
-        ? new MediaRecorder(combinedStream, { mimeType: mime, videoBitsPerSecond: 5000000 })
-        : new MediaRecorder(combinedStream);
+      const recOpts = mime
+        ? { mimeType: mime, videoBitsPerSecond: 4500000 }
+        : { videoBitsPerSecond: 4500000 };
+      mediaRecorder = new MediaRecorder(combinedStream, recOpts);
 
       mediaRecorder.ondataavailable = (e) => {
         if (e.data && e.data.size > 0) recordedChunks.push(e.data);
@@ -2855,6 +2933,8 @@
       document.getElementById('btnRecPause').disabled = false;
       document.getElementById('btnRecPause').textContent = '⏸ Pausar';
       document.getElementById('btnRecStop').disabled = false;
+      const fmtSel = document.getElementById('formatSelect');
+      if (fmtSel) fmtSel.disabled = true;
 
       recTimerInterval = setInterval(() => {
         if (!isPaused) {
@@ -2863,11 +2943,15 @@
         }
       }, 1000);
 
-      setHint(cropped
-        ? 'Grabando solo escenario 16:9 (barra privada oculta)'
-        : 'Grabando (usa Chrome/Edge para ocultar barra automáticamente)');
+      setHint(`Grabando en Full HD 16:9 (.${ext}) · Barra privada oculta`);
     } catch (err) {
       console.warn('Grabación cancelada:', err);
+      if (recDrawTimer) clearInterval(recDrawTimer);
+      recDrawTimer = null;
+      if (displayStream) {
+        displayStream.getTracks().forEach(t => t.stop());
+        displayStream = null;
+      }
       setHint('Grabación cancelada · Listo para intentar nuevamente');
     }
   }
@@ -2881,11 +2965,12 @@
       document.getElementById('btnRecPause').textContent = '▶ Reanudar';
       setHint('Grabación en pausa (presiona P para reanudar)');
     } else {
+      drawCroppedStageFrame();
       mediaRecorder.resume();
       isPaused = false;
       document.getElementById('recDot').className = 'rec-dot live';
       document.getElementById('btnRecPause').textContent = '⏸ Pausar';
-      setHint('Grabación reanudada · Escenario 16:9 activo');
+      setHint('Grabación reanudada · Escenario Full HD 16:9 activo');
     }
   }
 
@@ -2895,20 +2980,29 @@
     isPaused = false;
     if (recTimerInterval) clearInterval(recTimerInterval);
     recTimerInterval = null;
+    if (recDrawTimer) clearInterval(recDrawTimer);
+    recDrawTimer = null;
 
     if (mediaRecorder && mediaRecorder.state !== 'inactive') {
       mediaRecorder.stop();
+    }
+    if (recCanvasStream) {
+      recCanvasStream.getTracks().forEach(t => t.stop());
+      recCanvasStream = null;
     }
     if (displayStream) {
       displayStream.getTracks().forEach(t => t.stop());
       displayStream = null;
     }
+    tabCaptureVideo.srcObject = null;
 
     document.getElementById('recDot').className = 'rec-dot';
     document.getElementById('btnRecStart').disabled = false;
     document.getElementById('btnRecPause').disabled = true;
     document.getElementById('btnRecPause').textContent = '⏸ Pausar';
     document.getElementById('btnRecStop').disabled = true;
+    const fmtSel = document.getElementById('formatSelect');
+    if (fmtSel) fmtSel.disabled = false;
   }
 
   // Keyboard shortcuts
