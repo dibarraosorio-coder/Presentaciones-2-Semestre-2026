@@ -1,0 +1,2613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Seguro · Modo Presentación (1 Sola Plana)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg-cream: #FBF0E0;
+      --bg-card: #FFFFFF;
+      --bg-soft: #FAF5EC;
+      --navy: #0D1B2A;
+      --navy-2: #182C44;
+      --orange: #B44B00;
+      --orange-hover: #963E00;
+      --amber: #E8923C;
+      --blue: #24579B;
+      --teal: #147A63;
+      --gold: #8E6B00;
+      --red: #B91C1C;
+      --text-main: #182230;
+      --text-muted: #526071;
+      --border: #E5D9C7;
+      --c1-bg: #D6E4F5;
+      --c2-bg: #D1EFE5;
+      --c3-bg: #F7E8A8;
+      --c4-bg: #FADAC0;
+      --radius: 12px;
+      --shadow: 0 4px 14px rgba(13, 27, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: 'Calibri', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-cream);
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    /* ===== MODO 1 SOLA PLANA EN ESCRITORIO ===== */
+    body {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (max-width: 1024px) {
+      body { height: auto; overflow-y: auto; }
+    }
+
+    /* ===== TOOLTIP INTELIGENTE FLOTANTE ===== */
+    .tt-trigger {
+      cursor: help;
+      border-bottom: 1px dotted currentColor;
+    }
+    #smartTooltip {
+      position: fixed;
+      z-index: 9999;
+      max-width: 320px;
+      background: #0D1B2A;
+      color: #F8FAFC;
+      border: 1px solid #334155;
+      border-left: 4px solid var(--amber);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 12.5px;
+      line-height: 1.42;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.32);
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.14s ease;
+    }
+    #smartTooltip.active { opacity: 1; visibility: visible; }
+    #smartTooltip strong { color: #FBD38D; }
+
+    /* ===== HEADER COMPACTO ===== */
+    header.topbar {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 8px 18px;
+      border-bottom: 3.5px solid var(--orange);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 80;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--orange);
+      color: #FFFFFF;
+      font-size: 19px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .brand-text p {
+      font-size: 11.5px;
+      color: #CBD5E1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== COMBOBOX BUSCADOR DE SKU EN HEADER ===== */
+    .sku-combo-wrap {
+      position: relative;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: var(--navy-2);
+      border: 1px solid #3B5B7D;
+      border-radius: 8px;
+      padding: 3px 8px;
+      width: 310px;
+    }
+    .sku-combo-wrap.visible { display: flex; }
+    .sku-combo-wrap:focus-within { border-color: var(--amber); }
+
+    .sku-combo-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--amber);
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .sku-combo-input {
+      background: transparent;
+      border: none;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 12.2px;
+      font-weight: 700;
+      outline: none;
+      width: 100%;
+      min-width: 0;
+    }
+    .sku-combo-input::placeholder { color: #94A3B8; font-weight: 500; }
+
+    .sku-combo-caret {
+      background: transparent;
+      border: none;
+      color: #CBD5E1;
+      font-size: 11px;
+      cursor: pointer;
+      padding: 2px 4px;
+      flex-shrink: 0;
+    }
+
+    .sku-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 440px;
+      max-width: 85vw;
+      max-height: 360px;
+      overflow-y: auto;
+      background: #FFFFFF;
+      color: var(--text-main);
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      box-shadow: 0 18px 38px rgba(13, 27, 42, 0.35);
+      z-index: 300;
+      display: none;
+    }
+    .sku-dropdown.open { display: block; }
+
+    .sku-drop-head {
+      position: sticky;
+      top: 0;
+      background: #F8FAFC;
+      border-bottom: 1px solid #E2E8F0;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sku-drop-item {
+      padding: 7px 10px;
+      border-bottom: 1px solid #F1F5F9;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.2px;
+      transition: background 0.1s ease;
+    }
+    .sku-drop-item:hover, .sku-drop-item.active {
+      background: #FFF4E6;
+    }
+
+    .abc-chip {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+      min-width: 22px;
+      text-align: center;
+    }
+    .abc-chip.A { background: var(--c4-bg); color: var(--orange); border: 1px solid #EDC09B; }
+    .abc-chip.B { background: var(--c2-bg); color: var(--teal); border: 1px solid #AEE0CF; }
+    .abc-chip.C { background: var(--c1-bg); color: var(--blue); border: 1px solid #B8D0EC; }
+
+    .sku-drop-code { font-weight: 800; color: var(--navy); flex-shrink: 0; }
+    .sku-drop-desc { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .sku-drop-empty { padding: 14px; text-align: center; font-size: 12px; color: var(--text-muted); }
+
+    .hdr-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid #354D69;
+      background: var(--navy-2);
+      color: #F8FAFC;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .hdr-btn:hover { background: #223B58; border-color: var(--amber); }
+    .hdr-btn.accent { background: var(--orange); border-color: var(--orange); color: #FFF; }
+    .hdr-btn.accent:hover { background: var(--orange-hover); }
+
+    /* ===== CUERPO PRINCIPAL EN 1 SOLA PLANA ===== */
+    main.workspace-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: clamp(305px, 21vw, 370px) 1fr;
+      gap: 12px;
+      padding: 10px 14px 10px;
+      max-width: none;
+      width: 100%;
+      margin: 0;
+    }
+
+    @media (max-width: 1024px) {
+      main.workspace-grid { grid-template-columns: 1fr; flex: none; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* ===== COLUMNA IZQUIERDA (PANEL DE CONTROL COMPACTO) ===== */
+    aside.sidebar {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .sidebar-card {
+      flex: 1;
+      min-height: 0;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      overflow-y: auto;
+    }
+
+    .sidebar-card::-webkit-scrollbar { width: 5px; }
+    .sidebar-card::-webkit-scrollbar-thumb { background: #D7C8B4; border-radius: 99px; }
+
+    .panel-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .panel-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .active-sku-banner {
+      display: none;
+      background: #F4F8FD;
+      border: 1px solid #C5DAF2;
+      border-left: 3.5px solid var(--blue);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+    .active-sku-banner.visible { display: block; }
+    .active-sku-banner .asb-code { font-weight: 800; color: var(--blue); }
+    .active-sku-banner .asb-desc { color: var(--text-main); font-weight: 600; }
+
+    .abc-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--c4-bg);
+      color: var(--orange);
+      border: 1px solid #EDC09B;
+      white-space: nowrap;
+    }
+    .abc-badge.b { background: var(--c2-bg); color: var(--teal); border-color: #AEE0CF; }
+    .abc-badge.c { background: var(--c1-bg); color: var(--blue); border-color: #B8D0EC; }
+    .abc-badge.exp { background: #FEE2E2; color: var(--red); border-color: #FCA5A5; }
+
+    .sec-lbl {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      padding: 5.5px 6px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .preset-btn:hover { border-color: var(--orange); background: #FFF6EC; }
+    .preset-btn.active { background: var(--c4-bg); border-color: var(--orange); color: var(--orange); }
+
+    select.model-select {
+      width: 100%;
+      padding: 6.5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 12.2px;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    select.model-select:focus { outline: none; border-color: var(--orange); }
+
+    .compare-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    .compare-toggle input { accent-color: var(--orange); cursor: pointer; width: 14px; height: 14px; }
+
+    .ctrl-stack { display: flex; flex-direction: column; gap: 6px; }
+    .ctrl-group { display: flex; flex-direction: column; gap: 2px; }
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .num-wrap { display: flex; align-items: center; gap: 4px; }
+    .num-input {
+      width: 64px;
+      padding: 2px 6px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12.2px;
+      font-weight: 700;
+      color: var(--navy);
+      text-align: right;
+      background: #FFFFFF;
+    }
+    .num-input:focus { outline: none; border-color: var(--orange); }
+
+    .unit-tag { font-size: 10.5px; color: var(--text-muted); min-width: 34px; }
+    input[type="range"] { width: 100%; accent-color: var(--navy); cursor: pointer; height: 5px; }
+
+    .ctrl-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .horizon-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .h-pill {
+      padding: 4.5px 2px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .h-pill.active { background: var(--teal); border-color: var(--teal); color: #FFFFFF; }
+
+    .sidebar-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-side {
+      padding: 6.5px 8px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .btn-side:hover { border-color: var(--blue); background: #EFF6FF; color: var(--blue); }
+    .btn-side.primary {
+      grid-column: 1 / -1;
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #FFFFFF;
+      font-size: 12.2px;
+    }
+    .btn-side.primary:hover { background: var(--orange-hover); }
+
+    /* ===== COLUMNA DERECHA ===== */
+    section.main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 760px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--navy);
+      border-radius: var(--radius);
+      padding: 9px 13px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .kpi-card.k-orange { border-top-color: var(--orange); }
+    .kpi-card.k-blue { border-top-color: var(--blue); }
+    .kpi-card.k-teal { border-top-color: var(--teal); }
+    .kpi-card.k-gold { border-top-color: var(--gold); }
+
+    .kpi-lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-muted); }
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--navy); line-height: 1.15; margin: 2px 0; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .status-badge { display: inline-block; padding: 2px 10px; border-radius: 7px; font-size: 13px; font-weight: 800; letter-spacing: 0.3px; }
+    .status-ok { background: #DCFCE7; color: #166534; }
+    .status-warn { background: #FEF3C7; color: #92400E; }
+    .status-crit { background: #FEE2E2; color: #991B1B; }
+
+    .chart-card {
+      flex: 1;
+      min-height: 220px;
+      padding: 11px 15px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chart-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .coord-strip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .coord-pill {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--bg-soft); color: var(--navy);
+    }
+    .coord-pill.rop { background: var(--c4-bg); border-color: #EDC09B; color: var(--orange); }
+    .coord-pill.zero { background: #FEE2E2; border-color: #FCA5A5; color: var(--red); }
+
+    .anim-controls { display: flex; align-items: center; gap: 5px; }
+    .btn-anim {
+      padding: 4px 10px; border-radius: 7px; border: none; background: var(--blue);
+      color: #FFFFFF; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-anim:hover { background: #1B447A; }
+    .btn-anim.playing { background: var(--orange); }
+    .btn-reset {
+      padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--bg-soft); color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+
+    .chart-wrap { flex: 1; min-height: 0; position: relative; width: 100%; }
+
+    .impact-bar {
+      flex-shrink: 0;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: #FFF6E8;
+      border: 1px solid #F3CFA0;
+      border-left: 4px solid var(--orange);
+      font-size: 12px;
+      color: #4A2506;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bottom-strip {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 10px;
+      flex-shrink: 0;
+      height: 152px;
+    }
+    @media (max-width: 1024px) { .bottom-strip { grid-template-columns: 1fr; height: auto; } }
+
+    .bottom-card {
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .math-formula-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: 'Cambria Math', 'Consolas', monospace;
+      font-size: 12.2px;
+      color: var(--navy);
+      line-height: 1.48;
+      margin-top: 4px;
+    }
+
+    .math-foot {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 4px; }
+    .mini-table th { text-align: left; padding: 3px 6px; background: var(--navy); color: #FFFFFF; font-size: 10.5px; font-weight: 700; }
+    .mini-table td { padding: 3.2px 6px; border-bottom: 1px solid #EFE5D8; }
+    .mini-table tr.row-rop td { background: #FFF3E0; font-weight: 800; color: var(--orange); }
+    .mini-table tr.row-zero td { background: #FEE2E2; font-weight: 800; color: var(--red); }
+
+    .btn-link-mini {
+      padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--bg-soft); color: var(--blue); font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .btn-link-mini:hover { background: var(--c1-bg); }
+
+    /* ===== MODALES FLOTANTES ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 27, 42, 0.58);
+      backdrop-filter: blur(2px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 48px rgba(13, 27, 42, 0.35);
+      max-width: 980px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-bottom: 3px solid var(--orange);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-head h2 { font-size: 15.5px; font-weight: 800; }
+    .modal-close {
+      background: transparent; border: none; color: #CBD5E1; font-size: 20px; font-weight: 800; cursor: pointer; padding: 0 6px;
+    }
+    .modal-close:hover { color: #FFFFFF; }
+
+    .modal-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .upload-zone {
+      background: var(--bg-soft);
+      border: 1.5px dashed #C7B8A1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* ===== PANEL DE MAPEO INTELIGENTE DE COLUMNAS ===== */
+    .mapper-box {
+      background: #F4F8FD;
+      border: 1px solid #C5DAF2;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mapper-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 780px) { .mapper-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .map-field label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 3px;
+    }
+    .map-field select {
+      width: 100%;
+      padding: 5px 7px;
+      border-radius: 7px;
+      border: 1px solid #B8D0EC;
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .search-filter-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--navy);
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--orange); }
+
+    .filter-abc-select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy);
+      background: #FFFFFF;
+    }
+
+    .full-table { width: 100%; border-collapse: collapse; font-size: 12.2px; }
+    .full-table th { background: var(--navy); color: #FFFFFF; text-align: left; padding: 7px 9px; position: sticky; top: 0; z-index: 2; }
+    .full-table td { padding: 6.5px 9px; border-bottom: 1px solid #EFE5D8; }
+    .full-table tbody tr:hover { background: #FFF6E8; cursor: pointer; }
+    .full-table tr.row-rop td { background: #FFF3E0; font-weight: 800; color: var(--orange); }
+    .full-table tr.row-zero td { background: #FEE2E2; font-weight: 800; color: var(--red); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div id="smartTooltip"></div>
+
+  <!-- ===== BARRA SUPERIOR COMPACTA ===== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">S</div>
+      <div class="brand-text">
+        <h1>Stock Seguro · Laboratorio Matemático</h1>
+        <p>INACAP · Ingeniería en Logística · Funciones y Geometría (MTFG01) · Diego Ibarra &amp; Natali Vázquez · <span style="color:#FBD38D; font-weight:700;">Pasa el cursor sobre cualquier indicador para explicar</span></p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <!-- Buscador / Combobox Inteligente de SKU en el Header -->
+      <div id="headerSkuWrap" class="sku-combo-wrap">
+        <span class="sku-combo-tag">SKU:</span>
+        <input type="text" id="headerSkuSearch" class="sku-combo-input" placeholder="Buscar código o descripción..." autocomplete="off"
+               onfocus="openSkuDropdown()" oninput="renderSkuDropdown(this.value)" />
+        <button type="button" class="sku-combo-caret" onclick="toggleSkuDropdown()" title="Ver todos los productos">▼</button>
+        <div id="skuDropdown" class="sku-dropdown"></div>
+      </div>
+
+      <button class="hdr-btn accent" onclick="openModal('dbModal')" title="Cargar Excel/CSV, cruzar columnas y ver clasificación ABC">
+        📂 Excel / Base ABC
+      </button>
+      <button class="hdr-btn" onclick="openModal('tableModal')" title="Ver tabla completa de proyección diaria">
+        📋 Tabla Diaria
+      </button>
+      <button class="hdr-btn" id="btnFullscreen" onclick="toggleFullscreen()" title="Modo Pantalla Completa para exponer">
+        ⛶ Pantalla Completa
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== CUERPO PRINCIPAL EN 1 SOLA PLANA (ZERO SCROLL) ===== -->
+  <main class="workspace-grid">
+
+    <!-- COLUMNA IZQUIERDA -->
+    <aside class="sidebar">
+      <div class="card sidebar-card">
+
+        <div class="panel-row">
+          <div class="panel-title">Perfil de Producto / SKU</div>
+          <span id="abcBadge" class="abc-badge">Clase A · Crítico</span>
+        </div>
+
+        <!-- Banner del SKU activo cuando proviene de Excel/Demo -->
+        <div id="activeSkuBanner" class="active-sku-banner">
+          <span class="asb-code" id="asbCode"></span> · <span class="asb-desc" id="asbDesc"></span>
+        </div>
+
+        <div>
+          <span class="sec-lbl">Preajustes por Categoría ABC</span>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="quad" onclick="applyPreset('quad')">Clase A · Acelerado</button>
+            <button class="preset-btn" data-preset="exp" onclick="applyPreset('exp')">Clase A · Caída Brusca</button>
+            <button class="preset-btn" data-preset="trig" onclick="applyPreset('trig')">Clase B · Estacional</button>
+            <button class="preset-btn" data-preset="lin" onclick="applyPreset('lin')">Clase C · Estable</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:5px;">
+          <span class="sec-lbl" style="margin-bottom:0;">Función Matemática Activa</span>
+          <select id="modelSelect" class="model-select" onchange="onModelChange()">
+            <option value="quad">Cuadrática · S(t) = S₀ − d·t − a·t²</option>
+            <option value="exp">Exponencial · S(t) = S₀ · β₁ᵗ</option>
+            <option value="trig">Trigonométrica · Oscilación Estacional</option>
+            <option value="lin">Lineal · S(t) = S₀ − d·t</option>
+          </select>
+          <label class="compare-toggle" title="Superpone las 4 funciones del curso simultáneamente en el plano cartesiano">
+            <span>Comparar las 4 funciones en gráfico</span>
+            <input type="checkbox" id="compareAllToggle" onchange="runSimulation()" />
+          </label>
+        </div>
+
+        <div class="ctrl-stack">
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label for="s0Input">Stock Inicial (S₀)</label>
+              <div class="num-wrap">
+                <input type="number" id="s0Input" class="num-input" value="1000" min="1" max="500000" step="10" oninput="syncFromNumber('s0')" />
+                <span class="unit-tag">uds</span>
+              </div>
+            </div>
+            <input type="range" id="s0Range" min="10" max="5000" step="10" value="1000" oninput="syncFromRange('s0')" />
+          </div>
+
+          <div class="ctrl-group" id="grp-d">
+            <div class="ctrl-head">
+              <label for="dInput">Tasa Consumo Base (d)</label>
+              <div class="num-wrap">
+                <input type="number" id="dInput" class="num-input" value="10" min="0.01" max="5000" step="0.5" oninput="syncFromNumber('d')" />
+                <span class="unit-tag">u/día</span>
+              </div>
+            </div>
+            <input type="range" id="dRange" min="0.5" max="100" step="0.5" value="10" oninput="syncFromRange('d')" />
+          </div>
+
+          <div class="ctrl-group" id="grp-a">
+            <div class="ctrl-head">
+              <label for="aInput">Aceleración Cuadrática (a)</label>
+              <div class="num-wrap">
+                <input type="number" id="aInput" class="num-input" value="0.2" min="0.001" max="50" step="0.05" oninput="syncFromNumber('a')" />
+                <span class="unit-tag">u/d²</span>
+              </div>
+            </div>
+            <input type="range" id="aRange" min="0.01" max="2.5" step="0.01" value="0.2" oninput="syncFromRange('a')" />
+          </div>
+
+          <div class="ctrl-group hidden" id="grp-b1">
+            <div class="ctrl-head">
+              <label for="b1Input">Factor Retención Diario (β₁)</label>
+              <div class="num-wrap">
+                <input type="number" id="b1Input" class="num-input" value="0.935" min="0.70" max="0.998" step="0.005" oninput="syncFromNumber('b1')" />
+                <span class="unit-tag">coef</span>
+              </div>
+            </div>
+            <input type="range" id="b1Range" min="0.80" max="0.995" step="0.005" value="0.935" oninput="syncFromRange('b1')" />
+          </div>
+
+          <div class="ctrl-pair hidden" id="grp-trig">
+            <div class="ctrl-group">
+              <div class="ctrl-head">
+                <label for="ampInput">Amplitud (A)</label>
+                <input type="number" id="ampInput" class="num-input" style="width:52px;" value="12" min="0" max="500" step="1" oninput="syncFromNumber('amp')" />
+              </div>
+              <input type="range" id="ampRange" min="0" max="40" step="1" value="12" oninput="syncFromRange('amp')" />
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-head">
+                <label for="perInput">Ciclo (días)</label>
+                <input type="number" id="perInput" class="num-input" style="width:52px;" value="28" min="7" max="365" step="1" oninput="syncFromNumber('per')" />
+              </div>
+              <input type="range" id="perRange" min="7" max="90" step="1" value="28" oninput="syncFromRange('per')" />
+            </div>
+          </div>
+
+          <div class="ctrl-pair">
+            <div class="ctrl-group">
+              <div class="ctrl-head">
+                <label for="lInput">Entrega (L)</label>
+                <div class="num-wrap">
+                  <input type="number" id="lInput" class="num-input" style="width:48px;" value="5" min="1" max="120" step="1" oninput="syncFromNumber('l')" />
+                  <span class="unit-tag" style="min-width:16px;">d</span>
+                </div>
+              </div>
+              <input type="range" id="lRange" min="1" max="30" step="1" value="5" oninput="syncFromRange('l')" />
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-head">
+                <label for="ssInput">Seguridad (SS)</label>
+                <div class="num-wrap">
+                  <input type="number" id="ssInput" class="num-input" style="width:48px;" value="0" min="0" max="5000" step="5" oninput="syncFromNumber('ss')" />
+                  <span class="unit-tag" style="min-width:16px;">u</span>
+                </div>
+              </div>
+              <input type="range" id="ssRange" min="0" max="300" step="5" value="0" oninput="syncFromRange('ss')" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel-row" style="margin-bottom:4px;">
+            <span class="sec-lbl" style="margin-bottom:0;">Horizonte de Reposición (T para Q)</span>
+            <span style="font-size:11px; font-weight:800; color:var(--teal);" id="tLabelVal">60 días</span>
+          </div>
+          <div class="horizon-pills">
+            <button class="h-pill" data-t="30" onclick="setHorizon(30)">30 días</button>
+            <button class="h-pill active" data-t="60" onclick="setHorizon(60)">60 días</button>
+            <button class="h-pill" data-t="90" onclick="setHorizon(90)">90 días</button>
+            <button class="h-pill" data-t="180" onclick="setHorizon(180)">180 días</button>
+          </div>
+        </div>
+
+        <div class="sidebar-actions">
+          <button class="btn-side primary" onclick="applyPreset('quad')">↺ Escenario Presentación (Diap. 7)</button>
+          <button class="btn-side" onclick="loadDemoDatabase(true)">📊 Demo 6 SKUs</button>
+          <button class="btn-side" onclick="document.getElementById('fileInput').click()">📂 Subir Excel</button>
+          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleFileUpload(event)" />
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- COLUMNA DERECHA -->
+    <section class="main-col">
+
+      <div class="kpi-grid">
+        <div class="kpi-card k-orange" data-tt="ttExhaust">
+          <div class="kpi-lbl"><span class="tt-trigger">Agotamiento de Stock</span></div>
+          <div class="kpi-val" id="kpiExhaust">Día 50</div>
+          <div class="kpi-sub" id="kpiExhaustSub">vs. Día 100 (lineal)</div>
+        </div>
+        <div class="kpi-card k-blue" data-tt="ttRop">
+          <div class="kpi-lbl"><span class="tt-trigger">Punto de Reorden (ROP)</span></div>
+          <div class="kpi-val" id="kpiRop">145 u</div>
+          <div class="kpi-sub" id="kpiRopSub">Emitir orden el Día 45</div>
+        </div>
+        <div class="kpi-card k-teal" data-tt="ttQ">
+          <div class="kpi-lbl"><span class="tt-trigger">Cantidad a Pedir (Q)</span></div>
+          <div class="kpi-val" id="kpiQ">320 u</div>
+          <div class="kpi-sub" id="kpiQSub">Horizonte T = 60 días</div>
+        </div>
+        <div class="kpi-card k-gold" data-tt="ttStatus">
+          <div class="kpi-lbl"><span class="tt-trigger">Estado de Alerta</span></div>
+          <div class="kpi-val"><span id="kpiStatus" class="status-badge status-ok">NORMAL</span></div>
+          <div class="kpi-sub" id="kpiStatusSub">Cobertura segura</div>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="chart-top">
+          <div class="panel-title">Proyección de Stock S(t) vs. Punto de Reorden</div>
+          <div class="coord-strip">
+            <span class="coord-pill" id="coordStart" data-tt="ttCoordStart">P₀(0d, 1000u)</span>
+            <span class="coord-pill rop" id="coordRop" data-tt="ttCoordRop">ROP(45d, 145u)</span>
+            <span class="coord-pill zero" id="coordZero" data-tt="ttCoordZero">Raíz(50d, 0u)</span>
+          </div>
+          <div class="anim-controls">
+            <button id="btnAnim" class="btn-anim" onclick="toggleAnimation()">▶ Animar</button>
+            <button class="btn-reset" onclick="resetAnimation()" title="Mostrar curva completa">Todo</button>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="stockChart"></canvas>
+        </div>
+
+        <div class="impact-bar" id="impactBanner">
+          Cargando análisis comparativo...
+        </div>
+      </div>
+
+      <div class="bottom-strip">
+        <div class="card bottom-card" data-tt="ttMath">
+          <div class="panel-row">
+            <div class="panel-title">Fundamento Matemático Activo</div>
+            <span style="font-size:11px; font-weight:700; color:var(--orange);" id="activeModelTag">Modelo Cuadrático</span>
+          </div>
+          <div class="math-formula-box" id="mathBox"></div>
+          <div class="math-foot" id="mathExplain"></div>
+        </div>
+
+        <div class="card bottom-card">
+          <div class="panel-row">
+            <div class="panel-title">Hitos de Proyección</div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-link-mini" onclick="openModal('tableModal')">Ver completa</button>
+              <button class="btn-link-mini" onclick="exportTableCSV()">CSV</button>
+            </div>
+          </div>
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Día (t)</th>
+                <th>Modelo</th>
+                <th>Lineal</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="miniTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ===== MODAL 1: BASE DE DATOS UNIVERSAL, CRUCE DE COLUMNAS Y BUSCADOR ABC ===== -->
+  <div id="dbModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('dbModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>📂 Motor Universal Excel / CSV · Cruce Inteligente de Datos y Clasificación ABC</h2>
+        <button class="modal-close" onclick="closeModal('dbModal')">✕</button>
+      </div>
+      <div class="modal-body">
+
+        <div class="upload-zone">
+          <div>
+            <div style="font-weight:800; color:var(--navy); font-size:14px;">Sube cualquier archivo Excel (.xlsx, .xls) o CSV</div>
+            <div style="font-size:12px; color:var(--text-muted);" id="dbStatusText">
+              El motor escanea todas las hojas, detecta automáticamente columnas (código, descripción, consumo, fecha, stock) y cruza descripciones por SKU.
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="hdr-btn accent" onclick="document.getElementById('fileInput').click()">📂 Elegir Archivo</button>
+            <button class="hdr-btn" style="background:var(--blue); border-color:var(--blue);" onclick="loadDemoDatabase(false)">📊 Cargar Demo 6 SKUs</button>
+          </div>
+        </div>
+
+        <!-- Mapeo Inteligente de Columnas (visible cuando se sube un archivo real) -->
+        <div id="mapperBox" class="mapper-box hidden">
+          <div class="panel-row">
+            <div style="font-size:12.5px; font-weight:800; color:var(--navy);">
+              🔍 Mapeo Detectado Automáticamente <span style="font-weight:500; color:var(--text-muted);">(editable si tu base usa encabezados poco comunes)</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="descCoverageBadge" class="abc-badge b">0% con descripción</span>
+              <button class="btn-anim" onclick="applyManualMapping()">↻ Re-cruzar Datos</button>
+            </div>
+          </div>
+          <div class="mapper-grid">
+            <div class="map-field">
+              <label for="mapSheet">Hoja de Movimientos</label>
+              <select id="mapSheet" onchange="onManualSheetChange()"></select>
+            </div>
+            <div class="map-field">
+              <label for="mapSku">Código / SKU</label>
+              <select id="mapSku"></select>
+            </div>
+            <div class="map-field">
+              <label for="mapDesc">Descripción Producto</label>
+              <select id="mapDesc"></select>
+            </div>
+            <div class="map-field">
+              <label for="mapQty">Cantidad / Consumo</label>
+              <select id="mapQty"></select>
+            </div>
+            <div class="map-field">
+              <label for="mapDate">Fecha (opcional)</label>
+              <select id="mapDate"></select>
+            </div>
+            <div class="map-field">
+              <label for="mapTipo">Tipo Movimiento (opc.)</label>
+              <select id="mapTipo"></select>
+            </div>
+            <div class="map-field">
+              <label for="mapStock">Stock / Saldo (opc.)</label>
+              <select id="mapStock"></select>
+            </div>
+            <div class="map-field">
+              <label for="mapCost">Costo / Valor (opc.)</label>
+              <select id="mapCost"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Buscador + Tabla ABC -->
+        <div id="modalAbcWrap" class="hidden">
+          <div class="search-filter-bar" style="margin-bottom:8px;">
+            <input type="text" id="modalSearchInput" class="search-input"
+                   placeholder="🔎 Buscar producto por código, descripción, familia o modelo..." oninput="renderAbcModalTable()" />
+            <select id="modalAbcFilter" class="filter-abc-select" onchange="renderAbcModalTable()">
+              <option value="ALL">Todas las Clases</option>
+              <option value="A">Solo Clase A</option>
+              <option value="B">Solo Clase B</option>
+              <option value="C">Solo Clase C</option>
+            </select>
+            <span class="abc-badge b" id="dbRowCount">0 SKUs</span>
+          </div>
+
+          <div style="max-height:310px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;">
+            <table class="full-table">
+              <thead>
+                <tr>
+                  <th style="width:110px;">Código</th>
+                  <th>Descripción (Cruce Universal)</th>
+                  <th style="width:74px;">ABC</th>
+                  <th style="width:92px;">Stock S₀</th>
+                  <th style="width:110px;">Modelo Óptimo</th>
+                  <th style="width:82px;">RMSE</th>
+                  <th style="width:88px;">Quiebre</th>
+                  <th style="width:128px;">ROP / Alerta</th>
+                </tr>
+              </thead>
+              <tbody id="abcTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL 2: TABLA COMPLETA DE PROYECCIÓN DIARIA ===== -->
+  <div id="tableModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('tableModal')">
+    <div class="modal-box" style="max-width:680px;">
+      <div class="modal-head">
+        <h2>📋 Tabla Completa de Proyección Diaria</h2>
+        <button class="modal-close" onclick="closeModal('tableModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="panel-row">
+          <span style="font-size:12.5px; color:var(--text-muted);">Contraste paso a paso entre la función activa y el promedio lineal tradicional.</span>
+          <button class="hdr-btn accent" onclick="exportTableCSV()">⬇ Exportar CSV</button>
+        </div>
+        <div style="max-height:420px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;">
+          <table class="full-table">
+            <thead>
+              <tr>
+                <th>Día (t)</th>
+                <th>Stock Modelo Activo</th>
+                <th>Stock Promedio Lineal</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="fullTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== ESTADO GLOBAL =====
+    let chartInstance = null;
+    let currentDataset = [];
+    let selectedSkuIdx = -1;
+    let lastProjectionRows = [];
+    let horizonT = 60;
+    let animTimer = null;
+    let isAnimating = false;
+    let loadedWorkbookState = null; // Guarda todas las hojas parseadas para re-cruzar en 1 clic
+    const tooltipsContent = {};
+
+    const PRESETS = {
+      quad: { model: 'quad', badgeText: 'Clase A · Crítico', badgeClass: 'abc-badge', s0: 1000, d: 10, a: 0.2, b1: 0.935, amp: 12, per: 28, l: 5, ss: 0, t: 60 },
+      exp:  { model: 'exp',  badgeText: 'Clase A · Rotación Extrema', badgeClass: 'abc-badge exp', s0: 1000, d: 25, a: 0.2, b1: 0.935, amp: 12, per: 28, l: 5, ss: 50, t: 60 },
+      trig: { model: 'trig', badgeText: 'Clase B · Estacional', badgeClass: 'abc-badge b', s0: 1000, d: 18, a: 0.15, b1: 0.96, amp: 12, per: 28, l: 6, ss: 40, t: 60 },
+      lin:  { model: 'lin',  badgeText: 'Clase C · Estable', badgeClass: 'abc-badge c', s0: 1000, d: 15, a: 0.1, b1: 0.97, amp: 4, per: 30, l: 5, ss: 30, t: 60 }
+    };
+
+    // ===== UTILIDADES DE TEXTO Y EXCEL =====
+    function normText(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function colIdxToLetter(idx) {
+      let s = '', n = idx + 1;
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+
+    function parseNum(v) {
+      if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
+      if (v === null || v === undefined) return NaN;
+      let s = String(v).trim().replace(/\$/g, '').replace(/\s+/g, '');
+      if (!s) return NaN;
+      // Handle Chilean / European formats like "1.250,50" vs US "1,250.50"
+      if (s.includes(',') && s.includes('.')) {
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+        else s = s.replace(/,/g, '');
+      } else if (s.includes(',')) {
+        const parts = s.split(',');
+        s = (parts.length === 2 && parts[1].length <= 3) ? s.replace(',', '.') : s.replace(/,/g, '');
+      }
+      const num = parseFloat(s);
+      return Number.isFinite(num) ? num : NaN;
+    }
+
+    function parseDateKey(v) {
+      if (!v && v !== 0) return null;
+      if (v instanceof Date && !isNaN(v.getTime())) {
+        return v.toISOString().slice(0, 10);
+      }
+      if (typeof v === 'number' && v > 25000 && v < 65000) {
+        // Excel serial date
+        const d = new Date(Math.round((v - 25569) * 86400 * 1000));
+        if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+      }
+      const s = String(v).trim();
+      if (!s) return null;
+      const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (iso) return `${iso[1]}-${iso[2].padStart(2,'0')}-${iso[3].padStart(2,'0')}`;
+      const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
+      if (dmy) {
+        const yr = dmy[3].length === 2 ? '20' + dmy[3] : dmy[3];
+        return `${yr}-${dmy[2].padStart(2,'0')}-${dmy[1].padStart(2,'0')}`;
+      }
+      return null;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // Limpia descripciones que ya contienen el código repetido (ej: "ANF0032 | ANFORA ONIX MINI" -> "ANFORA ONIX MINI")
+    function cleanDescription(code, rawDesc) {
+      let d = String(rawDesc || '').trim();
+      if (!d) return '';
+      const upCode = String(code || '').trim().toUpperCase();
+      if (!upCode) return d;
+      if (d.toUpperCase() === upCode) return '';
+      const escCode = upCode.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const rePrefix = new RegExp(`^${escCode}\\s*[|\\-·:–—/]*\\s*`, 'i');
+      d = d.replace(rePrefix, '').trim();
+      return d;
+    }
+
+    // ===== SMART TOOLTIP ENGINE =====
+    const ttEl = document.getElementById('smartTooltip');
+    document.addEventListener('mouseover', e => {
+      const holder = e.target.closest('[data-tt]');
+      if (!holder) return;
+      const html = tooltipsContent[holder.dataset.tt];
+      if (!html) return;
+      ttEl.innerHTML = html;
+      ttEl.classList.add('active');
+      positionTooltip(e);
+    });
+    document.addEventListener('mousemove', e => {
+      if (ttEl.classList.contains('active')) positionTooltip(e);
+    });
+    document.addEventListener('mouseout', e => {
+      const holder = e.target.closest('[data-tt]');
+      if (holder && !holder.contains(e.relatedTarget)) ttEl.classList.remove('active');
+    });
+    function positionTooltip(e) {
+      const pad = 14;
+      const rect = ttEl.getBoundingClientRect();
+      let x = e.clientX + 16, y = e.clientY + 16;
+      if (x + rect.width + pad > window.innerWidth) x = e.clientX - rect.width - 16;
+      if (y + rect.height + pad > window.innerHeight) y = e.clientY - rect.height - 16;
+      ttEl.style.left = Math.max(pad, x) + 'px';
+      ttEl.style.top = Math.max(pad, y) + 'px';
+    }
+
+    // ===== HEADER SEARCHABLE SKU COMBOBOX =====
+    function openSkuDropdown() {
+      const input = document.getElementById('headerSkuSearch');
+      input.select();
+      renderSkuDropdown('');
+      document.getElementById('skuDropdown').classList.add('open');
+    }
+    function closeSkuDropdown() {
+      document.getElementById('skuDropdown').classList.remove('open');
+      if (selectedSkuIdx >= 0 && currentDataset[selectedSkuIdx]) {
+        const it = currentDataset[selectedSkuIdx];
+        document.getElementById('headerSkuSearch').value = it.desc ? `[${it.abc}] ${it.code} · ${it.desc}` : `[${it.abc}] ${it.code}`;
+      }
+    }
+    function toggleSkuDropdown() {
+      const dd = document.getElementById('skuDropdown');
+      if (dd.classList.contains('open')) closeSkuDropdown();
+      else openSkuDropdown();
+    }
+    document.addEventListener('click', e => {
+      const wrap = document.getElementById('headerSkuWrap');
+      if (wrap && !wrap.contains(e.target)) closeSkuDropdown();
+    });
+
+    function renderSkuDropdown(queryText) {
+      const dd = document.getElementById('skuDropdown');
+      const q = normText(queryText);
+      const tokens = q ? q.split(' ') : [];
+
+      const matches = currentDataset
+        .map((it, idx) => ({ it, idx }))
+        .filter(({ it }) => {
+          if (!tokens.length) return true;
+          const hay = normText(`${it.code} ${it.desc} clase ${it.abc} ${it.bestModel}`);
+          return tokens.every(tk => hay.includes(tk));
+        });
+
+      const limit = 80;
+      let html = `<div class="sku-drop-head"><span>Mostrando ${Math.min(matches.length, limit)} de ${matches.length} productos</span><span>Clic para simular</span></div>`;
+      if (!matches.length) {
+        html += `<div class="sku-drop-empty">No se encontraron productos para "${escapeHtml(queryText)}"</div>`;
+      } else {
+        matches.slice(0, limit).forEach(({ it, idx }) => {
+          const activeCls = idx === selectedSkuIdx ? ' active' : '';
+          const descHtml = it.desc ? escapeHtml(it.desc) : '<em style="color:#94A3B8;">Sin descripción</em>';
+          html += `
+            <div class="sku-drop-item${activeCls}" onclick="selectDatasetSku(${idx}); closeSkuDropdown();">
+              <span class="abc-chip ${it.abc}">${it.abc}</span>
+              <span class="sku-drop-code">${escapeHtml(it.code)}</span>
+              <span class="sku-drop-desc">${descHtml}</span>
+            </div>`;
+        });
+      }
+      dd.innerHTML = html;
+      dd.classList.add('open');
+    }
+
+    // ===== MODALES & PANTALLA COMPLETA =====
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeModal('dbModal'); closeModal('tableModal'); closeSkuDropdown(); }
+    });
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+
+    // ===== CONTROLES UI =====
+    function getVal(id) { return parseFloat(document.getElementById(id).value) || 0; }
+    function setPair(key, val) {
+      const inp = document.getElementById(key + 'Input');
+      const rng = document.getElementById(key + 'Range');
+      if (inp) inp.value = val;
+      if (rng) {
+        if (val > parseFloat(rng.max)) rng.max = Math.ceil(val * 1.5);
+        rng.value = Math.min(parseFloat(rng.max), Math.max(parseFloat(rng.min), val));
+      }
+    }
+    function syncFromNumber(key) {
+      const val = getVal(key + 'Input');
+      const rng = document.getElementById(key + 'Range');
+      if (rng) rng.value = Math.min(parseFloat(rng.max), Math.max(parseFloat(rng.min), val));
+      stopAnimation();
+      runSimulation();
+    }
+    function syncFromRange(key) {
+      const val = getVal(key + 'Range');
+      document.getElementById(key + 'Input').value = val;
+      stopAnimation();
+      runSimulation();
+    }
+    function setHorizon(days) {
+      horizonT = days;
+      document.getElementById('tLabelVal').textContent = `${days} días`;
+      document.querySelectorAll('.h-pill').forEach(b => b.classList.toggle('active', parseInt(b.dataset.t, 10) === days));
+      stopAnimation();
+      runSimulation();
+    }
+    function updateControlVisibility(model) {
+      document.getElementById('grp-d').classList.toggle('hidden', model === 'exp');
+      document.getElementById('grp-a').classList.toggle('hidden', model !== 'quad');
+      document.getElementById('grp-b1').classList.toggle('hidden', model !== 'exp');
+      document.getElementById('grp-trig').classList.toggle('hidden', model !== 'trig');
+    }
+
+    function applyPreset(key) {
+      stopAnimation();
+      selectedSkuIdx = -1;
+      document.getElementById('activeSkuBanner').classList.remove('visible');
+      const p = PRESETS[key];
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.preset === key));
+      document.getElementById('modelSelect').value = p.model;
+      const badge = document.getElementById('abcBadge');
+      badge.textContent = p.badgeText;
+      badge.className = p.badgeClass;
+
+      setPair('s0', p.s0); setPair('d', p.d); setPair('a', p.a);
+      setPair('b1', p.b1); setPair('amp', p.amp); setPair('per', p.per);
+      setPair('l', p.l); setPair('ss', p.ss); setHorizon(p.t);
+      updateControlVisibility(p.model);
+      runSimulation();
+    }
+
+    function onModelChange() {
+      stopAnimation();
+      const model = document.getElementById('modelSelect').value;
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.preset === model));
+      if (selectedSkuIdx < 0) {
+        const badge = document.getElementById('abcBadge');
+        if (model === 'quad') { badge.textContent = 'Clase A · Crítico'; badge.className = 'abc-badge'; }
+        else if (model === 'exp') { badge.textContent = 'Clase A · Rotación Extrema'; badge.className = 'abc-badge exp'; }
+        else if (model === 'trig') { badge.textContent = 'Clase B · Estacional'; badge.className = 'abc-badge b'; }
+        else { badge.textContent = 'Clase C · Estable'; badge.className = 'abc-badge c'; }
+      }
+      updateControlVisibility(model);
+      runSimulation();
+    }
+
+    // ===== MOTOR MATEMÁTICO (4 FUNCIONES) =====
+    function evalStock(model, t, p) {
+      if (t <= 0) return p.s0;
+      if (model === 'quad') return p.s0 - p.d * t - p.a * t * t;
+      if (model === 'lin')  return p.s0 - p.d * t;
+      if (model === 'exp')  return p.s0 * Math.pow(p.b1, t);
+      if (model === 'trig') {
+        const w = (2 * Math.PI) / Math.max(p.per, 1);
+        return p.s0 - (p.d * t + (p.amp / w) * (1 - Math.cos(w * t)));
+      }
+      return p.s0 - p.d * t;
+    }
+
+    function solveTimeForStock(model, target, p) {
+      if (target >= p.s0) return 0;
+      if (model === 'lin') return p.d > 0 ? Math.max(0, (p.s0 - target) / p.d) : 0;
+      if (model === 'quad') {
+        if (p.a <= 0) return p.d > 0 ? Math.max(0, (p.s0 - target) / p.d) : 0;
+        const disc = p.d * p.d + 4 * p.a * (p.s0 - target);
+        return disc < 0 ? 0 : Math.max(0, (-p.d + Math.sqrt(disc)) / (2 * p.a));
+      }
+      if (model === 'exp') {
+        const floorT = Math.max(target, Math.min(1, p.s0 * 0.01));
+        if (p.b1 <= 0 || p.b1 >= 1) return 365;
+        return Math.max(0, Math.log(floorT / p.s0) / Math.log(p.b1));
+      }
+      if (model === 'trig') {
+        let prevT = 0, prevS = p.s0;
+        const step = 0.25;
+        for (let t = step; t <= 1500; t += step) {
+          const curS = evalStock('trig', t, p);
+          if (curS <= target) {
+            const frac = (prevS - target) / Math.max(prevS - curS, 1e-9);
+            return Math.max(0, prevT + frac * step);
+          }
+          prevT = t; prevS = curS;
+        }
+        return 1500;
+      }
+      return 0;
+    }
+
+    function computeMetrics(model, p) {
+      const expFloor = Math.max(1, p.s0 * 0.01);
+      const tZero = solveTimeForStock(model, model === 'exp' ? expFloor : 0, p);
+      const dLin = (model === 'exp') ? Math.max(0.05, p.s0 * (1 - p.b1)) : Math.max(0.05, p.d);
+      const tZeroLin = p.s0 / dLin;
+
+      let demL = 0;
+      if (model === 'lin') demL = p.d * p.l;
+      else if (model === 'quad') demL = evalStock('quad', Math.max(0, tZero - p.l), p);
+      else if (model === 'exp') demL = p.s0 * (1 - Math.pow(p.b1, p.l));
+      else if (model === 'trig') demL = evalStock('trig', Math.max(0, tZero - p.l), p);
+
+      const rop = Math.round(demL + p.ss);
+      const tRop = (rop >= p.s0) ? 0 : solveTimeForStock(model, rop, p);
+      const ropLin = Math.round(dLin * p.l + p.ss);
+      const tRopLin = Math.max(0, (p.s0 - ropLin) / dLin);
+
+      let demT = 0;
+      if (model === 'quad') demT = p.d * p.T + p.a * p.T * p.T;
+      else if (model === 'lin') demT = p.d * p.T;
+      else if (model === 'exp') demT = p.T > tZero ? p.s0 * (p.T / Math.max(1, tZero)) : p.s0 * (1 - Math.pow(p.b1, p.T));
+      else if (model === 'trig') {
+        const w = (2 * Math.PI) / Math.max(p.per, 1);
+        demT = p.d * p.T + (p.amp / w) * (1 - Math.cos(w * p.T));
+      }
+      const qOrder = Math.max(0, Math.round(demT + p.ss - p.s0));
+
+      return { tZero, tZeroLin, dLin, demL: Math.round(demL), rop, tRop, ropLin, tRopLin, demT: Math.round(demT), qOrder };
+    }
+
+    function getCurrentParams() {
+      return {
+        s0: Math.max(1, getVal('s0Input')),
+        d: Math.max(0.01, getVal('dInput')),
+        a: Math.max(0.001, getVal('aInput')),
+        b1: Math.min(0.998, Math.max(0.7, getVal('b1Input'))),
+        amp: Math.max(0, getVal('ampInput')),
+        per: Math.max(7, getVal('perInput')),
+        l: Math.max(1, getVal('lInput')),
+        ss: Math.max(0, getVal('ssInput')),
+        T: horizonT
+      };
+    }
+
+    // ===== SIMULACIÓN PRINCIPAL =====
+    function runSimulation(animFraction = 1) {
+      const model = document.getElementById('modelSelect').value;
+      const p = getCurrentParams();
+      const m = computeMetrics(model, p);
+      const fmtD = v => (Math.abs(v - Math.round(v)) < 0.08) ? Math.round(v) : v.toFixed(1);
+
+      document.getElementById('kpiExhaust').textContent = `Día ${fmtD(m.tZero)}`;
+      document.getElementById('kpiExhaustSub').textContent = model === 'lin'
+        ? `${(m.tZero / 30.44).toFixed(1)} meses a consumo parejo`
+        : `vs. Día ${fmtD(m.tZeroLin)} lineal (${(m.tZero / 30.44).toFixed(1)} meses)`;
+
+      document.getElementById('kpiRop').textContent = `${m.rop.toLocaleString('es-CL')} u`;
+      document.getElementById('kpiRopSub').textContent = m.tRop <= 0 ? '¡Emitir orden hoy!' : `Emitir orden el Día ${fmtD(m.tRop)}`;
+
+      document.getElementById('kpiQ').textContent = `${m.qOrder.toLocaleString('es-CL')} u`;
+      document.getElementById('kpiQSub').textContent = `D(${p.T}d) = ${m.demT.toLocaleString('es-CL')} u · Horizonte ${p.T}d`;
+
+      const st = document.getElementById('kpiStatus');
+      const stSub = document.getElementById('kpiStatusSub');
+      if (p.s0 <= m.rop || m.tRop <= 2) {
+        st.textContent = 'PEDIR AHORA'; st.className = 'status-badge status-crit';
+        stSub.textContent = 'Stock actual alcanzó o bajó del ROP';
+      } else if (m.tRop <= p.l * 2) {
+        st.textContent = 'ALERTA PRÓXIMA'; st.className = 'status-badge status-warn';
+        stSub.textContent = `Quedan ${fmtD(m.tRop)} días para activar ROP`;
+      } else {
+        st.textContent = 'NORMAL'; st.className = 'status-badge status-ok';
+        stSub.textContent = `Cobertura segura por ${fmtD(m.tRop)} días`;
+      }
+
+      document.getElementById('coordStart').textContent = `P₀(0d, ${p.s0}u)`;
+      document.getElementById('coordRop').textContent = `ROP(${fmtD(m.tRop)}d, ${m.rop}u)`;
+      document.getElementById('coordZero').textContent = `Raíz(${fmtD(m.tZero)}d, 0u)`;
+
+      tooltipsContent.ttExhaust = `<strong>Raíz de Agotamiento (S(t) = 0):</strong><br>Indica el día exacto en que la curva toca el eje horizontal X.<br>Modelo activo: <strong>Día ${fmtD(m.tZero)}</strong> (${(m.tZero/30.44).toFixed(1)} meses) vs. promedio lineal: <strong>Día ${fmtD(m.tZeroLin)}</strong>.`;
+      tooltipsContent.ttRop = `<strong>Punto de Reorden (ROP):</strong><br>Nivel mínimo para emitir la orden sin quedar en cero durante los <strong>${p.l} días</strong> del proveedor.<br>Demanda en L (${m.demL} u) + SS (${p.ss} u) = <strong>${m.rop} u</strong> (Día ${fmtD(m.tRop)}).`;
+      tooltipsContent.ttQ = `<strong>Política «Pedir Hasta» (Q):</strong><br>Q = Demanda del periodo (${m.demT} u) + SS (${p.ss} u) − Stock inicial (${p.s0} u) = <strong>${m.qOrder.toLocaleString('es-CL')} u</strong> para cubrir ${p.T} días.`;
+      tooltipsContent.ttStatus = `<strong>Semáforo Operativo:</strong><br>Compara tu stock actual (${p.s0} u) contra el umbral ROP (${m.rop} u) y los días restantes.`;
+      tooltipsContent.ttCoordStart = `<strong>Intercepto Eje Y:</strong> Stock inicial disponible hoy (Día 0 = ${p.s0} unidades).`;
+      tooltipsContent.ttCoordRop = `<strong>Intersección Recta–Curva:</strong> Punto donde S(t) = ROP (${m.rop} u) y se activa la alerta en el Día ${fmtD(m.tRop)}.`;
+      tooltipsContent.ttCoordZero = `<strong>Intercepto Eje X (Raíz Positiva):</strong> Día ${fmtD(m.tZero)}, momento exacto en que el inventario físico llega a 0.`;
+      tooltipsContent.ttMath = `<strong>Fórmulas evaluadas en vivo:</strong><br>Se recalculan automáticamente al mover cualquier parámetro o cambiar de SKU.`;
+
+      const diff = Math.round(m.tZeroLin - m.tZero);
+      const banner = document.getElementById('impactBanner');
+      if (model === 'lin') {
+        banner.innerHTML = `<strong>ℹ️ Línea Base Lineal (Clase C):</strong> Consumo parejo de <strong>${p.d} u/día</strong> · Agotamiento en <strong>Día ${fmtD(m.tZero)}</strong> · Alerta ROP el <strong>Día ${fmtD(m.tRop)}</strong> (${m.rop} u).`;
+      } else if (diff > 0) {
+        banner.innerHTML = `<strong>⚠️ Impacto Logístico:</strong> El promedio lineal avisaría el <strong>Día ${fmtD(m.tRopLin)}</strong> (quiebre estimado Día ${fmtD(m.tZeroLin)}), pero bajo el modelo real el stock se agota el <strong>Día ${fmtD(m.tZero)}</strong>. Stock Seguro adelanta la alerta al <strong>Día ${fmtD(m.tRop)}</strong> y evita <strong>${diff} días</strong> de quiebre.`;
+      } else {
+        banner.innerHTML = `<strong>📊 Comparativa Activa:</strong> Agotamiento proyectado en <strong>Día ${fmtD(m.tZero)}</strong> con alerta ROP el <strong>Día ${fmtD(m.tRop)}</strong> (${m.rop} u), frente al promedio lineal (Día ${fmtD(m.tZeroLin)}).`;
+      }
+
+      renderMathBox(model, p, m, fmtD);
+      renderTables(model, p, m, fmtD);
+      renderChart(model, p, m, animFraction);
+    }
+
+    function renderMathBox(model, p, m, fmtD) {
+      const tag = document.getElementById('activeModelTag');
+      const box = document.getElementById('mathBox');
+      const exp = document.getElementById('mathExplain');
+
+      if (model === 'quad') {
+        tag.textContent = 'Modelo Cuadrático (Grado 2)';
+        box.innerHTML =
+          `S(t) = ${p.s0} − ${p.d}·t − ${p.a}·t² &nbsp;|&nbsp; t<sub>agot</sub> = (−${p.d}+√(${p.d}²+4·${p.a}·${p.s0}))/(2·${p.a}) = <strong>Día ${fmtD(m.tZero)}</strong><br>` +
+          `ROP = Dem(L=${p.l}) + SS = ${m.demL} + ${p.ss} = <strong>${m.rop} u</strong> (Día ${fmtD(m.tRop)}) &nbsp;|&nbsp; Q = (${p.d}·${p.T}+${p.a}·${p.T}²)+${p.ss}−${p.s0} = <strong>${m.qOrder.toLocaleString('es-CL')} u</strong>`;
+        exp.textContent = 'Parábola cóncava hacia abajo para ítems Clase A/B con consumo creciente o acelerado (Abramson, 2022; Mishra & Singh, 2012).';
+      } else if (model === 'exp') {
+        tag.textContent = 'Modelo Exponencial / Logaritmo Natural';
+        box.innerHTML =
+          `S(t) = ${p.s0} · (${p.b1})<sup>t</sup> &nbsp;|&nbsp; t<sub>ROP</sub> = ln(${m.rop}/${p.s0}) / ln(${p.b1}) = <strong>Día ${fmtD(m.tRop)}</strong><br>` +
+          `ROP = ${m.demL} + ${p.ss} = <strong>${m.rop} u</strong> &nbsp;|&nbsp; Agotamiento (1%): <strong>Día ${fmtD(m.tZero)}</strong> &nbsp;|&nbsp; Q = <strong>${m.qOrder.toLocaleString('es-CL')} u</strong>`;
+        exp.textContent = 'Caída porcentual acelerada para SKUs Clase A de rotación extrema; se despeja con logaritmo natural (Minitab, s. f.).';
+      } else if (model === 'trig') {
+        tag.textContent = 'Modelo Trigonométrico (Fourier)';
+        box.innerHTML =
+          `S(t) = ${p.s0} − [${p.d}·t + (${p.amp}·${p.per}/2π)·(1 − cos(2πt/${p.per}))] &nbsp;|&nbsp; S(t)=0 → <strong>Día ${fmtD(m.tZero)}</strong><br>` +
+          `ROP = <strong>${m.rop} u</strong> (cruce Día ${fmtD(m.tRop)}) &nbsp;|&nbsp; Q(${p.T}d) = D(${p.T}) + ${p.ss} − ${p.s0} = <strong>${m.qOrder.toLocaleString('es-CL')} u</strong>`;
+        exp.textContent = 'Oscilación periódica para demanda cíclica por fechas o eventos (Hyndman & Athanasopoulos, 2021).';
+      } else {
+        tag.textContent = 'Modelo Lineal (Grado 1 · Línea Base)';
+        box.innerHTML =
+          `S(t) = ${p.s0} − ${p.d}·t &nbsp;|&nbsp; t<sub>agot</sub> = ${p.s0} / ${p.d} = <strong>Día ${fmtD(m.tZero)}</strong><br>` +
+          `ROP = (${p.d}·${p.l}) + ${p.ss} = <strong>${m.rop} u</strong> (Día ${fmtD(m.tRop)}) &nbsp;|&nbsp; Q = (${p.d}·${p.T}) + ${p.ss} − ${p.s0} = <strong>${m.qOrder.toLocaleString('es-CL')} u</strong>`;
+        exp.textContent = 'Consumo constante ideal para artículos Clase C de bajo impacto y línea base de contraste (Mecalux, 2023; Microsoft, 2026).';
+      }
+    }
+
+    function renderTables(model, p, m, fmtD) {
+      const maxD = Math.max(1, m.tZero);
+      const step = maxD <= 25 ? 5 : (maxD <= 65 ? 10 : Math.max(10, Math.round(maxD / 6 / 5) * 5));
+
+      const pts = new Map();
+      pts.set(0, { day: 0, tag: 'Inicio' });
+      for (let d = step; d < maxD - 1; d += step) pts.set(Number(d.toFixed(1)), { day: d, tag: 'Normal' });
+      if (m.tRop > 0 && m.tRop < maxD) pts.set(Number(m.tRop.toFixed(2)), { day: m.tRop, tag: 'ROP (Pedir)', cls: 'row-rop' });
+      pts.set(Number(maxD.toFixed(2)), { day: maxD, tag: 'Agotamiento', cls: 'row-zero' });
+
+      const sorted = Array.from(pts.values()).sort((a, b) => a.day - b.day);
+      lastProjectionRows = sorted.map(it => {
+        const sM = Math.max(0, Math.round(evalStock(model, it.day, p)));
+        const sL = Math.max(0, Math.round(p.s0 - m.dLin * it.day));
+        const st = (it.tag === 'Normal' && sM <= m.rop) ? 'Bajo ROP' : it.tag;
+        return { dia: fmtD(it.day), stockM: sM, stockL: sL, estado: st, cls: it.cls || '' };
+      });
+
+      const fullBody = document.getElementById('fullTableBody');
+      fullBody.innerHTML = '';
+      lastProjectionRows.forEach(r => {
+        const tr = document.createElement('tr');
+        if (r.cls) tr.className = r.cls;
+        tr.innerHTML = `<td>Día ${r.dia}</td><td>${r.stockM.toLocaleString('es-CL')} u</td><td>${r.stockL.toLocaleString('es-CL')} u</td><td>${r.estado}</td>`;
+        fullBody.appendChild(tr);
+      });
+
+      const miniBody = document.getElementById('miniTableBody');
+      miniBody.innerHTML = '';
+      const pick = [];
+      if (lastProjectionRows.length) pick.push(lastProjectionRows[0]);
+      const midIdx = Math.floor(lastProjectionRows.length / 2);
+      const midRow = lastProjectionRows[midIdx];
+      if (midRow && !midRow.cls && midIdx > 0 && midIdx < lastProjectionRows.length - 1) pick.push(midRow);
+      const ropRow = lastProjectionRows.find(r => r.cls === 'row-rop');
+      if (ropRow) pick.push(ropRow);
+      const zeroRow = lastProjectionRows[lastProjectionRows.length - 1];
+      if (zeroRow && !pick.includes(zeroRow)) pick.push(zeroRow);
+
+      pick.slice(0, 4).forEach(r => {
+        const tr = document.createElement('tr');
+        if (r.cls) tr.className = r.cls;
+        tr.innerHTML = `<td>Día ${r.dia}</td><td>${r.stockM.toLocaleString('es-CL')} u</td><td>${r.stockL.toLocaleString('es-CL')} u</td><td>${r.estado}</td>`;
+        miniBody.appendChild(tr);
+      });
+    }
+
+    function renderChart(model, p, m, animFraction = 1) {
+      const ctx = document.getElementById('stockChart').getContext('2d');
+      const compareAll = document.getElementById('compareAllToggle').checked;
+
+      let maxT = Math.max(m.tZero, Math.min(m.tZeroLin, m.tZero * 3.5), 10);
+      if (compareAll) {
+        ['quad', 'exp', 'trig', 'lin'].forEach(k => {
+          const mk = computeMetrics(k, p);
+          if (mk.tZero > maxT && mk.tZero < 800) maxT = mk.tZero;
+        });
+      }
+      const maxX = Math.ceil(maxT * 1.04);
+      const samples = 90;
+      const limitT = maxX * animFraction;
+
+      function buildCurve(mKey, endT) {
+        const arr = [];
+        const targetEnd = Math.min(endT, limitT);
+        for (let i = 0; i <= samples; i++) {
+          const t = (targetEnd * i) / samples;
+          arr.push({ x: Number(t.toFixed(2)), y: Math.max(0, Number(evalStock(mKey, t, p).toFixed(1))) });
+        }
+        return arr;
+      }
+
+      const datasets = [];
+      const names = { quad: 'Cuadrática', exp: 'Exponencial', trig: 'Trigonométrica', lin: 'Lineal (Base)' };
+      const colors = { quad: '#B44B00', exp: '#B91C1C', trig: '#147A63', lin: '#24579B' };
+
+      if (compareAll) {
+        ['quad', 'exp', 'trig', 'lin'].forEach(k => {
+          const mk = computeMetrics(k, p);
+          const isMain = (k === model);
+          datasets.push({
+            label: `${names[k]} (Día ${mk.tZero.toFixed(0)})`,
+            data: buildCurve(k, mk.tZero),
+            borderColor: colors[k],
+            backgroundColor: isMain ? 'rgba(180, 75, 0, 0.08)' : 'transparent',
+            borderWidth: isMain ? 3.4 : 2,
+            borderDash: k === 'lin' ? [7, 4] : [],
+            fill: isMain,
+            pointRadius: 0,
+            tension: 0.15
+          });
+        });
+      } else {
+        datasets.push({
+          label: `${names[model]} S(t)`,
+          data: buildCurve(model, m.tZero),
+          borderColor: '#B44B00',
+          backgroundColor: 'rgba(180, 75, 0, 0.08)',
+          borderWidth: 3.4,
+          fill: true,
+          pointRadius: 0,
+          tension: 0.15
+        });
+        if (model !== 'lin') {
+          datasets.push({
+            label: 'Promedio Lineal (Base)',
+            data: buildCurve('lin', m.tZeroLin).map(pt => ({ x: pt.x, y: Math.max(0, Number((p.s0 - m.dLin * pt.x).toFixed(1))) })),
+            borderColor: '#24579B',
+            borderWidth: 2.4,
+            borderDash: [8, 5],
+            fill: false,
+            pointRadius: 0
+          });
+        }
+      }
+
+      datasets.push({
+        label: `Alerta ROP (${m.rop} u)`,
+        data: [{ x: 0, y: m.rop }, { x: maxX, y: m.rop }],
+        borderColor: '#64748B',
+        borderWidth: 1.9,
+        borderDash: [6, 5],
+        fill: false,
+        pointRadius: 0
+      });
+
+      const dots = [];
+      if (m.tRop <= limitT) dots.push({ x: Number(m.tRop.toFixed(2)), y: m.rop, label: `Alerta ROP (${m.rop} u · Día ${m.tRop.toFixed(1)})` });
+      if (m.tZero <= limitT) dots.push({ x: Number(m.tZero.toFixed(2)), y: 0, label: `Agotamiento Modelo (Día ${m.tZero.toFixed(1)})` });
+      datasets.push({
+        label: 'Hitos',
+        data: dots,
+        borderColor: '#FFFFFF',
+        backgroundColor: '#B44B00',
+        borderWidth: 2.2,
+        pointRadius: 6.5,
+        showLine: false
+      });
+
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'nearest', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: {
+                usePointStyle: true, boxWidth: 8, padding: 10,
+                font: { family: 'Calibri', size: 11.5, weight: 'bold' },
+                filter: item => item.text !== 'Hitos'
+              }
+            },
+            tooltip: {
+              backgroundColor: '#0D1B2A', padding: 9,
+              titleFont: { family: 'Calibri', size: 12.5, weight: 'bold' },
+              bodyFont: { family: 'Calibri', size: 12 },
+              callbacks: {
+                title: items => `Día ${items[0].parsed.x}`,
+                label: c => (c.raw && c.raw.label) ? c.raw.label : `${c.dataset.label}: ${Math.round(c.parsed.y).toLocaleString('es-CL')} u`
+              }
+            }
+          },
+          scales: {
+            x: {
+              type: 'linear', min: 0, max: maxX,
+              title: { display: true, text: 'Tiempo (días)', color: '#0D1B2A', font: { family: 'Calibri', size: 12, weight: 'bold' } },
+              grid: { color: '#F2E9DC' }, ticks: { color: '#475569', font: { size: 11 } }
+            },
+            y: {
+              min: 0, suggestedMax: p.s0 * 1.05,
+              title: { display: true, text: 'Stock disponible (u)', color: '#0D1B2A', font: { family: 'Calibri', size: 12, weight: 'bold' } },
+              grid: { color: '#F2E9DC' }, ticks: { color: '#475569', font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    // ===== ANIMACIÓN =====
+    function stopAnimation() {
+      if (animTimer) { clearInterval(animTimer); animTimer = null; }
+      isAnimating = false;
+      const btn = document.getElementById('btnAnim');
+      btn.textContent = '▶ Animar';
+      btn.classList.remove('playing');
+    }
+    function toggleAnimation() {
+      if (isAnimating) { stopAnimation(); return; }
+      isAnimating = true;
+      const btn = document.getElementById('btnAnim');
+      btn.textContent = '⏸ Pausar';
+      btn.classList.add('playing');
+      let frac = 0.04;
+      animTimer = setInterval(() => {
+        frac += 0.035;
+        if (frac >= 1) { runSimulation(1); stopAnimation(); }
+        else runSimulation(frac);
+      }, 45);
+    }
+    function resetAnimation() { stopAnimation(); runSimulation(1); }
+
+    // ===== EXPORT CSV =====
+    function exportTableCSV() {
+      let csv = 'Dia;Stock_Modelo;Stock_Lineal;Estado\n';
+      lastProjectionRows.forEach(r => csv += `${r.dia};${r.stockM};${r.stockL};${r.estado}\n`);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'Stock_Seguro_Proyeccion.csv'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // MOTOR UNIVERSAL DE DETECCIÓN DE COLUMNAS Y CRUCE DE DATOS (CUALQUIER BASE)
+    // =========================================================================
+
+    // 1. Detecta la fila real de encabezados dentro de una matriz 2D (por si hay títulos arriba)
+    function extractSheetTable(matrix) {
+      if (!matrix || !matrix.length) return { headers: [], rows: [] };
+      let bestRowIdx = 0;
+      let bestScore = -1;
+      const maxScan = Math.min(12, matrix.length);
+      const headerHints = ['sku', 'producto', 'codigo', 'cod', 'item', 'descrip', 'nombre', 'cantidad', 'consumo', 'fecha', 'stock', 'movimiento', 'almacen', 'costo', 'valor'];
+
+      for (let r = 0; r < maxScan; r++) {
+        const row = matrix[r] || [];
+        let nonEmpty = 0, textCells = 0, hintHits = 0;
+        row.forEach(cell => {
+          const s = String(cell ?? '').trim();
+          if (!s) return;
+          nonEmpty++;
+          if (isNaN(parseNum(s))) textCells++;
+          const n = normText(s);
+          if (headerHints.some(h => n.includes(h))) hintHits++;
+        });
+        const score = hintHits * 12 + textCells * 2 + nonEmpty;
+        if (score > bestScore && nonEmpty >= 2) {
+          bestScore = score;
+          bestRowIdx = r;
+        }
+      }
+
+      const rawHeaders = matrix[bestRowIdx] || [];
+      const colCount = Math.max(rawHeaders.length, ...matrix.slice(bestRowIdx + 1, bestRowIdx + 25).map(r => (r || []).length));
+      const headers = [];
+      for (let c = 0; c < colCount; c++) {
+        const txt = String(rawHeaders[c] ?? '').trim();
+        headers.push({
+          idx: c,
+          letter: colIdxToLetter(c),
+          raw: txt || `(Sin encabezado Col ${colIdxToLetter(c)})`,
+          norm: normText(txt)
+        });
+      }
+      const rows = matrix.slice(bestRowIdx + 1).filter(r => r && r.some(cell => String(cell ?? '').trim() !== ''));
+      return { headers, rows };
+    }
+
+    // 2. Motor de Puntuación Semántica + Validación por Contenido Real
+    function detectColumnsForSheet(headers, rows) {
+      const sample = rows.slice(0, Math.min(600, rows.length));
+      const nRows = Math.max(1, sample.length);
+
+      // Perfil estadístico de cada columna
+      const stats = headers.map(h => {
+        let nonEmpty = 0, numCount = 0, dateCount = 0, codeLike = 0, textLenSum = 0, alphaText = 0;
+        const uniq = new Set();
+        for (let i = 0; i < sample.length; i++) {
+          const raw = sample[i][h.idx];
+          const s = String(raw ?? '').trim();
+          if (!s) continue;
+          nonEmpty++;
+          uniq.add(s.toUpperCase());
+          const num = parseNum(raw);
+          const dt = parseDateKey(raw);
+          if (dt && isNaN(Number(raw))) {
+            dateCount++;
+          } else if (dt && typeof raw === 'number' && raw > 35000 && raw < 55000 && h.norm.includes('fecha')) {
+            dateCount++;
+          } else if (!isNaN(num)) {
+            numCount++;
+          } else {
+            alphaText++;
+            textLenSum += s.length;
+            if (/^[A-Z0-9._\-\/]{2,20}$/i.test(s) && /\d/.test(s) && !/\s/.test(s)) codeLike++;
+          }
+        }
+        return {
+          idx: h.idx,
+          letter: h.letter,
+          raw: h.raw,
+          norm: h.norm,
+          fillRate: nonEmpty / nRows,
+          numRate: nonEmpty ? numCount / nonEmpty : 0,
+          dateRate: nonEmpty ? dateCount / nonEmpty : 0,
+          alphaRate: nonEmpty ? alphaText / nonEmpty : 0,
+          codeRate: nonEmpty ? codeLike / nonEmpty : 0,
+          avgTextLen: alphaText ? textLenSum / alphaText : 0,
+          uniqueCount: uniq.size
+        };
+      });
+
+      // A) DETECTAR COLUMNA SKU / CÓDIGO
+      let bestSku = 0, bestSkuScore = -999;
+      stats.forEach(st => {
+        if (st.fillRate < 0.05) return;
+        let sc = 0;
+        const h = st.norm;
+        if (/^(n|no|nro|num)?\s*(producto|articulo|item|sku|material)$/.test(h)) sc += 75;
+        else if (/(cod|codigo|sku|item no|n producto|no producto|nro producto)/.test(h)) sc += 65;
+        else if (/(producto|articulo|material|referencia|ref)/.test(h) && !/(desc|nombre|tipo|grupo|familia|cat)/.test(h)) sc += 40;
+
+        // Penalizar columnas que NO son SKU de producto
+        if (/(almacen|bodega|ubicacion|cliente|proveedor|documento|factura|guia|orden|lote|serie|usuario|movimiento|tipo|fecha|descrip|nombre|glosa|costo|precio|cantidad|saldo|stock|cuenta|centro|dim)/.test(h)) sc -= 55;
+
+        // Validar por contenido
+        sc += st.codeRate * 35;
+        sc += st.fillRate * 15;
+        if (st.dateRate > 0.5) sc -= 80;
+        if (st.uniqueCount >= 2 && st.uniqueCount <= nRows) sc += 8;
+
+        if (sc > bestSkuScore) { bestSkuScore = sc; bestSku = st.idx; }
+      });
+
+      // B) DETECTAR COLUMNA DESCRIPCIÓN CRUZANDO CONSISTENCIA 1-A-1 CON EL SKU
+      let bestDesc = -1, bestDescScore = -999;
+      const skuDescCoverage = new Map();
+
+      // Precomputar cobertura por SKU para cada columna candidata de texto
+      const uniqueSkus = new Set();
+      sample.forEach(r => {
+        const c = String(r[bestSku] ?? '').trim().toUpperCase();
+        if (c) uniqueSkus.add(c);
+      });
+      const totalUniqSkus = Math.max(1, uniqueSkus.size);
+
+      stats.forEach(st => {
+        if (st.idx === bestSku) return;
+        if (st.fillRate < 0.05 || st.numRate > 0.65 || st.dateRate > 0.4) return;
+
+        // Evaluar cobertura por SKU y consistencia 1-a-1 (crucial para elegir Col J Descripción sobre otras columnas!)
+        const mapBySku = new Map();
+        for (let i = 0; i < sample.length; i++) {
+          const code = String(sample[i][bestSku] ?? '').trim().toUpperCase();
+          if (!code) continue;
+          const val = cleanDescription(code, sample[i][st.idx]);
+          if (!val || !isNaN(parseNum(val))) continue;
+          if (!mapBySku.has(code)) mapBySku.set(code, new Set());
+          mapBySku.get(code).add(val.toUpperCase());
+        }
+        const coveredSkus = mapBySku.size;
+        const covRate = coveredSkus / totalUniqSkus;
+        let singleMapped = 0;
+        mapBySku.forEach(set => { if (set.size === 1) singleMapped++; });
+        const consistency = coveredSkus ? singleMapped / coveredSkus : 0;
+
+        let sc = 0;
+        const h = st.norm;
+
+        // Puntuación semántica de encabezado
+        if (/^(descripcion|description|descripcion producto|descripcion del producto|descripcion articulo|descripcion item|nombre producto|detalle producto|glosa producto|denominacion)$/.test(h)) {
+          sc += 95;
+        } else if (/(descripcion|description)/.test(h) && !/(2|mov|tipo|almacen|bodega|cliente|proveedor|doc|cuenta|centro|dim|motivo|ubic|fam|cat|grupo)/.test(h)) {
+          sc += 80;
+        } else if (/(descripcion 2|desc 2|nombre|detalle|glosa|articulo|producto|item)/.test(h)) {
+          sc += 42;
+        }
+
+        // Penalizar fuertemente descripciones que no son del producto
+        if (/(almacen|bodega|tipo|movimiento|cliente|proveedor|usuario|motivo|comentario|observacion|obs|documento|factura|guia|orden|familia|categoria|grupo|unidad|medida|marca|ubicacion|direccion|estado|centro|cuenta|dimension|lote|serie)/.test(h)) {
+          sc -= 75;
+        }
+        if (/(descripcion 2|desc 2)/.test(h)) sc -= 18; // Preferir Descripción principal sobre Descripción 2
+
+        // Validación cruzada con los datos reales (¡evita columnas casi vacías!)
+        sc += covRate * 65;          // Cobertura real de SKUs con texto no vacío
+        sc += consistency * 25;      // Consistencia 1-a-1 SKU -> Descripción
+        sc += st.alphaRate * 15;
+        if (st.avgTextLen >= 6 && st.avgTextLen <= 80) sc += 14;
+        else if (st.avgTextLen < 4) sc -= 20;
+        if (st.uniqueCount <= 3 && totalUniqSkus > 5) sc -= 35; // Ej: "Venta / Compra / Ajuste"
+
+        skuDescCoverage.set(st.idx, covRate);
+        if (sc > bestDescScore && covRate >= 0.05) {
+          bestDescScore = sc;
+          bestDesc = st.idx;
+        }
+      });
+
+      // C) DETECTAR COLUMNA CANTIDAD / CONSUMO
+      let bestQty = -1, bestQtyScore = -999;
+      stats.forEach(st => {
+        if (st.idx === bestSku || st.idx === bestDesc) return;
+        if (st.numRate < 0.5 || st.fillRate < 0.05) return;
+        let sc = 0;
+        const h = st.norm;
+        if (/^(cantidad|consumo|salida|demanda|unidades|qty|cant)$/.test(h)) sc += 90;
+        else if (/(cantidad|consumo|salida|demanda|venta|unidades|qty|cant)/.test(h)) sc += 65;
+        if (/(facturad|pendiente|restante|stock|saldo|costo|coste|precio|importe|monto|valor|total|peso|volumen|linea|nro|num|folio|anio|ano|mes|dia|id)/.test(h)) sc -= 55;
+        sc += st.numRate * 25 + st.fillRate * 15;
+        if (sc > bestQtyScore) { bestQtyScore = sc; bestQty = st.idx; }
+      });
+
+      // D) DETECTAR FECHA, TIPO MOVIMIENTO, STOCK Y COSTO (OPCIONALES)
+      const pickOptional = (posRe, negRe, requireNum = false, requireDate = false) => {
+        let best = -1, bSc = 15;
+        stats.forEach(st => {
+          if (st.idx === bestSku || st.idx === bestDesc || st.idx === bestQty) return;
+          if (st.fillRate < 0.02) return;
+          if (requireNum && st.numRate < 0.5) return;
+          if (requireDate && st.dateRate < 0.3 && !/fecha|date/.test(st.norm)) return;
+          let sc = 0;
+          if (posRe.test(st.norm)) sc += 60;
+          if (negRe && negRe.test(st.norm)) sc -= 55;
+          if (requireDate) sc += st.dateRate * 40;
+          if (requireNum) sc += st.numRate * 20;
+          sc += st.fillRate * 10;
+          if (sc > bSc) { bSc = sc; best = st.idx; }
+        });
+        return best;
+      };
+
+      const bestDate  = pickOptional(/(fecha|date|registro|contabilizacion|dia|periodo)/, /(venc|caduc|entrega|creacion|modif)/, false, true);
+      const bestTipo  = pickOptional(/(tipo mov|tipo de mov|clase mov|movimiento|concepto|operacion)/, /(fecha|nro|num|cod|cantidad|importe)/, false, false);
+      const bestStock = pickOptional(/(stock|inventario|saldo|existencia|disponible|cantidad restante)/, /(valor|costo|importe|monto|min|max|seguridad)/, true, false);
+      const bestCost  = pickOptional(/(costo|coste|precio|valor unit|importe|monto)/, /(total general|iva|impuesto|desc)/, true, false);
+
+      return {
+        sku: bestSku,
+        desc: bestDesc,
+        qty: bestQty,
+        date: bestDate,
+        tipo: bestTipo,
+        stock: bestStock,
+        cost: bestCost,
+        stats
+      };
+    }
+
+    // 3. Construir Diccionario Maestro Cruzado entre TODAS las hojas del libro Excel
+    function buildGlobalCrossRefCatalog(sheetsParsed, primarySheetIdx, primaryMap) {
+      const masterDescMap = new Map(); // code -> Map(desc -> freq)
+      const masterStockMap = new Map();
+      const masterCostMap = new Map();
+
+      function recordDesc(code, rawVal, weight = 1) {
+        const clean = cleanDescription(code, rawVal);
+        if (!clean || !isNaN(parseNum(clean)) || clean.length < 2) return;
+        if (!masterDescMap.has(code)) masterDescMap.set(code, new Map());
+        const freqMap = masterDescMap.get(code);
+        freqMap.set(clean, (freqMap.get(clean) || 0) + weight);
+      }
+
+      // A) Escanear todas las hojas del archivo para cruzar códigos y descripciones
+      sheetsParsed.forEach((sh, sIdx) => {
+        const m = (sIdx === primarySheetIdx) ? primaryMap : sh.autoMap;
+        if (m.sku < 0) return;
+
+        // Identificar columnas secundarias de descripción por si alguna fila tiene la primaria en blanco
+        const secondaryDescCols = sh.headers
+          .filter(h => h.idx !== m.sku && h.idx !== m.desc && /(descrip|description|nombre producto|glosa|detalle)/.test(h.norm) && !/(almacen|bodega|cliente|proveedor|mov|tipo)/.test(h.norm))
+          .map(h => h.idx);
+
+        sh.rows.forEach(row => {
+          const code = String(row[m.sku] ?? '').trim().toUpperCase();
+          if (!code || code.length < 2) return;
+
+          if (m.desc >= 0) {
+            recordDesc(code, row[m.desc], sIdx === primarySheetIdx ? 3 : 5);
+          }
+          secondaryDescCols.forEach(scIdx => recordDesc(code, row[scIdx], 1));
+
+          if (m.stock >= 0) {
+            const st = parseNum(row[m.stock]);
+            if (!isNaN(st) && st > 0) {
+              masterStockMap.set(code, Math.max(masterStockMap.get(code) || 0, st));
+            }
+          }
+          if (m.cost >= 0) {
+            const ct = Math.abs(parseNum(row[m.cost]));
+            if (!isNaN(ct) && ct > 0) {
+              if (!masterCostMap.has(code)) masterCostMap.set(code, ct);
+            }
+          }
+        });
+      });
+
+      // Elegir la mejor descripción por SKU (mayor frecuencia y mayor riqueza)
+      const bestDescBySku = new Map();
+      masterDescMap.forEach((freqMap, code) => {
+        let bestText = '', bestW = -1;
+        freqMap.forEach((w, text) => {
+          const score = w * 10 + Math.min(text.length, 45) * 0.2;
+          if (score > bestW) { bestW = score; bestText = text; }
+        });
+        if (bestText) bestDescBySku.set(code, bestText);
+      });
+
+      return { bestDescBySku, masterStockMap, masterCostMap };
+    }
+
+    // ===== AJUSTE AUTOMÁTICO POR MENOR ERROR (RMSE) =====
+    function fitBestModel(s0, daily, l, ss, T) {
+      const n = daily.length;
+      if (n < 3) {
+        const avg = daily.reduce((a, b) => a + b, 0) / Math.max(1, n);
+        return { bestModel: 'lin', rmse: 0, params: { s0, d: Math.max(0.1, Number(avg.toFixed(2))), a: 0.05, b1: 0.96, amp: 2, per: 30, l, ss, T } };
+      }
+      const totalC = daily.reduce((a, b) => a + b, 0);
+      const sRef = Math.max(s0, totalC * 1.1);
+      const obs = [sRef];
+      let acc = 0;
+      for (let i = 0; i < n; i++) { acc += daily[i]; obs.push(Math.max(0, sRef - acc)); }
+
+      let sumT2 = 0, sumTC = 0, cum = 0;
+      const cumArr = [0];
+      for (let t = 1; t <= n; t++) {
+        cum += daily[t - 1]; cumArr.push(cum);
+        sumT2 += t * t; sumTC += t * cum;
+      }
+      const dLin = Math.max(0.05, sumTC / Math.max(sumT2, 1));
+
+      let s2 = 0, s3 = 0, s4 = 0, sy1 = 0, sy2 = 0;
+      for (let t = 1; t <= n; t++) {
+        const t2 = t * t;
+        s2 += t2; s3 += t2 * t; s4 += t2 * t2;
+        sy1 += t * cumArr[t]; sy2 += t2 * cumArr[t];
+      }
+      const det = s2 * s4 - s3 * s3;
+      let dQ = dLin, aQ = 0.02;
+      if (Math.abs(det) > 1e-6) {
+        dQ = (sy1 * s4 - sy2 * s3) / det;
+        aQ = (s2 * sy2 - s3 * sy1) / det;
+      }
+      if (dQ < 0.05) dQ = Math.max(0.05, dLin * 0.5);
+      if (aQ < 0.002) aQ = 0.002;
+
+      let numE = 0, denE = 0;
+      for (let t = 1; t <= n; t++) {
+        if (obs[t] > 1) { numE += t * Math.log(obs[t] / sRef); denE += t * t; }
+      }
+      const b1E = Math.min(0.996, Math.max(0.75, Math.exp(numE / Math.max(denE, 1))));
+
+      const meanD = totalC / n;
+      const per = Math.min(30, Math.max(7, Math.round(n / 2)));
+      const w = (2 * Math.PI) / per;
+      let sSum = 0, sSq = 0;
+      for (let t = 1; t <= n; t++) {
+        const sv = Math.sin(w * t);
+        sSum += (daily[t - 1] - meanD) * sv; sSq += sv * sv;
+      }
+      const ampT = Math.max(0, Math.min(meanD * 0.85, Math.abs(sSum / Math.max(sSq, 1))));
+
+      const calcRMSE = (k, cp) => {
+        let se = 0;
+        for (let t = 1; t <= n; t++) {
+          const err = obs[t] - Math.max(0, evalStock(k, t, cp));
+          se += err * err;
+        }
+        return Math.sqrt(se / n);
+      };
+
+      const cands = [
+        { key: 'lin',  p: { s0: sRef, d: dLin, a: aQ, b1: b1E, amp: ampT, per, l, ss, T } },
+        { key: 'quad', p: { s0: sRef, d: dQ,   a: aQ, b1: b1E, amp: ampT, per, l, ss, T } },
+        { key: 'exp',  p: { s0: sRef, d: dLin, a: aQ, b1: b1E, amp: ampT, per, l, ss, T } },
+        { key: 'trig', p: { s0: sRef, d: meanD,a: aQ, b1: b1E, amp: ampT, per, l, ss, T } }
+      ];
+
+      let best = null;
+      cands.forEach(c => {
+        const rmse = calcRMSE(c.key, c.p);
+        if (!best || rmse < best.rmse) best = { bestModel: c.key, rmse, params: { ...c.p, s0 } };
+      });
+      best.params.d = Number(best.params.d.toFixed(2));
+      best.params.a = Number(best.params.a.toFixed(3));
+      best.params.b1 = Number(best.params.b1.toFixed(3));
+      best.params.amp = Number(best.params.amp.toFixed(1));
+      return best;
+    }
+
+    // ===== CARGA DE ARCHIVOS EXCEL / CSV (LOCAL O DESDE GITHUB PAGES) =====
+    function ingestCsvText(text, filename, shouldOpenModal = true) {
+      const matrix = parseCsvToMatrix(text);
+      const tbl = extractSheetTable(matrix);
+      if (!tbl.rows.length) {
+        if (shouldOpenModal) alert('El archivo CSV no contiene filas con datos.');
+        return false;
+      }
+      const autoMap = detectColumnsForSheet(tbl.headers, tbl.rows);
+      loadedWorkbookState = {
+        filename,
+        sheets: [{ name: 'CSV', headers: tbl.headers, rows: tbl.rows, autoMap }],
+        activeSheetIdx: 0
+      };
+      populateMapperControls(0);
+      executeCrossRefAndProcess(0, autoMap);
+      if (shouldOpenModal) openModal('dbModal');
+      return true;
+    }
+
+    function ingestExcelBuffer(arrayBuffer, filename, shouldOpenModal = true) {
+      if (typeof XLSX === 'undefined') {
+        if (shouldOpenModal) alert('No se pudo cargar SheetJS para leer Excel. Puedes subir un archivo CSV.');
+        return false;
+      }
+      try {
+        const wb = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array', cellDates: true });
+        const sheetsParsed = wb.SheetNames.map(name => {
+          const matrix = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '' });
+          const tbl = extractSheetTable(matrix);
+          const autoMap = detectColumnsForSheet(tbl.headers, tbl.rows);
+          return { name, headers: tbl.headers, rows: tbl.rows, autoMap };
+        }).filter(s => s.rows.length > 0);
+
+        if (!sheetsParsed.length) {
+          if (shouldOpenModal) alert('El archivo Excel no contiene hojas con datos.');
+          return false;
+        }
+
+        // Elegir automáticamente la hoja principal de movimientos (la que tiene columna cantidad + más filas)
+        let bestSheetIdx = 0, bestSheetScore = -1;
+        sheetsParsed.forEach((sh, idx) => {
+          const sc = sh.rows.length + (sh.autoMap.qty >= 0 ? 5000 : 0) + (sh.autoMap.sku >= 0 ? 2000 : 0);
+          if (sc > bestSheetScore) { bestSheetScore = sc; bestSheetIdx = idx; }
+        });
+
+        loadedWorkbookState = { filename, sheets: sheetsParsed, activeSheetIdx: bestSheetIdx };
+        populateMapperControls(bestSheetIdx);
+        executeCrossRefAndProcess(bestSheetIdx, sheetsParsed[bestSheetIdx].autoMap);
+        if (shouldOpenModal) openModal('dbModal');
+        return true;
+      } catch (err) {
+        if (shouldOpenModal) alert('Error al procesar el archivo Excel: ' + err.message);
+        return false;
+      }
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const ext = file.name.split('.').pop().toLowerCase();
+
+      if (ext === 'csv') {
+        const r = new FileReader();
+        r.onload = e => ingestCsvText(e.target.result, file.name, true);
+        r.readAsText(file, 'UTF-8');
+      } else {
+        const r = new FileReader();
+        r.onload = e => ingestExcelBuffer(e.target.result, file.name, true);
+        r.readAsArrayBuffer(file);
+      }
+      event.target.value = '';
+    }
+
+    // Autodetección silenciosa de base de datos alojada en el mismo repositorio de GitHub Pages
+    async function tryLoadRepoDatabase() {
+      if (window.location.protocol === 'file:') return; // En local file:// se usa el botón Subir Excel
+      const candidates = [
+        { path: './data/base_datos.xlsx', type: 'xlsx' },
+        { path: './base_datos.xlsx',      type: 'xlsx' },
+        { path: './data/base_datos.csv',  type: 'csv'  },
+        { path: './base_datos.csv',       type: 'csv'  }
+      ];
+      for (const c of candidates) {
+        try {
+          const resp = await fetch(`${c.path}?v=${Date.now()}`, { cache: 'no-store' });
+          if (!resp.ok) continue;
+          const label = c.path.replace('./', '');
+          if (c.type === 'csv') {
+            const txt = await resp.text();
+            // Evitar páginas 404 HTML devueltas con 200
+            if (txt.trim().toLowerCase().startsWith('<!doctype') || txt.trim().toLowerCase().startsWith('<html')) continue;
+            if (ingestCsvText(txt, `${label} (GitHub)`, false)) return;
+          } else {
+            const buf = await resp.arrayBuffer();
+            if (buf.byteLength < 64) continue;
+            if (ingestExcelBuffer(buf, `${label} (GitHub)`, false)) return;
+          }
+        } catch (_) {
+          // Continuar silenciosamente al siguiente candidato
+        }
+      }
+    }
+
+    function parseCsvToMatrix(text) {
+      const lines = text.trim().split(/\r?\n/);
+      if (!lines.length) return [];
+      const sep = (lines[0].split(';').length >= lines[0].split(',').length) ? ';' : ',';
+      return lines.map(line => line.split(sep).map(c => c.trim().replace(/^"|"$/g, '')));
+    }
+
+    function populateMapperControls(sheetIdx) {
+      if (!loadedWorkbookState) return;
+      const box = document.getElementById('mapperBox');
+      box.classList.remove('hidden');
+
+      const sheetSel = document.getElementById('mapSheet');
+      sheetSel.innerHTML = '';
+      loadedWorkbookState.sheets.forEach((sh, i) => {
+        const o = document.createElement('option');
+        o.value = i;
+        o.textContent = `${sh.name} (${sh.rows.length} filas)`;
+        sheetSel.appendChild(o);
+      });
+      sheetSel.value = sheetIdx;
+
+      const sh = loadedWorkbookState.sheets[sheetIdx];
+      const m = sh.autoMap;
+
+      const fillColSelect = (elId, selectedIdx, allowNone) => {
+        const sel = document.getElementById(elId);
+        sel.innerHTML = '';
+        if (allowNone) {
+          const noneOpt = document.createElement('option');
+          noneOpt.value = -1;
+          noneOpt.textContent = '— Ninguna —';
+          sel.appendChild(noneOpt);
+        }
+        sh.headers.forEach(h => {
+          const o = document.createElement('option');
+          o.value = h.idx;
+          o.textContent = `Col ${h.letter} · ${h.raw}`;
+          sel.appendChild(o);
+        });
+        sel.value = (selectedIdx >= 0 && selectedIdx < sh.headers.length) ? selectedIdx : (allowNone ? -1 : 0);
+      };
+
+      fillColSelect('mapSku', m.sku, false);
+      fillColSelect('mapDesc', m.desc, true);
+      fillColSelect('mapQty', m.qty, false);
+      fillColSelect('mapDate', m.date, true);
+      fillColSelect('mapTipo', m.tipo, true);
+      fillColSelect('mapStock', m.stock, true);
+      fillColSelect('mapCost', m.cost, true);
+    }
+
+    function onManualSheetChange() {
+      const idx = parseInt(document.getElementById('mapSheet').value, 10) || 0;
+      populateMapperControls(idx);
+      applyManualMapping();
+    }
+
+    function applyManualMapping() {
+      if (!loadedWorkbookState) return;
+      const sheetIdx = parseInt(document.getElementById('mapSheet').value, 10) || 0;
+      const manualMap = {
+        sku: parseInt(document.getElementById('mapSku').value, 10),
+        desc: parseInt(document.getElementById('mapDesc').value, 10),
+        qty: parseInt(document.getElementById('mapQty').value, 10),
+        date: parseInt(document.getElementById('mapDate').value, 10),
+        tipo: parseInt(document.getElementById('mapTipo').value, 10),
+        stock: parseInt(document.getElementById('mapStock').value, 10),
+        cost: parseInt(document.getElementById('mapCost').value, 10)
+      };
+      executeCrossRefAndProcess(sheetIdx, manualMap);
+    }
+
+    // 4. Ejecuta el Cruce Universal y Construye los SKUs
+    function executeCrossRefAndProcess(sheetIdx, colMap) {
+      const sh = loadedWorkbookState.sheets[sheetIdx];
+      const { bestDescBySku, masterStockMap, masterCostMap } = buildGlobalCrossRefCatalog(loadedWorkbookState.sheets, sheetIdx, colMap);
+
+      // Detectar si las cantidades tienen signos (ej: Business Central / movs inmo donde salidas son negativas)
+      let negCount = 0, posCount = 0;
+      for (let i = 0; i < Math.min(sh.rows.length, 500); i++) {
+        const q = parseNum(sh.rows[i][colMap.qty]);
+        if (q < 0) negCount++;
+        else if (q > 0) posCount++;
+      }
+      const isSignedLedger = negCount > 0 && posCount > 0;
+
+      const grouped = new Map();
+      sh.rows.forEach(row => {
+        const code = String(row[colMap.sku] ?? '').trim().toUpperCase();
+        if (!code || code.length < 2) return;
+
+        const qty = parseNum(row[colMap.qty]);
+        if (isNaN(qty)) return;
+
+        const tipo = colMap.tipo >= 0 ? normText(row[colMap.tipo]) : '';
+        const dateKey = colMap.date >= 0 ? parseDateKey(row[colMap.date]) : null;
+        const stock = colMap.stock >= 0 ? parseNum(row[colMap.stock]) : NaN;
+        const cost = colMap.cost >= 0 ? Math.abs(parseNum(row[colMap.cost])) : NaN;
+
+        if (!grouped.has(code)) {
+          grouped.set(code, {
+            code,
+            desc: bestDescBySku.get(code) || '',
+            dailyByDate: new Map(),
+            rawExits: [],
+            netStock: 0,
+            maxStock: masterStockMap.get(code) || 0,
+            unitCost: masterCostMap.get(code) || 1000
+          });
+        }
+        const g = grouped.get(code);
+        if (!g.desc && colMap.desc >= 0) {
+          const dClean = cleanDescription(code, row[colMap.desc]);
+          if (dClean) g.desc = dClean;
+        }
+        g.netStock += qty;
+        if (!isNaN(stock) && stock > g.maxStock) g.maxStock = stock;
+        if (!isNaN(cost) && cost > 0 && g.unitCost === 1000) g.unitCost = cost;
+
+        // Registrar salidas reales (excluyendo transferencias entre bodegas en libros con signo)
+        let outQty = 0;
+        if (isSignedLedger) {
+          if (qty < 0 && !tipo.includes('transfer')) outQty = Math.abs(qty);
+        } else {
+          if (qty > 0 && !tipo.includes('compra') && !tipo.includes('entrada') && !tipo.includes('transfer')) outQty = qty;
+        }
+
+        if (outQty > 0) {
+          if (dateKey) g.dailyByDate.set(dateKey, (g.dailyByDate.get(dateKey) || 0) + outQty);
+          else g.rawExits.push(outQty);
+        }
+      });
+
+      const list = Array.from(grouped.values())
+        .map(g => {
+          let dailySeries = [];
+          if (g.dailyByDate.size > 0) {
+            dailySeries = Array.from(g.dailyByDate.entries())
+              .sort((a, b) => a[0].localeCompare(b[0]))
+              .map(e => e[1]);
+          } else {
+            dailySeries = g.rawExits;
+          }
+          if (!dailySeries.length) return null;
+          const totalOut = dailySeries.reduce((a, b) => a + b, 0);
+          const s0Val = g.maxStock > 0
+            ? Math.round(g.maxStock)
+            : (g.netStock > 5 ? Math.round(g.netStock) : Math.max(50, Math.round(totalOut * 0.45)));
+
+          return {
+            code: g.code,
+            desc: g.desc,
+            daily: dailySeries,
+            s0: s0Val,
+            unitCost: g.unitCost,
+            l: getVal('lInput') || 5,
+            ss: getVal('ssInput') || 0,
+            T: horizonT
+          };
+        })
+        .filter(Boolean);
+
+      if (!list.length) {
+        alert('No se encontraron registros de salidas/consumo con el mapeo actual. Prueba cambiar la columna de Cantidad en el panel superior.');
+        return;
+      }
+
+      const withDesc = list.filter(x => x.desc && x.desc.length > 0).length;
+      const covPct = Math.round((withDesc / list.length) * 100);
+      const covBadge = document.getElementById('descCoverageBadge');
+      covBadge.textContent = `✔ ${withDesc}/${list.length} con descripción (${covPct}%)`;
+      covBadge.className = covPct >= 70 ? 'abc-badge b' : 'abc-badge';
+
+      const descColLabel = colMap.desc >= 0 ? `Col ${sh.headers[colMap.desc].letter} (${sh.headers[colMap.desc].raw})` : 'Sin columna';
+      processLoadedSkus(
+        list,
+        `Archivo: ${loadedWorkbookState.filename} · Hoja "${sh.name}" (${sh.rows.length} filas) · Descripción cruzada desde ${descColLabel}`
+      );
+    }
+
+    // ===== DEMO MULTI-SKU =====
+    function loadDemoDatabase(openDbModalAfter = false) {
+      loadedWorkbookState = null;
+      document.getElementById('mapperBox').classList.add('hidden');
+      const demo = [
+        { code: 'ANF0032', desc: 'Ánfora Ónix Mini (Alta Rotación)', s0: 1000, unitCost: 4500, l: 5, ss: 0, T: 60, daily: Array.from({ length: 30 }, (_, i) => 10 + 0.4 * (i + 1)) },
+        { code: 'COF0058', desc: 'Cofre Clásico Cinera (Campaña / Pico)', s0: 1200, unitCost: 6200, l: 4, ss: 50, T: 60, daily: Array.from({ length: 25 }, (_, i) => 95 * Math.pow(0.92, i)) },
+        { code: 'REL0039', desc: 'Relicario Plata Clásica (Estacional)', s0: 950, unitCost: 2100, l: 6, ss: 40, T: 60, daily: Array.from({ length: 30 }, (_, i) => 18 + 13 * Math.sin((2 * Math.PI * (i + 1)) / 15)) },
+        { code: 'ANF0268', desc: 'Ánfora Madre Perla (Demanda Creciente)', s0: 800, unitCost: 1850, l: 5, ss: 30, T: 60, daily: Array.from({ length: 30 }, (_, i) => 9 + 0.3 * (i + 1)) },
+        { code: 'MAT0030', desc: 'Material Complementario Operativo', s0: 1500, unitCost: 420, l: 7, ss: 40, T: 60, daily: Array.from({ length: 30 }, () => 16) },
+        { code: 'COF0010', desc: 'Cofre Estándar Consumo Parejo', s0: 2000, unitCost: 290, l: 5, ss: 50, T: 60, daily: Array.from({ length: 30 }, () => 22) }
+      ];
+      processLoadedSkus(demo, 'Base Demo Multi-SKU (6 productos con patrones reales)');
+      if (openDbModalAfter) openModal('dbModal');
+    }
+
+    function processLoadedSkus(skuList, label) {
+      skuList.forEach(it => it.totalVal = it.daily.reduce((a, b) => a + b, 0) * (it.unitCost || 1000));
+      skuList.sort((a, b) => b.totalVal - a.totalVal);
+      const grand = skuList.reduce((a, b) => a + b.totalVal, 0) || 1;
+      let cum = 0;
+
+      currentDataset = skuList.map(it => {
+        cum += (it.totalVal / grand) * 100;
+        const abc = cum <= 75 ? 'A' : (cum <= 93 ? 'B' : 'C');
+        const fit = fitBestModel(it.s0, it.daily, it.l, it.ss, it.T);
+        const chosen = abc === 'C' ? 'lin' : fit.bestModel;
+        const metrics = computeMetrics(chosen, fit.params);
+        return { ...it, abc, bestModel: chosen, rmse: fit.rmse, params: fit.params, metrics };
+      });
+
+      document.getElementById('headerSkuWrap').classList.add('visible');
+      document.getElementById('dbStatusText').textContent = `✔ ${label}`;
+      document.getElementById('modalAbcWrap').classList.remove('hidden');
+      document.getElementById('modalSearchInput').value = '';
+      document.getElementById('modalAbcFilter').value = 'ALL';
+
+      renderAbcModalTable();
+      selectDatasetSku(0);
+    }
+
+    function renderAbcModalTable() {
+      const q = normText(document.getElementById('modalSearchInput').value);
+      const tokens = q ? q.split(' ') : [];
+      const abcF = document.getElementById('modalAbcFilter').value;
+      const tbody = document.getElementById('abcTableBody');
+      tbody.innerHTML = '';
+      const mNames = { quad: 'Cuadrática', exp: 'Exponencial', trig: 'Trigonométrica', lin: 'Lineal' };
+
+      const filtered = currentDataset
+        .map((it, idx) => ({ it, idx }))
+        .filter(({ it }) => {
+          if (abcF !== 'ALL' && it.abc !== abcF) return false;
+          if (!tokens.length) return true;
+          const hay = normText(`${it.code} ${it.desc} clase ${it.abc} ${mNames[it.bestModel]}`);
+          return tokens.every(tk => hay.includes(tk));
+        });
+
+      document.getElementById('dbRowCount').textContent = `${filtered.length} / ${currentDataset.length} SKUs`;
+
+      filtered.forEach(({ it, idx }) => {
+        const tr = document.createElement('tr');
+        tr.onclick = () => { selectDatasetSku(idx); closeModal('dbModal'); };
+        const descCell = it.desc
+          ? escapeHtml(it.desc)
+          : '<span style="color:#94A3B8; font-style:italic;">Sin descripción en origen</span>';
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(it.code)}</strong></td>
+          <td>${descCell}</td>
+          <td><span class="abc-chip ${it.abc}">Clase ${it.abc}</span></td>
+          <td>${it.s0.toLocaleString('es-CL')} u</td>
+          <td>${mNames[it.bestModel]}</td>
+          <td>${it.rmse.toFixed(1)} u</td>
+          <td>Día ${it.metrics.tZero.toFixed(1)}</td>
+          <td>${it.metrics.rop.toLocaleString('es-CL')} u (Día ${it.metrics.tRop.toFixed(1)})</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function selectDatasetSku(idx) {
+      const i = parseInt(idx, 10);
+      const item = currentDataset[i];
+      if (!item) return;
+      selectedSkuIdx = i;
+      stopAnimation();
+
+      // Actualizar buscador del header y banner lateral con Código + Descripción
+      document.getElementById('headerSkuSearch').value = item.desc
+        ? `[${item.abc}] ${item.code} · ${item.desc}`
+        : `[${item.abc}] ${item.code}`;
+
+      document.getElementById('asbCode').textContent = item.code;
+      document.getElementById('asbDesc').textContent = item.desc || 'Sin descripción registrada';
+      document.getElementById('activeSkuBanner').classList.add('visible');
+
+      document.getElementById('modelSelect').value = item.bestModel;
+      updateControlVisibility(item.bestModel);
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === item.bestModel));
+
+      const badge = document.getElementById('abcBadge');
+      badge.textContent = `Clase ${item.abc} · Base cargada`;
+      badge.className = item.abc === 'A' ? 'abc-badge' : (item.abc === 'B' ? 'abc-badge b' : 'abc-badge c');
+
+      setPair('s0', item.params.s0);
+      setPair('d', item.params.d);
+      setPair('a', item.params.a);
+      setPair('b1', item.params.b1);
+      setPair('amp', item.params.amp);
+      setPair('per', item.params.per);
+      setPair('l', item.params.l);
+      setPair('ss', item.params.ss);
+      runSimulation();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyPreset('quad');
+      tryLoadRepoDatabase();
+    });
+  </script>
+</body>
+</html>
