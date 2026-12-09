@@ -1881,6 +1881,353 @@
     padding-top: 11px;
     border-top: 1px solid rgba(255, 255, 255, 0.10);
   }
+
+  /* ================= PRIVATE TELEPROMPTER / GUION PANEL (v6 — STRICTLY OUTSIDE #studioStage) ================= */
+  #scriptPanel {
+    display: none;
+    position: fixed;
+    background: #081122;
+    color: #F1F5F9;
+    z-index: 880;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: 'Calibri', 'Carlito', 'Segoe UI', system-ui, sans-serif;
+  }
+
+  /* RIGHT DOCK MODE (uses unused horizontal pillar on 16:9 screens -> keeps slides huge!) */
+  body.script-right #scriptPanel {
+    display: flex;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 350px;
+    border-left: 2px solid rgba(251, 191, 36, 0.45);
+    box-shadow: -8px 0 28px rgba(0, 0, 0, 0.45);
+  }
+  body.studio-mode.script-right #scriptPanel {
+    bottom: 80px;
+  }
+  body.script-right #viewport {
+    right: 350px;
+  }
+
+  /* TOP TELEPROMPTER MODE (sits right under webcam for natural eye contact!) */
+  body.script-top #scriptPanel {
+    display: flex;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 164px;
+    border-bottom: 2px solid rgba(251, 191, 36, 0.45);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  }
+  body.script-top #viewport {
+    top: 164px;
+  }
+  body.studio-mode.script-top #viewport {
+    top: 164px;
+    right: 0;
+  }
+
+  @media (max-width: 1180px) {
+    body.script-right #scriptPanel {
+      width: 295px;
+    }
+    body.script-right #viewport {
+      right: 295px;
+    }
+  }
+
+  .sp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 10px;
+    background: #0F1D36;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .sp-head-left,
+  .sp-head-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .sp-badge-private {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(15, 118, 110, 0.28);
+    border: 1px solid rgba(45, 212, 191, 0.5);
+    color: #5EEAD4;
+    font-size: 9.8px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .sp-mini-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: #E2E8F0;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 5px;
+    height: 24px;
+    padding: 0 6px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+  }
+  .sp-mini-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+  }
+  .sp-mini-btn.active {
+    background: rgba(217, 119, 36, 0.35);
+    border-color: #FBBF24;
+    color: #FEF3C7;
+  }
+
+  .sp-meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 12px;
+    background: #0D1930;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+  }
+  .sp-speaker {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .sp-speaker.diego {
+    background: rgba(217, 119, 36, 0.24);
+    border: 1px solid #FBBF24;
+    color: #FDE68A;
+  }
+  .sp-speaker.natali {
+    background: rgba(37, 99, 176, 0.28);
+    border: 1px solid #60A5FA;
+    color: #DBEAFE;
+  }
+  .sp-speaker.ambos {
+    background: rgba(15, 118, 110, 0.32);
+    border: 1px solid #2DD4BF;
+    color: #CCFBF1;
+  }
+  .sp-time {
+    font-size: 11.2px;
+    font-weight: 700;
+    color: #94A3B8;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .sp-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 13px 14px;
+    font-size: var(--script-font-size, 15.5px);
+    line-height: 1.54;
+    color: #F1F5F9;
+    scroll-behavior: smooth;
+  }
+  .sp-body::-webkit-scrollbar {
+    width: 7px;
+  }
+  .sp-body::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .sp-body::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.38);
+    border-radius: 999px;
+  }
+
+  .sp-slide-heading {
+    font-size: 12.2px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #FBBF24;
+    margin-bottom: 6px;
+  }
+
+  .sp-block {
+    margin-bottom: 10px;
+  }
+  .sp-block.dimmed {
+    opacity: 0.56;
+    font-size: 0.92em;
+    border-top: 1px dashed rgba(255, 255, 255, 0.14);
+    padding-top: 8px;
+    margin-top: 8px;
+  }
+  .sp-subspeaker {
+    display: inline-block;
+    font-size: 0.80em;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 5px;
+    margin-bottom: 4px;
+  }
+  .sp-subspeaker.diego {
+    background: rgba(217, 119, 36, 0.25);
+    color: #FDE68A;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+  }
+  .sp-subspeaker.natali {
+    background: rgba(37, 99, 176, 0.28);
+    color: #BFDBFE;
+    border: 1px solid rgba(96, 165, 250, 0.45);
+  }
+  .sp-hl {
+    color: #FDE68A;
+    font-weight: 700;
+  }
+  .sp-hl-blue {
+    color: #93C5FD;
+    font-weight: 700;
+  }
+  .sp-cue {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    background: rgba(15, 118, 110, 0.20);
+    border: 1px solid rgba(45, 212, 191, 0.42);
+    color: #CCFBF1;
+    font-size: 0.84em;
+    line-height: 1.38;
+  }
+  .sp-cue strong {
+    color: #5EEAD4;
+  }
+
+  .sp-glossary-item {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-left: 3px solid #FBBF24;
+    border-radius: 7px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.38;
+  }
+  .sp-glossary-item .g-term {
+    font-weight: 700;
+    color: #FDE68A;
+    margin-bottom: 3px;
+  }
+  .sp-glossary-item .g-ex {
+    color: #93C5FD;
+    margin-top: 3px;
+    font-size: 12.2px;
+  }
+
+  .sp-footer {
+    padding: 6px 12px;
+    background: #0B1528;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    font-size: 11.4px;
+    color: #94A3B8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .sp-footer strong {
+    color: #E2E8F0;
+  }
+
+  /* Compact horizontal layout when in TOP Teleprompter mode */
+  body.script-top .sp-meta-bar {
+    display: none;
+  }
+  body.script-top .sp-body {
+    padding: 7px 16px 8px;
+    max-width: 1180px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  body.script-top .sp-footer {
+    display: none;
+  }
+  #spTopMetaInline {
+    display: none;
+    align-items: center;
+    gap: 6px;
+  }
+  body.script-top #spTopMetaInline {
+    display: inline-flex;
+  }
+
+  /* ================= MOBILE LIVE SYNCHRONIZED SCRIPT CARD ================= */
+  .mob-script-card {
+    background: #0F1D36;
+    border: 1.5px solid rgba(96, 165, 250, 0.45);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .mob-script-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 9px 12px;
+    background: #132546;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    flex-wrap: wrap;
+  }
+  .mob-turn-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(16, 185, 129, 0.25);
+    border: 1px solid #34D399;
+    color: #A7F3D0;
+  }
+  .mob-turn-badge.wait {
+    background: rgba(148, 163, 184, 0.16);
+    border-color: rgba(148, 163, 184, 0.35);
+    color: #CBD5E1;
+  }
+  .mob-script-body {
+    padding: 11px 13px;
+    font-size: var(--mob-script-size, 15px);
+    line-height: 1.52;
+    color: #F8FAFC;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+  .mob-script-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 10px;
+    background: #0B162B;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+  }
+
 </style>
 </head>
 <body>
@@ -1908,8 +2255,29 @@
     </select>
   </div>
 
+  <!-- LIVE SYNCHRONIZED SCRIPT ON PHONE (INVISIBLE IN RECORDING!) -->
+  <div class="mob-script-card" id="mobScriptCard">
+    <div class="mob-script-head">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span style="font-size:13px;font-weight:700;color:#FBBF24;" id="mobSlideBadge">📜 Diap. 1 / 13</span>
+        <span class="mob-turn-badge" id="mobTurnBadge">🟢 TU TURNO</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <button class="sp-mini-btn" onclick="changeMobFontSize(-1.5)" title="Texto más pequeño">A−</button>
+        <button class="sp-mini-btn" onclick="changeMobFontSize(1.5)" title="Texto más grande">A+</button>
+        <button class="sp-mini-btn" id="mobBtnGlossary" onclick="toggleMobGlossary()">🧠 Claves</button>
+      </div>
+    </div>
+    <div class="mob-script-body" id="mobScriptBody"></div>
+    <div class="mob-script-nav">
+      <button class="sp-mini-btn" onclick="stepMobPreviewSlide(-1)">◀ Ant.</button>
+      <button class="sp-mini-btn active" id="mobBtnSyncLive" onclick="snapMobToLiveSlide()">🔄 Sincronizado en vivo</button>
+      <button class="sp-mini-btn" onclick="stepMobPreviewSlide(1)">Sig. ▶</button>
+    </div>
+  </div>
+
   <div class="mob-tip">
-    <strong>✨ Filtros IA automáticos desde el PC:</strong> no necesitas activar nada en tu celular. Desde el computador podrás cambiar en vivo entre <em>Sin filtro</em>, <em>Difuminado</em> y <em>Estudio Azul</em>. Gira el celular en <strong>horizontal</strong> para encuadre 16:9.
+    <strong>✨ Todo sincronizado:</strong> el guion de arriba cambia automáticamente cuando cambian de diapositiva en el PC y <strong>nunca aparece en la grabación</strong>. Gira el celular en <strong>horizontal</strong> para encuadre 16:9.
   </div>
 </div>
 
@@ -2800,6 +3168,42 @@
   </div>
 </div>
 
+
+<!-- PRIVATE TELEPROMPTER / GUION PANEL (STRICTLY OUTSIDE #studioStage -> 100% INVISIBLE IN RECORDING) -->
+<aside id="scriptPanel" aria-label="Guion privado de exposición">
+  <div class="sp-header">
+    <div class="sp-head-left">
+      <span class="sp-badge-private" title="Este panel queda 100% fuera de la captura de video">👁 GUION · NO SE GRABA</span>
+      <span id="spTopMetaInline">
+        <span class="sp-speaker diego" id="spTopSpeaker">🎙️ Diego</span>
+        <span class="sp-time" id="spTopTime">45 s · 0:00–0:45</span>
+      </span>
+    </div>
+    <div class="sp-head-right">
+      <button class="sp-mini-btn active" id="spTabScript" onclick="setScriptTab('script')" title="Ver libreto de la diapositiva actual">📜 Guion</button>
+      <button class="sp-mini-btn" id="spTabGlossary" onclick="setScriptTab('glossary')" title="Ver 5 conceptos clave en palabras simples">🧠 Claves</button>
+      <button class="sp-mini-btn" onclick="changeScriptFontSize(-1.5)" title="Reducir letra">A−</button>
+      <button class="sp-mini-btn" onclick="changeScriptFontSize(1.5)" title="Agrandar letra">A+</button>
+      <button class="sp-mini-btn" id="spBtnAutoScroll" onclick="toggleScriptAutoScroll()" title="Desplazamiento automático tipo teleprompter">⏬</button>
+      <button class="sp-mini-btn" id="spBtnPos" onclick="toggleScriptPosition()" title="Cambiar posición entre Derecha y Arriba (cerca de la cámara)">⬒ Arriba</button>
+      <button class="sp-mini-btn" onclick="openScriptPopout()" title="Abrir guion en ventana independiente (ideal para 2.ª pantalla)">🪟</button>
+      <button class="sp-mini-btn" onclick="setScriptMode('hidden')" title="Ocultar guion (tecla G)">✕</button>
+    </div>
+  </div>
+
+  <div class="sp-meta-bar">
+    <span class="sp-speaker diego" id="spSpeakerBadge">🎙️ Diego</span>
+    <span class="sp-time" id="spTimeBadge">45 s · 0:00 – 0:45</span>
+  </div>
+
+  <div class="sp-body" id="spBody"></div>
+
+  <div class="sp-footer">
+    <span id="spNextCue">Siguiente: <strong>Diap. 2 · Natali</strong></span>
+    <span style="color:#64748B;">Tecla G: mostrar/ocultar</span>
+  </div>
+</aside>
+
 <!-- PRIVATE STUDIO CONTROL DOCK (STRICTLY OUTSIDE #studioStage -> 100% INVISIBLE IN RECORDING) -->
 <div id="studioControls" aria-label="Controles privados de grabación">
   <!-- ROW 1: RECORDING ENGINE, MIC & SLIDES -->
@@ -2836,7 +3240,8 @@
       <button class="st-btn" id="stBtnPrev" onclick="prevSlide()" title="Anterior (←)">◀</button>
       <select id="stSlideSelect" class="st-select" style="max-width: 150px;" onchange="goToSlide(parseInt(this.value, 10))" aria-label="Diapositiva en Modo Estudio"></select>
       <button class="st-btn" id="stBtnNext" onclick="nextSlide()" title="Siguiente (→)">▶</button>
-      <button class="st-btn active-on" onclick="toggleFullscreen()" title="Activa Pantalla Completa (F) antes de grabar para máxima nitidez de texto">⛶ Full HD (F)</button>
+      <button class="st-btn active-on" id="btnToggleScript" onclick="toggleScriptPanel()" title="Mostrar u ocultar Guion privado sincronizado (tecla G · NO se graba)">📜 Guion (G)</button>
+      <button class="st-btn" onclick="triggerFullscreenHint()" title="Para grabar en pantalla completa real sin que Chrome la cierre, presiona F11 después de Permitir">⛶ F11</button>
       <button class="st-btn" onclick="exitStudioMode()" title="Volver a presentación normal">✕ Salir</button>
     </div>
   </div>
@@ -2871,7 +3276,7 @@
     </div>
 
     <div class="ctrl-group">
-      <span id="studioHint">Tip: activa ⛶ Full HD (F) antes de grabar para texto ultra nítido</span>
+      <span id="studioHint">Tip: presiona Grabar → Permitir → tecla F11 para pantalla completa real · Guion nunca se graba</span>
     </div>
   </div>
 </div>
@@ -2881,6 +3286,7 @@
   <button class="hud-btn" id="btnPrev" onclick="prevSlide()" title="Anterior (←)">◀</button>
   <select id="slideSelect" onchange="goToSlide(parseInt(this.value, 10))" aria-label="Ir a diapositiva"></select>
   <button class="hud-btn" id="btnNext" onclick="nextSlide()" title="Siguiente (→)">▶</button>
+  <button class="hud-btn" id="btnHudScript" onclick="toggleScriptPanel()" title="Mostrar u ocultar Guion de exposición (tecla G)">📜 Guion</button>
   <button class="hud-btn studio-launch" id="btnStudioMode" onclick="enterStudioMode()" title="Abrir Modo Estudio con Link Directo (Filtros IA en vivo) y grabación HD nítida">🎥 Modo Estudio</button>
   <button class="hud-btn" id="btnFs" onclick="toggleFullscreen()" title="Pantalla completa (F)">⛶</button>
 </nav>
@@ -2888,6 +3294,581 @@
 <div id="progressBar"></div>
 
 <script>
+
+  // =========================================================================
+  // GUION DE ESTUDIO Y EXPOSICIÓN SINCRONIZADO (DIAPOSITIVAS 1 A 13 + CLAVES)
+  // =========================================================================
+  const SLIDE_SCRIPTS = [
+    {
+      slide: 1,
+      heading: 'Diapositiva 1 · Portada y apertura',
+      speaker: 'Diego',
+      speakerClass: 'diego',
+      duration: '45 s',
+      range: '0:00 – 0:45',
+      blocks: [
+        {
+          html: '«Estimado docente <span class="sp-hl">Luis Fabián Delgado Miranda</span>, muy buenas tardes. Junto a mi compañera <span class="sp-hl">Natali Vázquez</span>, estudiantes de Ingeniería en Logística en INACAP sede Santiago Centro, sección V-ILO-N2-P2-C1/V, presentamos la Etapa 3 de nuestro proyecto de investigación aplicada en la asignatura Funciones y Geometría (MTFG01), titulado <span class="sp-hl">Stock Seguro: Análisis Matemático de Inventario y Punto de Reorden</span>. A lo largo de esta exposición explicaremos por qué los cálculos tradicionales de bodega suelen fallar cuando cambia el ritmo de consumo, cómo aplicamos cuatro funciones matemáticas para resolverlo y cómo funciona nuestra aplicación web interactiva, capaz de analizar cualquier base de datos en Excel para indicar exactamente <span class="sp-hl">cuándo y cuánto comprar</span>.»'
+        }
+      ]
+    },
+    {
+      slide: 2,
+      heading: 'Diapositiva 2 · Contexto, problemática y solución',
+      speaker: 'Natali',
+      speakerClass: 'natali',
+      duration: '55 s',
+      range: '0:45 – 1:40',
+      blocks: [
+        {
+          html: '«En cualquier bodega o centro de distribución, el movimiento de los productos rara vez es plano. La demanda cambia constantemente según el <span class="sp-hl-blue">tipo de artículo, el giro de la empresa, las fechas del calendario o campañas específicas</span>. El problema es que muchas operaciones siguen proyectando su inventario con un <span class="sp-hl">promedio estático</span>: si un producto tuvo una salida promedio de 10 unidades diarias el mes pasado, el cálculo tradicional asume que todos los días futuros saldrán exactamente 10. ¿Cuál es la consecuencia? En temporadas tranquilas terminamos comprando de más y dejando <span class="sp-hl">dinero inmovilizado en estanterías</span>; y cuando las ventas se aceleran, nos quedamos <span class="sp-hl">sin stock antes de tiempo</span>. Frente a esto creamos <span class="sp-hl-blue">Stock Seguro</span>, una aplicación web desarrollada en HTML y JavaScript durante este semestre, que lee cualquier archivo Excel y reemplaza ese promedio plano por curvas matemáticas adaptadas al comportamiento real de cada producto.»'
+        }
+      ]
+    },
+    {
+      slide: 3,
+      heading: 'Diapositiva 3 · Objetivo general y preguntas guía',
+      speaker: 'Diego',
+      speakerClass: 'diego',
+      duration: '50 s',
+      range: '1:40 – 2:30',
+      blocks: [
+        {
+          html: '«Para aterrizar esta solución nos propusimos como <span class="sp-hl">objetivo general</span> diseñar, durante el segundo semestre de 2026, una aplicación web interactiva capaz de proyectar el agotamiento del inventario, calcular el Punto de Reorden y definir la cantidad óptima a pedir sobre cualquier base de datos en un centro de distribución, utilizando funciones matemáticas. Todo el trabajo se ordenó en torno a <span class="sp-hl">cuatro preguntas encadenadas</span>: <span class="sp-hl-blue">primero</span>, cómo usar las raíces de una función cuadrática para saber el día exacto en que el inventario llega a cero; <span class="sp-hl-blue">segundo</span>, qué función matemática representa mejor la velocidad real de consumo de cada categoría de producto; <span class="sp-hl-blue">tercero</span>, cuándo debemos emitir la orden de compra considerando el tiempo que tarda el proveedor; y <span class="sp-hl-blue">cuarto</span>, cuántas unidades exactas debemos pedir tomando en cuenta lo que ya tenemos en bodega.»'
+        }
+      ]
+    },
+    {
+      slide: 4,
+      heading: 'Diapositiva 4 · Metodología colaborativa (Etapas 1 a 3)',
+      speaker: 'Natali',
+      speakerClass: 'natali',
+      duration: '50 s',
+      range: '2:30 – 3:20',
+      blocks: [
+        {
+          html: '«Trabajamos de forma coordinada y equitativa desde el inicio del proyecto hasta esta entrega final del <span class="sp-hl-blue">15 de diciembre</span>. El <span class="sp-hl">17 de noviembre</span> entregamos la Etapa 1 con el planteamiento inicial. Luego, el <span class="sp-hl">21 de noviembre</span>, ajustamos el objetivo y las dos primeras preguntas según su retroalimentación y buscamos respaldo académico formal. Entre el <span class="sp-hl">22 y el 24 de noviembre</span> cerramos la Etapa 2 validando la asignación de modelos por categoría ABC en formato APA 7. Ya en la Etapa 3, entre el <span class="sp-hl">25 de noviembre y el 7 de diciembre</span>, Diego lideró la programación de la aplicación web y las visualizaciones, mientras yo apoyé el diseño de usabilidad, pruebas funcionales y validación de errores de pronóstico. Finalmente, entre el <span class="sp-hl">8 y el 15 de diciembre</span> construimos el Mapa de Impacto logístico y preparamos esta presentación, asegurándonos de que ambos dominemos tanto la matemática como la herramienta.»'
+        }
+      ]
+    },
+    {
+      slide: 5,
+      heading: 'Diapositiva 5 · Justificación 1: Raíz cuadrática y modelos ABC',
+      speaker: 'Diego',
+      speakerClass: 'diego',
+      duration: '75 s',
+      range: '3:20 – 4:35',
+      blocks: [
+        {
+          html: '«¿Por qué no usamos la misma fórmula para toda la bodega? Porque en logística no todos los productos pesan igual. Siguiendo la clasificación ABC respaldada por Mecalux (2025) y Microsoft (2026), los ítems <span class="sp-hl">Clase A y B</span> concentran el mayor impacto económico y operativo; un quiebre ahí resulta muy costoso. Respondiendo la <span class="sp-hl">Pregunta 1</span>, cuando un producto crítico acelera su consumo, lo modelamos con la función cuadrática <span class="sp-hl">S(t) = S₀ − d·t − a·t²</span> (Mishra &amp; Singh, 2012). Aquí S₀ es el stock inicial, d el consumo base diario y a la aceleración, es decir, cuánto aumenta la salida día a día. Para saber cuándo se acaba la mercadería, igualamos la ecuación a cero —cuando la curva toca el piso— y usamos la fórmula general tomando la <span class="sp-hl">raíz positiva</span>, ya que el tiempo siempre avanza hacia adelante (Abramson, 2022). Respecto a la <span class="sp-hl-blue">Pregunta 2</span>, la tabla muestra cómo asignamos cada modelo: la <span class="sp-hl">cuadrática</span> para ítems A y B con demanda acelerada (Montamat, 2025); la <span class="sp-hl-blue">exponencial</span> para productos Clase A de rotación explosiva o caídas bruscas y la <span class="sp-hl-blue">trigonométrica</span> para productos cíclicos que suben y bajan por fechas del calendario (Hyndman &amp; Athanasopoulos, 2021); y la <span class="sp-hl-blue">lineal</span> para Clase C, artículos económicos y parejos (Mecalux, 2023; Oracle NetSuite, 2023). Además, la aplicación contrasta las curvas con el historial real y elige automáticamente la que tenga menor error de pronóstico usando <span class="sp-hl">MAD, MSD y RMSE</span> (Minitab, s. f.).»'
+        }
+      ]
+    },
+    {
+      slide: 6,
+      heading: 'Diapositiva 6 · Justificación 2: ROP y cantidad a pedir (Q)',
+      speaker: 'Natali',
+      speakerClass: 'natali',
+      duration: '75 s',
+      range: '4:35 – 5:50',
+      blocks: [
+        {
+          html: '«Saber cuándo se acaba el stock no sirve si pedimos demasiado tarde. Por eso la <span class="sp-hl">Pregunta 3</span> define el <span class="sp-hl">Punto de Reorden o ROP</span>, que funciona como una alarma de compra: indica con cuántas unidades en bodega debemos emitir la orden para que el pedido alcance a llegar antes de quedar en cero. Su fórmula suma la demanda durante el tiempo de entrega del proveedor (<span class="sp-hl-blue">L</span>) más un stock de seguridad (<span class="sp-hl-blue">SS</span>). Aquí hay un punto matemático muy importante: si el consumo está acelerando, lo que se vende durante los últimos días antes del quiebre es mucho mayor que el promedio del inicio. Por eso calculamos esa demanda sobre el <span class="sp-hl">tramo final de la parábola, evaluando S(t<sub>ag</sub> − L)</span> (Izar Landeta et al., 2015). Así, cuando la curva cruza la línea del ROP, la alerta salta con la anticipación real necesaria (Abramson, 2022; Caballero, s. f.). En la <span class="sp-hl-blue">Pregunta 4</span>, calculamos cuántas unidades pedir con la fórmula <span class="sp-hl">Q = D(T) + SS − S₀</span>: proyectamos el consumo del próximo periodo logístico con la demanda cuadrática <span class="sp-hl-blue">d·T + a·T²</span>, sumamos el colchón de seguridad y restamos lo que ya tenemos guardado en bodega (Redacción TLW, s. f.). Todo este enfoque operativo contó además con la orientación técnica del docente <span class="sp-hl">Luis Leonardo Castro Martines</span>, de la cátedra de Administración de Almacenamiento e Inventarios.»'
+        }
+      ]
+    },
+    {
+      slide: 7,
+      heading: 'Diapositiva 7 · Producto final: App web y simulación comparativa',
+      speaker: 'Diego y Natali',
+      speakerClass: 'ambos',
+      duration: '110 s',
+      range: '5:50 – 7:40',
+      blocks: [
+        {
+          subSpeaker: '🎙️ Diego · 55 s (5:50 – 6:45)',
+          subClass: 'diego',
+          html: '«Aquí vemos en acción el corazón de Stock Seguro, integrada directamente en esta diapositiva para operarla en vivo. Técnicamente la construimos en <span class="sp-hl">HTML5, Tailwind CSS y JavaScript</span>, integrando <span class="sp-hl">SheetJS</span> para que el usuario pueda subir cualquier planilla Excel y <span class="sp-hl">Chart.js</span> para graficar y animar las curvas en el plano cartesiano. También incluimos un <span class="sp-hl-blue">Modo Enfoque</span>, que atenúa el resto de la pantalla para revisar una curva a la vez, y tooltips pedagógicos que explican cada cálculo al pasar el cursor. Para demostrar la potencia del modelo, simulamos un escenario base claro: partimos con <span class="sp-hl">1.000 unidades (S₀)</span>, consumo inicial de <span class="sp-hl">10 u/día (d)</span>, aceleración de <span class="sp-hl">0,2 u/día² (a)</span>, proveedor que tarda <span class="sp-hl">5 días (L)</span> y stock de seguridad de 0 unidades en este ejemplo base. Al graficar, la recta azul del promedio lineal proyecta que el inventario durará <span class="sp-hl-blue">100 días</span>; sin embargo, la curva naranja cuadrática muestra que el stock real se agota en el <span class="sp-hl">día 50</span>, exactamente a la mitad del tiempo.»'
+        },
+        {
+          subSpeaker: '🎙️ Natali · 55 s (6:45 – 7:40)',
+          subClass: 'natali',
+          html: '«Y observen lo grave que ocurre con la alerta de compra, marcado en la <span class="sp-hl">franja roja del gráfico de resumen</span>. Como el proveedor tarda 5 días, el modelo lineal calcula <span class="sp-hl-blue">10 × 5 = 50 unidades</span> y recién encendería la alarma de compra en el <span class="sp-hl-blue">día 95</span>. El problema es que la bodega ya se había quedado completamente vacía en el día 50. Es decir, el promedio estático llegaría con <span class="sp-hl">45 días de retraso crítico</span>. En contraste, nuestra curva cuadrática detecta que entre el día 45 y el día 50 el ritmo de salida ya no es de 10 unidades diarias, sino casi de <span class="sp-hl">29</span>. Por eso sube la línea punteada del ROP a <span class="sp-hl">145 unidades</span> y dispara la alerta exactamente en el <span class="sp-hl">día 45</span>. Con esos 5 días de margen real, el pedido alcanza a llegar justo a tiempo y se evita el quiebre.»'
+        }
+      ],
+      cue: '<strong>💡 Indicación en pantalla:</strong> inicien en «▶ App en Vivo» (pueden pulsar «⛶ Expandir App» para mover deslizadores o subir un Excel) y luego pulsen «📊 Resumen Escenario Base» para que Natali explique la franja roja de los 45 días de retraso crítico.'
+    },
+    {
+      slide: 8,
+      heading: 'Diapositiva 8 · Cuatro pilares matemáticos y flujo',
+      speaker: 'Diego',
+      speakerClass: 'diego',
+      duration: '60 s',
+      range: '7:40 – 8:40',
+      blocks: [
+        {
+          html: '«Si resumimos el motor matemático detrás de la aplicación, todo descansa en <span class="sp-hl">cuatro pilares</span> de nuestra asignatura. <span class="sp-hl-blue">Primero</span>, el plano cartesiano, donde el eje X representa los días y el eje Y el stock en unidades, permitiéndonos ver de un golpe de vista dónde se cruzan las curvas. <span class="sp-hl-blue">Segundo</span>, las funciones polinómicas: grado 1 para consumo parejo y grado 2 para consumo acelerado. <span class="sp-hl-blue">Tercero</span>, las funciones exponencial y trigonométrica —estas últimas mediante ondas de seno y coseno— para productos con caídas explosivas o estacionalidad repetitiva. Y <span class="sp-hl-blue">cuarto</span>, el despeje de raíces e intersecciones. En la cuadrática usamos la fórmula general para hallar el día cero. En la exponencial hay un detalle clave: como una caída porcentual nunca toca matemáticamente el cero exacto —es <span class="sp-hl">asintótica al eje X</span>—, aplicamos el <span class="sp-hl">logaritmo natural</span> para despejar el día exacto en que el stock cruza el umbral del ROP. Abajo se ve el flujo completo de la app: entra el Excel, clasifica ABC, elige la curva de menor error, despeja las intersecciones y entrega el día de quiebre, el día de compra y la cantidad Q.»'
+        }
+      ]
+    },
+    {
+      slide: 9,
+      heading: 'Diapositiva 9 · Conclusiones, reflexión y proyección',
+      speaker: 'Natali',
+      speakerClass: 'natali',
+      duration: '55 s',
+      range: '8:40 – 9:35',
+      blocks: [
+        {
+          html: '«Como conclusiones principales destacamos <span class="sp-hl">tres aprendizajes</span>. <span class="sp-hl-blue">Primero</span>, confirmamos que el promedio estático subestima los cambios de demanda por producto, fecha o campaña, mientras que la parábola adelanta a tiempo tanto el quiebre como la orden de compra. <span class="sp-hl-blue">Segundo</span>, comprobamos que no existe una fórmula única para toda la bodega: combinar clasificación ABC con métricas de error de pronóstico permite asignar a cada ítem el nivel de precisión que realmente justifica. <span class="sp-hl-blue">Tercero</span>, logramos traducir ecuaciones formales en una herramienta interactiva y universal para cualquier base de datos. A nivel de equipo, este proyecto nos demostró que Funciones y Geometría no es solo cálculo en papel, sino una herramienta directa para cuidar la <span class="sp-hl">continuidad operacional y el capital</span> de una empresa. Como proyección futura, planteamos validar estas curvas con bases históricas reales de centros de distribución, calibrar automáticamente los parámetros d y a mediante regresión e incorporar costos de pedido y mantención.»'
+        }
+      ]
+    },
+    {
+      slide: 10,
+      heading: 'Diapositiva 10 · Mapa de Impacto TFL (1/2 · Diagrama)',
+      speaker: 'Diego',
+      speakerClass: 'diego',
+      duration: '25 s (parte 1 de 45 s)',
+      range: '9:35 – 10:00',
+      blocks: [
+        {
+          html: '«En las diapositivas 10 y 11 presentamos nuestro <span class="sp-hl">Mapa de Impacto</span> sobre la malla de Ingeniería en Logística de INACAP. Aplicamos un criterio estricto: conectamos MTFG01 únicamente con las <span class="sp-hl">8 asignaturas directamente vinculadas del área logística entre primero y cuarto semestre</span>, todas con código <span class="sp-hl-blue">LO</span>, dejando fuera ramos de matemáticas, inglés o proyectos generales. Como muestra el diagrama de la Diapositiva 10, partimos con la base de primer semestre en <span class="sp-hl-blue">Almacenamiento e Inventario</span> y <span class="sp-hl-blue">Principios de Logística Integral</span>, y transferimos el modelo de inmediato en segundo semestre a <span class="sp-hl-blue">Administración de Almacenamiento e Inventarios</span> y <span class="sp-hl-blue">Costos Aplicados a la Logística</span>, donde evaluamos el costo real de quebrar o sobrestockearse.»'
+        },
+        {
+          dimmed: true,
+          html: '<strong>→ Al terminar esta frase, pasar a Diapositiva 11</strong> para continuar con 3.° y 4.° semestre.'
+        }
+      ]
+    },
+    {
+      slide: 11,
+      heading: 'Diapositiva 11 · Mapa de Impacto TFL (2/2 · 3.° y 4.° sem.)',
+      speaker: 'Diego',
+      speakerClass: 'diego',
+      duration: '20 s (parte 2 de 45 s)',
+      range: '10:00 – 10:20',
+      blocks: [
+        {
+          html: '«Hacia <span class="sp-hl">tercer y cuarto semestre</span>, el aporte se concentra directamente en el abastecimiento, los sistemas y la operación diaria: compras oportunas con ROP y Q en <span class="sp-hl-blue">Logística de Abastecimiento y Compras</span>, menor sobrestock y mermas en <span class="sp-hl-blue">Calidad, Logística Inversa y Sustentabilidad</span>, integración del tablero web en <span class="sp-hl-blue">Sistemas de Información para la Gestión Logística</span> y alertas tempranas para la operación diaria en <span class="sp-hl-blue">Supervisión de Operaciones Logísticas</span>.»'
+        }
+      ]
+    },
+    {
+      slide: 12,
+      heading: 'Diapositiva 12 · Bibliografía APA 7 (1/2)',
+      speaker: 'Natali',
+      speakerClass: 'natali',
+      duration: '15 s (parte 1 de 35 s)',
+      range: '10:20 – 10:35',
+      blocks: [
+        {
+          html: '«Finalmente, en las diapositivas 12 y 13 dejamos el respaldo bibliográfico completo en formato <span class="sp-hl">APA 7</span> en estricto orden alfabético, abarcando fuentes de precálculo, pronósticos, modelos cuadráticos de inventario y clasificación ABC.»'
+        },
+        {
+          dimmed: true,
+          html: '<strong>→ Al terminar esta frase, pasar a Diapositiva 13</strong> para mencionar la fuente directa y hacer el cierre formal.'
+        }
+      ]
+    },
+    {
+      slide: 13,
+      heading: 'Diapositiva 13 · Bibliografía APA 7 (2/2) y cierre formal',
+      speaker: 'Natali',
+      speakerClass: 'natali',
+      duration: '20 s (parte 2 de 35 s)',
+      range: '10:35 – 10:55',
+      blocks: [
+        {
+          html: '«Conforme a la normativa APA 7, la orientación técnica de cátedra entregada por el docente <span class="sp-hl">Luis Leonardo Castro Martines</span> se registra de forma diferenciada como fuente directa de comunicación personal fuera del listado alfabético. <span class="sp-hl-blue">Agradecemos sinceramente su tiempo, atención y la retroalimentación entregada durante el semestre. Quedamos atentos a sus consultas. Muchas gracias.</span>»'
+        }
+      ]
+    }
+  ];
+
+  const GLOSSARY_ITEMS = [
+    {
+      term: 'Aceleración (a) en la cuadrática',
+      simple: 'No es cuánto sale cada día, sino cuánto aumenta la velocidad de salida día tras día.',
+      ex: 'Ej.: hoy salen 10 cajas, mañana 11, pasado 12: el inventario se agota mucho antes que un promedio fijo.'
+    },
+    {
+      term: 'Raíz de la función (S(t) = 0)',
+      simple: 'Punto exacto donde la curva de inventario toca el eje horizontal (stock en cero).',
+      ex: 'Ej.: si el estanque llega a 0, ese día exacto corresponde a la raíz positiva de la ecuación.'
+    },
+    {
+      term: '¿Por qué el ROP cuadrático es 145 u y no 50 u?',
+      simple: 'Porque en los últimos 5 días previos al quiebre el consumo va mucho más rápido que al comienzo.',
+      ex: 'Ej.: al inicio salen ~10 u/día (50 u en 5 días), pero entre los días 45 y 50 ya salen ~29 u/día (145 u).'
+    },
+    {
+      term: 'Error de pronóstico (MAD, MSD, RMSE)',
+      simple: 'Métricas que miden cuánto se equivoca cada curva frente a las ventas históricas reales. Se elige la de menor error.',
+      ex: 'Ej.: como comparar 4 pronósticos del clima con los últimos 30 días reales y quedarse con el que menos falló.'
+    },
+    {
+      term: 'Exponencial asintótica y logaritmo natural (ln)',
+      simple: 'Una caída porcentual constante se acerca a cero pero nunca lo toca; por eso despejamos el día contra el ROP usando ln.',
+      ex: 'Ej.: si cada día sale la mitad (100, 50, 25, 12,5…), nunca llega a 0 exacto, pero sí cruza el umbral ROP.'
+    }
+  ];
+
+  let scriptMode = 'hidden'; // 'hidden' | 'right' | 'top'
+  let scriptLastOpenMode = 'right';
+  let scriptTab = 'script'; // 'script' | 'glossary'
+  let scriptFontSize = parseFloat(localStorage.getItem('stockSeguroScriptFont') || '15.5');
+  let scriptAutoScroll = false;
+  let scriptAutoRaf = null;
+  let scriptLastScrollTs = 0;
+  let scriptPopoutWin = null;
+
+  function buildScriptBlocksHtml(idx) {
+    const sc = SLIDE_SCRIPTS[idx] || SLIDE_SCRIPTS[0];
+    let out = `<div class="sp-slide-heading">${sc.heading}</div>`;
+    sc.blocks.forEach(b => {
+      out += `<div class="sp-block${b.dimmed ? ' dimmed' : ''}">`;
+      if (b.subSpeaker) {
+        out += `<div class="sp-subspeaker ${b.subClass || ''}">${b.subSpeaker}</div><br/>`;
+      }
+      out += `${b.html}</div>`;
+    });
+    if (sc.cue) {
+      out += `<div class="sp-cue">${sc.cue}</div>`;
+    }
+    return out;
+  }
+
+  function buildGlossaryHtml() {
+    let out = '<div class="sp-slide-heading">🧠 5 Conceptos Clave en palabras simples</div>';
+    GLOSSARY_ITEMS.forEach(g => {
+      out += `<div class="sp-glossary-item"><div class="g-term">${g.term}</div><div>${g.simple}</div><div class="g-ex">${g.ex}</div></div>`;
+    });
+    return out;
+  }
+
+  function renderScriptPanel() {
+    if (mobileTargetPeerId) return;
+    const sc = SLIDE_SCRIPTS[current] || SLIDE_SCRIPTS[0];
+    const body = document.getElementById('spBody');
+    if (!body) return;
+
+    const spBadge = document.getElementById('spSpeakerBadge');
+    spBadge.className = `sp-speaker ${sc.speakerClass}`;
+    spBadge.textContent = `🎙️ ${sc.speaker}`;
+
+    const tBadge = document.getElementById('spTimeBadge');
+    tBadge.textContent = `${sc.duration} · ${sc.range}`;
+
+    const topSp = document.getElementById('spTopSpeaker');
+    topSp.className = `sp-speaker ${sc.speakerClass}`;
+    topSp.textContent = `🎙️ ${sc.speaker}`;
+
+    const topTm = document.getElementById('spTopTime');
+    topTm.textContent = `${sc.duration} · ${sc.range}`;
+
+    body.style.setProperty('--script-font-size', `${scriptFontSize}px`);
+    if (scriptTab === 'glossary') {
+      body.innerHTML = buildGlossaryHtml();
+    } else {
+      body.innerHTML = buildScriptBlocksHtml(current);
+    }
+    body.scrollTop = 0;
+
+    const nextCue = document.getElementById('spNextCue');
+    if (current < SLIDE_SCRIPTS.length - 1) {
+      const nxt = SLIDE_SCRIPTS[current + 1];
+      nextCue.innerHTML = `Siguiente: <strong>Diap. ${nxt.slide} · ${nxt.speaker}</strong>`;
+    } else {
+      nextCue.innerHTML = '<strong>🏁 Última diapositiva · Cierre formal</strong>';
+    }
+
+    updateScriptButtons();
+    syncScriptPopout();
+  }
+
+  function updateScriptButtons() {
+    const isOpen = scriptMode !== 'hidden';
+    const bSt = document.getElementById('btnToggleScript');
+    if (bSt) bSt.classList.toggle('active-on', isOpen);
+    const bHud = document.getElementById('btnHudScript');
+    if (bHud) bHud.style.background = isOpen ? 'var(--orange-acc)' : '';
+
+    const bPos = document.getElementById('spBtnPos');
+    if (bPos) {
+      bPos.textContent = scriptMode === 'top' ? '◫ Derecha' : '⬒ Arriba';
+      bPos.title = scriptMode === 'top'
+        ? 'Mover guion al costado derecho (maximiza altura de diapositivas)'
+        : 'Mover guion arriba (modo teleprompter cerca de la cámara)';
+    }
+
+    const tSc = document.getElementById('spTabScript');
+    const tGl = document.getElementById('spTabGlossary');
+    if (tSc) tSc.classList.toggle('active', scriptTab === 'script');
+    if (tGl) tGl.classList.toggle('active', scriptTab === 'glossary');
+
+    const bAuto = document.getElementById('spBtnAutoScroll');
+    if (bAuto) bAuto.classList.toggle('active', scriptAutoScroll);
+  }
+
+  function setScriptMode(mode) {
+    scriptMode = mode;
+    if (mode === 'right' || mode === 'top') {
+      scriptLastOpenMode = mode;
+    }
+    document.body.classList.toggle('script-right', mode === 'right');
+    document.body.classList.toggle('script-top', mode === 'top');
+    if (mode === 'hidden') stopScriptAutoScroll();
+    updateScriptButtons();
+    renderScriptPanel();
+    fitDeck();
+  }
+
+  function toggleScriptPanel() {
+    if (scriptMode === 'hidden') {
+      setScriptMode(scriptLastOpenMode || 'right');
+    } else {
+      setScriptMode('hidden');
+    }
+  }
+
+  function toggleScriptPosition() {
+    setScriptMode(scriptMode === 'top' ? 'right' : 'top');
+  }
+
+  function setScriptTab(tab) {
+    scriptTab = tab;
+    renderScriptPanel();
+  }
+
+  function changeScriptFontSize(delta) {
+    scriptFontSize = Math.max(12.5, Math.min(24, scriptFontSize + delta));
+    localStorage.setItem('stockSeguroScriptFont', String(scriptFontSize));
+    const body = document.getElementById('spBody');
+    if (body) body.style.setProperty('--script-font-size', `${scriptFontSize}px`);
+    syncScriptPopout();
+  }
+
+  function stopScriptAutoScroll() {
+    scriptAutoScroll = false;
+    if (scriptAutoRaf) cancelAnimationFrame(scriptAutoRaf);
+    scriptAutoRaf = null;
+    updateScriptButtons();
+  }
+
+  function toggleScriptAutoScroll() {
+    if (scriptAutoScroll) {
+      stopScriptAutoScroll();
+      return;
+    }
+    scriptAutoScroll = true;
+    scriptLastScrollTs = performance.now();
+    updateScriptButtons();
+
+    const step = (ts) => {
+      if (!scriptAutoScroll) return;
+      const body = document.getElementById('spBody');
+      if (body && body.scrollHeight > body.clientHeight + 4) {
+        const dt = (ts - scriptLastScrollTs) / 1000;
+        scriptLastScrollTs = ts;
+        body.scrollTop += dt * 16; // gentle readable teleprompter pace
+        if (body.scrollTop + body.clientHeight >= body.scrollHeight - 2) {
+          stopScriptAutoScroll();
+          return;
+        }
+      }
+      scriptAutoRaf = requestAnimationFrame(step);
+    };
+    scriptAutoRaf = requestAnimationFrame(step);
+  }
+
+  function openScriptPopout() {
+    if (scriptPopoutWin && !scriptPopoutWin.closed) {
+      scriptPopoutWin.focus();
+      syncScriptPopout();
+      return;
+    }
+    scriptPopoutWin = window.open('', 'StockSeguroTeleprompter', 'width=490,height=680,resizable=yes,scrollbars=yes');
+    if (!scriptPopoutWin) {
+      alert('Chrome bloqueó la ventana emergente. Permite ventanas emergentes o usa el panel integrado (Derecha / Arriba).');
+      return;
+    }
+    scriptPopoutWin.document.open();
+    scriptPopoutWin.document.write(`<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><title>📜 Guion Privado · Stock Seguro</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:#081122;color:#F1F5F9;font-family:'Calibri','Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+  .top{background:#0F1D36;border-bottom:2px solid #D97724;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .badge{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;}
+  .diego{background:rgba(217,119,36,0.25);border:1px solid #FBBF24;color:#FDE68A;}
+  .natali{background:rgba(37,99,176,0.3);border:1px solid #60A5FA;color:#DBEAFE;}
+  .ambos{background:rgba(15,118,110,0.32);border:1px solid #2DD4BF;color:#CCFBF1;}
+  .body{flex:1;overflow-y:auto;padding:16px 18px;font-size:17px;line-height:1.58;}
+  .sp-slide-heading{font-size:13px;font-weight:700;text-transform:uppercase;color:#FBBF24;margin-bottom:8px;}
+  .sp-block{margin-bottom:12px;}
+  .sp-block.dimmed{opacity:.58;font-size:.92em;border-top:1px dashed rgba(255,255,255,.15);padding-top:8px;}
+  .sp-subspeaker{display:inline-block;font-size:.82em;font-weight:700;padding:2px 8px;border-radius:5px;margin-bottom:5px;}
+  .sp-hl{color:#FDE68A;font-weight:700;}
+  .sp-hl-blue{color:#93C5FD;font-weight:700;}
+  .sp-cue{margin-top:10px;padding:9px 11px;border-radius:8px;background:rgba(15,118,110,.22);border:1px solid rgba(45,212,191,.45);color:#CCFBF1;font-size:.88em;}
+  .bar{background:#0F1D36;border-top:1px solid rgba(255,255,255,.12);padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  button{background:#1B365D;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:6px 12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+  button:hover{background:#D97724;}
+</style></head>
+<body>
+  <div class="top">
+    <span class="badge diego" id="popSpeaker">🎙️ Diego</span>
+    <span style="font-size:12.5px;color:#94A3B8;font-weight:700;" id="popTime"></span>
+  </div>
+  <div class="body" id="popBody"></div>
+  <div class="bar">
+    <button onclick="window.opener && window.opener.prevSlide()">◀ Anterior</button>
+    <span style="font-size:12px;color:#5EEAD4;font-weight:700;" id="popNext"></span>
+    <button onclick="window.opener && window.opener.nextSlide()">Siguiente ▶</button>
+  </div>
+</body></html>`);
+    scriptPopoutWin.document.close();
+    syncScriptPopout();
+    // Automatically hide docked panel if popout opened so main stage gets 100% max resolution!
+    setScriptMode('hidden');
+    setHint('🪟 Guion abierto en ventana aparte (sincronizado) · Escenario al 100%');
+  }
+
+  function syncScriptPopout() {
+    if (!scriptPopoutWin || scriptPopoutWin.closed) return;
+    try {
+      const sc = SLIDE_SCRIPTS[current] || SLIDE_SCRIPTS[0];
+      const doc = scriptPopoutWin.document;
+      const sp = doc.getElementById('popSpeaker');
+      const tm = doc.getElementById('popTime');
+      const bd = doc.getElementById('popBody');
+      const nx = doc.getElementById('popNext');
+      if (sp) {
+        sp.className = `badge ${sc.speakerClass}`;
+        sp.textContent = `🎙️ ${sc.speaker} · Diap. ${sc.slide}/13`;
+      }
+      if (tm) tm.textContent = `${sc.duration} · ${sc.range}`;
+      if (bd) {
+        bd.style.fontSize = `${Math.max(15, scriptFontSize + 1.5)}px`;
+        bd.innerHTML = buildScriptBlocksHtml(current);
+        bd.scrollTop = 0;
+      }
+      if (nx) {
+        nx.textContent = current < SLIDE_SCRIPTS.length - 1
+          ? `Sig.: Diap. ${SLIDE_SCRIPTS[current + 1].slide} (${SLIDE_SCRIPTS[current + 1].speaker})`
+          : 'Última diapositiva';
+      }
+    } catch (e) {}
+  }
+
+  function triggerFullscreenHint() {
+    if (isRecording) {
+      setHint('Presiona la tecla F11 en tu teclado para pantalla completa real mientras grabas');
+      return;
+    }
+    toggleFullscreen();
+    setHint('Tip: al presionar Grabar → Permitir, usa la tecla F11 para pantalla completa real');
+  }
+
+  // =========================================================================
+  // MOBILE LIVE SCRIPT SYNC HELPERS (PEERJS DATACHANNEL)
+  // =========================================================================
+  let mobDataConn = null;
+  let mobLiveSlideIndex = 0;
+  let mobPreviewSlideIndex = 0;
+  let mobShowGlossary = false;
+  let mobFontSize = 15;
+
+  function renderMobileScript() {
+    if (!mobileTargetPeerId) return;
+    const idx = mobPreviewSlideIndex;
+    const sc = SLIDE_SCRIPTS[idx] || SLIDE_SCRIPTS[0];
+    const slotNum = urlParams.get('slot') === '2' ? '2' : '1';
+    const isMyTurn = (slotNum === '1' && (sc.speakerClass === 'diego' || sc.speakerClass === 'ambos'))
+      || (slotNum === '2' && (sc.speakerClass === 'natali' || sc.speakerClass === 'ambos'));
+
+    const badge = document.getElementById('mobSlideBadge');
+    if (badge) badge.textContent = `📜 Diap. ${sc.slide} / ${SLIDE_SCRIPTS.length} · ${sc.duration}`;
+
+    const turn = document.getElementById('mobTurnBadge');
+    if (turn) {
+      if (isMyTurn) {
+        turn.className = 'mob-turn-badge';
+        turn.textContent = sc.speakerClass === 'ambos' ? '🟢 TURNO COMPARTIDO' : '🟢 TU TURNO';
+      } else {
+        turn.className = 'mob-turn-badge wait';
+        turn.textContent = `🎙️ Habla ${sc.speaker}`;
+      }
+    }
+
+    const body = document.getElementById('mobScriptBody');
+    if (body) {
+      body.style.setProperty('--mob-script-size', `${mobFontSize}px`);
+      body.innerHTML = mobShowGlossary ? buildGlossaryHtml() : buildScriptBlocksHtml(idx);
+      body.scrollTop = 0;
+    }
+
+    const syncBtn = document.getElementById('mobBtnSyncLive');
+    if (syncBtn) {
+      const inSync = mobPreviewSlideIndex === mobLiveSlideIndex;
+      syncBtn.classList.toggle('active', inSync);
+      syncBtn.textContent = inSync ? '🔄 En vivo (Diap. ' + (mobLiveSlideIndex + 1) + ')' : '↩ Volver a Diap. ' + (mobLiveSlideIndex + 1);
+    }
+
+    const gBtn = document.getElementById('mobBtnGlossary');
+    if (gBtn) gBtn.classList.toggle('active', mobShowGlossary);
+  }
+
+  function changeMobFontSize(delta) {
+    mobFontSize = Math.max(12.5, Math.min(22, mobFontSize + delta));
+    renderMobileScript();
+  }
+
+  function toggleMobGlossary() {
+    mobShowGlossary = !mobShowGlossary;
+    renderMobileScript();
+  }
+
+  function stepMobPreviewSlide(delta) {
+    mobShowGlossary = false;
+    mobPreviewSlideIndex = Math.max(0, Math.min(SLIDE_SCRIPTS.length - 1, mobPreviewSlideIndex + delta));
+    renderMobileScript();
+  }
+
+  function snapMobToLiveSlide() {
+    mobShowGlossary = false;
+    mobPreviewSlideIndex = mobLiveSlideIndex;
+    renderMobileScript();
+  }
+
+  function connectMobileDataChannel() {
+    if (!mobPeer || mobPeer.destroyed || !mobileTargetPeerId) return;
+    if (mobDataConn && mobDataConn.open) return;
+    try {
+      mobDataConn = mobPeer.connect(mobileTargetPeerId, { reliable: true });
+      mobDataConn.on('data', (msg) => {
+        if (msg && msg.type === 'slide' && typeof msg.index === 'number') {
+          mobLiveSlideIndex = msg.index;
+          mobPreviewSlideIndex = msg.index;
+          mobShowGlossary = false;
+          renderMobileScript();
+        }
+      });
+    } catch (e) {}
+  }
+
+  function broadcastSlideToRemoteCams() {
+    [1, 2].forEach(id => {
+      const c = camState[id];
+      if (c && c.dataConn && c.dataConn.open) {
+        try {
+          c.dataConn.send({ type: 'slide', index: current });
+        } catch (e) {}
+      }
+    });
+  }
+
   const PEER_ICE_SERVERS = [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
@@ -3017,6 +3998,7 @@
       }
       if (mobPeer && mobPeer.open && mobStream) {
         placeMobileCall();
+        connectMobileDataChannel();
       }
     }, 3000);
   }
@@ -3047,6 +4029,7 @@
 
       mobPeer.on('open', () => {
         placeMobileCall();
+        connectMobileDataChannel();
         scheduleMobileRetry();
         const btn = document.getElementById('mobBtnConnect');
         if (btn) btn.textContent = '🔄 Reconectar al Estudio';
@@ -3118,6 +4101,7 @@
     const nameParam = urlParams.get('name');
     document.getElementById('mobRoleLabel').textContent = nameParam ? `${slotLabel} · ${nameParam}` : slotLabel;
     updateMobButtons();
+    renderMobileScript();
     // Auto-start camera right away on load (user can also tap button on iOS if blocked)
     startMobileSender();
   }
@@ -3154,20 +4138,24 @@
     });
   }
 
+  const viewportEl = document.getElementById('viewport');
+
   function fitDeck() {
     if (mobileTargetPeerId) return;
+    const vpW = viewportEl ? viewportEl.clientWidth : window.innerWidth;
+    const vpH = viewportEl ? viewportEl.clientHeight : window.innerHeight;
     if (!isStudioMode) {
       studioStage.style.width = '';
       studioStage.style.height = '';
       const pad = 16;
-      const vw = window.innerWidth - pad;
-      const vh = window.innerHeight - pad;
+      const vw = Math.max(200, vpW - pad);
+      const vh = Math.max(150, vpH - pad);
       const scale = Math.min(vw / 1333, vh / 750);
       deck.style.transform = `scale(${scale})`;
     } else {
-      // Maximize exact 16:9 broadcast stage above slim 80px private dock
-      const availW = window.innerWidth - 12;
-      const availH = window.innerHeight - 80 - 8;
+      // Maximize exact 16:9 broadcast stage strictly inside #viewport (100% outside #studioControls & #scriptPanel)
+      const availW = Math.max(320, vpW - 12);
+      const availH = Math.max(180, vpH - 8);
       let stageW = availW;
       let stageH = stageW * (9 / 16);
       if (stageH > availH) {
@@ -3204,6 +4192,8 @@
     document.getElementById('studioSlideTitle').textContent = title;
     document.getElementById('studioSlideNum').textContent = `${current + 1} / ${slides.length}`;
     document.getElementById('studioMiniFill').style.width = `${pct}%`;
+    renderScriptPanel();
+    broadcastSlideToRemoteCams();
   }
 
   function goToSlide(index) {
@@ -3272,6 +4262,7 @@
       stream: null,
       peer: null,
       peerCall: null,
+      dataConn: null,
       peerRoomId: randomTag(`stockseguro-c${id}-`),
       vdoRoomId: randomTag(`stockvdo${id}`),
       audioMode: defaultAudio, // 'no-audio' | 'with-audio'
@@ -3704,6 +4695,10 @@
   // ---------------- CAMERA SLOT OPERATIONS (LOCAL / DIRECT PEERJS / VDO BACKUP) ----------------
   function stopCamSlotMedia(slotId, destroyPeer = true) {
     const c = camState[slotId];
+    if (c.dataConn) {
+      try { c.dataConn.close(); } catch (e) {}
+      c.dataConn = null;
+    }
     if (c.peerCall) {
       try { c.peerCall.close(); } catch (e) {}
       c.peerCall = null;
@@ -3808,6 +4803,13 @@
 
         c.peer.on('open', () => {
           setHint(`Cámara ${slotId} lista · Abre el Link Directo en tu celular`);
+        });
+
+        c.peer.on('connection', (conn) => {
+          c.dataConn = conn;
+          conn.on('open', () => {
+            try { conn.send({ type: 'slide', index: current }); } catch (e) {}
+          });
         });
 
         c.peer.on('call', (call) => {
@@ -4197,8 +5199,13 @@
   async function enterStudioMode() {
     isStudioMode = true;
     document.body.classList.add('studio-mode');
-    fitDeck();
-    renderSlide();
+    // Automatically show private right-side script dock (zero overlap with 16:9 stage!)
+    if (scriptMode === 'hidden' && !(scriptPopoutWin && !scriptPopoutWin.closed)) {
+      setScriptMode(scriptLastOpenMode || 'right');
+    } else {
+      fitDeck();
+      renderSlide();
+    }
     await startInitialMedia();
   }
 
@@ -4209,8 +5216,11 @@
       stopStudioRecording();
     }
     stopAllStudioMedia();
+    stopScriptAutoScroll();
     isStudioMode = false;
-    document.body.classList.remove('studio-mode', 'dual-cam');
+    scriptMode = 'hidden';
+    document.body.classList.remove('studio-mode', 'dual-cam', 'script-right', 'script-top');
+    updateScriptButtons();
     fitDeck();
   }
 
@@ -4621,7 +5631,10 @@
     } else if (e.key === 'End') {
       goToSlide(slides.length - 1);
     } else if (e.key.toLowerCase() === 'f') {
-      toggleFullscreen();
+      triggerFullscreenHint();
+    } else if (e.key.toLowerCase() === 'g') {
+      e.preventDefault();
+      toggleScriptPanel();
     } else if (e.key.toLowerCase() === 'p' && isRecording) {
       e.preventDefault();
       togglePauseRecording();
