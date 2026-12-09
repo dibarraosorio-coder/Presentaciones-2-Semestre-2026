@@ -1100,7 +1100,7 @@
     z-index: 600;
   }
 
-  /* ================= MODO ESTUDIO v3 (16:9 STAGE + DUAL CAM + SYNC ENGINE) ================= */
+  /* ================= MODO ESTUDIO v4 (DUAL SOURCE CAM 1 & CAM 2 + DUAL FILTERS) ================= */
   #studioStage {
     display: contents;
   }
@@ -1109,7 +1109,7 @@
   }
   #studioSidebar,
   #studioControls,
-  #cam2Modal {
+  #camModal {
     display: none;
   }
 
@@ -1118,7 +1118,7 @@
     top: 0;
     left: 0;
     right: 0;
-    bottom: 88px;
+    bottom: 94px;
     padding: 8px 10px;
     background: #060C18;
   }
@@ -1183,34 +1183,46 @@
     width: 100%;
     aspect-ratio: 16 / 9;
     background: #070E1C;
-    border: 2px solid rgba(251, 191, 36, 0.55);
+    border: 2px solid rgba(251, 191, 36, 0.58);
     border-radius: 10px;
     overflow: hidden;
     position: relative;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
   }
 
+  /* Studio Blue Backdrop for transparent/chroma-keyed Remote Link mode */
+  .cam-box.studio-bg-backdrop {
+    background:
+      radial-gradient(circle at 26% 24%, rgba(217, 119, 36, 0.24) 0%, rgba(15, 29, 54, 0) 68%),
+      linear-gradient(135deg, #0F1D36 0%, #1B365D 55%, #122645 100%);
+  }
+
   .cam-box.cam2-box {
     display: none;
-    border-color: rgba(96, 165, 250, 0.65);
+    border-color: rgba(96, 165, 250, 0.68);
   }
   body.dual-cam .cam-box.cam2-box {
     display: block;
   }
 
-  /* Native GPU <video> shown directly when filter = 'none' (ZERO lag!) */
-  #camVideo {
+  /* Shared media elements inside both Cam 1 & Cam 2 boxes */
+  .cam-video {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
+    display: none;
     background: #070E1C;
   }
-  #camVideo.mirrored {
+  .cam-video.visible {
+    display: block;
+  }
+  .cam-video.mirrored,
+  .cam-iframe.mirrored {
     transform: scaleX(-1);
   }
-  /* When AI filter is active, hide raw video offscreen and show #camCanvas */
-  #camVideo.ai-source-mode {
+  /* When AI filter is active on a local cam, keep raw video alive offscreen as MediaPipe source */
+  .cam-video.ai-source-mode {
+    display: block;
     position: fixed;
     left: -9999px;
     top: -9999px;
@@ -1220,32 +1232,25 @@
     pointer-events: none;
   }
 
-  #camCanvas {
+  .cam-canvas {
     width: 100%;
     height: 100%;
     display: none;
     object-fit: cover;
   }
-  #camCanvas.visible {
+  .cam-canvas.visible {
     display: block;
   }
 
-  /* Cam 2 media elements */
-  #cam2Video,
-  #cam2Iframe {
+  .cam-iframe {
     width: 100%;
     height: 100%;
     border: 0;
-    object-fit: cover;
     display: none;
-    background: #070E1C;
+    background: transparent;
   }
-  #cam2Video.visible,
-  #cam2Iframe.visible {
+  .cam-iframe.visible {
     display: block;
-  }
-  #cam2Video.mirrored {
-    transform: scaleX(-1);
   }
 
   #tabCaptureVideo {
@@ -1264,7 +1269,7 @@
     bottom: 8px;
     padding: 3px 9px;
     border-radius: 6px;
-    background: rgba(11, 22, 43, 0.78);
+    background: rgba(11, 22, 43, 0.80);
     border: 1px solid rgba(255, 255, 255, 0.16);
     color: #FFFFFF;
     font-size: 11px;
@@ -1288,7 +1293,7 @@
     gap: 6px;
     background: #0B162B;
     color: #94A3B8;
-    font-size: 12.5px;
+    font-size: 12.2px;
     font-weight: 700;
     text-align: center;
     padding: 10px;
@@ -1425,17 +1430,18 @@
     left: 0;
     right: 0;
     bottom: 0;
-    height: 88px;
+    height: 94px;
     background: #070E1C;
     border-top: 1.5px solid rgba(255, 255, 255, 0.14);
     display: flex;
     flex-direction: column;
     justify-content: center;
     padding: 4px 12px;
-    gap: 5px;
+    gap: 6px;
     z-index: 900;
     color: #FFFFFF;
     font-size: 12px;
+    overflow-x: auto;
   }
 
   .ctrl-row {
@@ -1444,6 +1450,7 @@
     justify-content: space-between;
     gap: 8px;
     width: 100%;
+    min-width: max-content;
   }
 
   .ctrl-group {
@@ -1451,6 +1458,19 @@
     align-items: center;
     gap: 6px;
     flex-wrap: nowrap;
+  }
+
+  .cam-dock-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 6px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+  }
+  .cam-dock-pill.cam2-pill {
+    border-color: rgba(96, 165, 250, 0.35);
   }
 
   .private-tag {
@@ -1473,15 +1493,15 @@
     color: #FFFFFF;
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 7px;
-    height: 32px;
-    padding: 0 10px;
+    height: 31px;
+    padding: 0 9px;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 11.8px;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     white-space: nowrap;
     transition: all 0.15s ease;
   }
@@ -1497,7 +1517,7 @@
     background: rgba(37, 99, 176, 0.42);
     border-color: #60A5FA;
   }
-  .st-btn.cam2-active {
+  .st-btn.cam-ext-on {
     background: rgba(15, 118, 110, 0.45);
     border-color: #2DD4BF;
     color: #CCFBF1;
@@ -1529,13 +1549,17 @@
     color: #FFFFFF;
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 7px;
-    height: 32px;
-    padding: 0 8px;
+    height: 31px;
+    padding: 0 7px;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 11.8px;
     font-weight: 700;
     cursor: pointer;
     outline: none;
+  }
+  .st-select:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
   }
   .st-select option {
     background: #0F1D36;
@@ -1546,8 +1570,8 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 32px;
-    padding: 0 10px;
+    height: 31px;
+    padding: 0 9px;
     border-radius: 7px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -1575,7 +1599,7 @@
   }
 
   .mic-meter {
-    width: 30px;
+    width: 28px;
     height: 7px;
     background: rgba(255, 255, 255, 0.12);
     border-radius: 999px;
@@ -1591,7 +1615,7 @@
   #studioHint {
     font-size: 11.2px;
     color: #94A3B8;
-    max-width: 290px;
+    max-width: 310px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1606,11 +1630,11 @@
     background: var(--orange-dark);
   }
 
-  /* ================= 2ND CAMERA SETUP MODAL (ONLY PRESENTER SEES BEFORE RECORDING) ================= */
-  #cam2Modal.open {
+  /* ================= UNIFIED CAMERA CONFIG MODAL (CAM 1 & CAM 2) ================= */
+  #camModal.open {
     position: fixed;
     inset: 0;
-    background: rgba(4, 10, 22, 0.78);
+    background: rgba(4, 10, 22, 0.80);
     backdrop-filter: blur(6px);
     display: flex;
     align-items: center;
@@ -1618,9 +1642,9 @@
     z-index: 2000;
     padding: 16px;
   }
-  .cam2-dialog {
+  .cam-dialog {
     width: 100%;
-    max-width: 560px;
+    max-width: 590px;
     background: #0F1D36;
     border: 1.5px solid rgba(251, 191, 36, 0.45);
     border-radius: 14px;
@@ -1628,7 +1652,7 @@
     box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
     overflow: hidden;
   }
-  .cam2-head {
+  .cam-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1636,17 +1660,17 @@
     background: #132546;
     border-bottom: 1px solid rgba(255, 255, 255, 0.10);
   }
-  .cam2-head h3 {
-    font-size: 17px;
+  .cam-head h3 {
+    font-size: 16.5px;
     font-weight: 700;
     color: #FFFFFF;
   }
-  .cam2-tabs {
+  .cam-tabs {
     display: flex;
     border-bottom: 1px solid rgba(255, 255, 255, 0.10);
     background: #0B162B;
   }
-  .cam2-tab {
+  .cam-tab {
     flex: 1;
     padding: 11px 12px;
     background: transparent;
@@ -1654,35 +1678,40 @@
     border-bottom: 3px solid transparent;
     color: #94A3B8;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 12.8px;
     font-weight: 700;
     cursor: pointer;
   }
-  .cam2-tab.active {
+  .cam-tab.active {
     color: var(--amber-light);
     border-bottom-color: var(--orange-acc);
     background: rgba(255, 255, 255, 0.04);
   }
-  .cam2-body {
-    padding: 16px 18px 18px;
+  .cam-body {
+    padding: 15px 18px 18px;
   }
-  .cam2-pane {
+  .cam-pane {
     display: none;
     flex-direction: column;
-    gap: 12px;
+    gap: 11px;
   }
-  .cam2-pane.active {
+  .cam-pane.active {
     display: flex;
   }
-  .cam2-field label {
+  .cam-field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .cam-field label {
     display: block;
     font-size: 12px;
     font-weight: 700;
     color: #CBD5E1;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
   }
-  .cam2-input,
-  .cam2-modal-select {
+  .cam-input,
+  .cam-modal-select {
     width: 100%;
     height: 36px;
     background: #070E1C;
@@ -1691,27 +1720,32 @@
     border-radius: 8px;
     padding: 0 10px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 12.8px;
   }
-  .cam2-tip {
+  .cam-tip {
     background: rgba(37, 99, 176, 0.18);
     border: 1px solid rgba(96, 165, 250, 0.35);
     border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 12.2px;
+    padding: 9px 12px;
+    font-size: 12px;
     line-height: 1.38;
     color: #DBEAFE;
   }
-  .cam2-link-row {
+  .cam-tip.teal {
+    background: rgba(15, 118, 110, 0.20);
+    border-color: rgba(45, 212, 191, 0.40);
+    color: #CCFBF1;
+  }
+  .cam-link-row {
     display: flex;
     gap: 6px;
   }
-  .cam2-actions {
+  .cam-actions {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    margin-top: 6px;
+    margin-top: 4px;
     padding-top: 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.10);
   }
@@ -2419,22 +2453,24 @@
     <!-- CLEAN RIGHT SIDEBAR INSIDE 16:9 RECORDED STAGE (NEVER OVERLAPS SLIDES) -->
     <aside id="studioSidebar" aria-label="Panel de expositores">
       <div class="cam-stack">
-        <!-- CAMERA 1 -->
-        <div class="cam-box">
-          <video id="camVideo" class="mirrored" autoplay playsinline muted></video>
+        <!-- CAMERA 1 (PC WEBCAM, USB/CABLE PHONE, OR REMOTE LINK) -->
+        <div class="cam-box cam1-box" id="cam1Box">
+          <video id="cam1Video" class="cam-video mirrored" autoplay playsinline muted></video>
+          <canvas id="cam1Canvas" class="cam-canvas" width="480" height="270"></canvas>
+          <iframe id="cam1Iframe" class="cam-iframe" allow="camera; microphone; autoplay; fullscreen; display-capture"></iframe>
           <video id="tabCaptureVideo" autoplay playsinline muted></video>
-          <canvas id="camCanvas" width="480" height="270"></canvas>
           <span class="cam-name-badge" id="cam1Badge">Diego Ibarra</span>
-          <div id="camPlaceholder" class="cam-off-placeholder">
+          <div id="cam1Placeholder" class="cam-off-placeholder">
             <span style="font-size: 20px;">📷</span>
-            <span id="camPlaceholderText">Activando cámara...</span>
+            <span id="cam1PlaceholderText">Activando cámara principal...</span>
           </div>
         </div>
 
-        <!-- CAMERA 2 (LOCAL USB/PHONE OR REMOTE LINK VIA VDO.NINJA) -->
+        <!-- CAMERA 2 (PC/USB/CABLE PHONE OR REMOTE LINK) -->
         <div class="cam-box cam2-box" id="cam2Box">
-          <video id="cam2Video" autoplay playsinline muted></video>
-          <iframe id="cam2Iframe" allow="camera; microphone; autoplay; fullscreen; display-capture"></iframe>
+          <video id="cam2Video" class="cam-video" autoplay playsinline muted></video>
+          <canvas id="cam2Canvas" class="cam-canvas" width="480" height="270"></canvas>
+          <iframe id="cam2Iframe" class="cam-iframe" allow="camera; microphone; autoplay; fullscreen; display-capture"></iframe>
           <span class="cam-name-badge" id="cam2Badge">Natali Vázquez</span>
           <div id="cam2Placeholder" class="cam-off-placeholder">
             <span style="font-size: 20px;">📱</span>
@@ -2472,70 +2508,92 @@
   </div>
 </div>
 
-<!-- 2ND CAMERA CONNECTION MODAL (USB / SMARTPHONE / REMOTE LINK) -->
-<div id="cam2Modal" role="dialog" aria-modal="true" aria-label="Configurar segunda cámara">
-  <div class="cam2-dialog">
-    <div class="cam2-head">
-      <h3>📱 Conectar 2ª Cámara (Celular, USB o Link Remoto)</h3>
-      <button class="st-btn" onclick="closeCam2Modal()">✕</button>
+<!-- UNIFIED CAMERA SETUP MODAL (WORKS FOR BOTH CAMERA 1 & CAMERA 2: PC / CABLE USB / REMOTE LINK) -->
+<div id="camModal" role="dialog" aria-modal="true" aria-label="Configurar cámara">
+  <div class="cam-dialog">
+    <div class="cam-head">
+      <h3 id="camModalTitle">📹 Configurar Cámara Principal (Cámara 1)</h3>
+      <button class="st-btn" onclick="closeCamModal()">✕</button>
     </div>
-    <div class="cam2-tabs">
-      <button class="cam2-tab active" id="tabCam2Link" onclick="switchCam2Tab('link')">🔗 Por Link (Celular Wi-Fi / Compañera)</button>
-      <button class="cam2-tab" id="tabCam2Local" onclick="switchCam2Tab('local')">📹 USB / Celular conectado al PC</button>
+    <div class="cam-tabs">
+      <button class="cam-tab active" id="tabCamLocal" onclick="switchCamModalTab('local')">💻 PC / Externa por Cable (USB / Phone Link)</button>
+      <button class="cam-tab" id="tabCamLink" onclick="switchCamModalTab('link')">🔗 Externa por Link (Celular Wi-Fi / Compañera)</button>
     </div>
-    <div class="cam2-body">
-      <!-- TAB 1: REMOTE LINK (VDO.NINJA) -->
-      <div class="cam2-pane active" id="paneCam2Link">
-        <div class="cam2-tip">
-          <strong>Sin instalar nada (VDO.Ninja WebRTC):</strong> copia este enlace privado y ábrelo en Chrome de tu celular o envíaselo por WhatsApp a tu compañera. Al dar clic en "Start" allá, aparecerá en vivo en el recuadro inferior del escenario.
+    <div class="cam-body">
+      <!-- TAB 1: LOCAL PC WEBCAM OR EXTERNAL USB/CABLE PHONE -->
+      <div class="cam-pane active" id="paneCamLocal">
+        <div class="cam-tip" id="camLocalTip">
+          <strong>Cámara del PC o Celular por cable/app:</strong> elige tu cámara integrada del notebook o conecta tu celular por cable/Wi-Fi con <em>Enlace Móvil (Phone Link)</em>, <em>DroidCam</em> o <em>Iriun Webcam</em>. Presiona <strong>↻ Detectar</strong> para verla en la lista.
         </div>
-        <div class="cam2-field">
-          <label>Nombre que aparece en la 2ª cámara:</label>
-          <input type="text" id="cam2LabelLink" class="cam2-input" value="Natali Vázquez" oninput="updateCam2Badge(this.value)" />
-        </div>
-        <div class="cam2-field">
-          <label>Tipo de enlace:</label>
-          <select id="vdoAudioMode" class="cam2-modal-select" onchange="refreshVdoLinks()">
-            <option value="with-audio" selected>🎤 Video + Audio (para compañera a distancia)</option>
-            <option value="no-audio">🔇 Solo Video, sin eco (para tu celular en la misma sala)</option>
-          </select>
-        </div>
-        <div class="cam2-field">
-          <label>Enlace para abrir en el celular o enviar por WhatsApp:</label>
-          <div class="cam2-link-row">
-            <input type="text" id="vdoPushUrl" class="cam2-input" readonly />
-            <button class="st-btn active-on" onclick="copyVdoLink()">📋 Copiar</button>
-            <button class="st-btn" onclick="regenerateVdoRoom()" title="Generar nuevo código privado">↻</button>
+        <div class="cam-field-row">
+          <div class="cam-field">
+            <label>Nombre en pantalla (al usar 2 cámaras):</label>
+            <input type="text" id="camModalLabelLocal" class="cam-input" value="Diego Ibarra" oninput="syncModalLabels(this.value)" />
+          </div>
+          <div class="cam-field">
+            <label>Filtro de fondo para esta cámara:</label>
+            <select id="camModalFilterLocal" class="cam-modal-select" onchange="syncModalFilter(this.value)">
+              <option value="none">Fondo: Sin filtro (Máx. fluidez)</option>
+              <option value="blur-soft">Fondo: Difuminado suave (Rápido)</option>
+              <option value="blur-strong">Fondo: Difuminado fuerte</option>
+              <option value="studio-bg">Fondo: Estudio Azul</option>
+            </select>
           </div>
         </div>
-        <div class="cam2-tip" style="background: rgba(15, 118, 110, 0.20); border-color: rgba(45, 212, 191, 0.4); color: #CCFBF1;">
-          <strong>Tip de audio al grabar:</strong> si usas <em>Video + Audio</em> con tu compañera, cuando presiones <strong>⏺ Grabar</strong> activa la casilla <strong>"Compartir también audio de la pestaña"</strong> para que se graben ambas voces.
-        </div>
-        <div class="cam2-actions">
-          <button class="st-btn muted-off" onclick="disconnectCam2()">Quitar 2ª Cámara</button>
-          <button class="st-btn cam2-active" onclick="connectCam2Remote()">▶ Activar 2ª Cámara por Link</button>
-        </div>
-      </div>
-
-      <!-- TAB 2: LOCAL USB / PHONE WEBCAM -->
-      <div class="cam2-pane" id="paneCam2Local">
-        <div class="cam2-tip">
-          <strong>Para usar tu celular conectado al PC (USB o Wi-Fi):</strong> usa <em>Enlace Móvil (Phone Link)</em> de Windows 11, o las apps gratuitas <em>DroidCam</em> / <em>Iriun Webcam</em>. Una vez conectado, presiona <strong>↻ Detectar</strong> y selecciónalo abajo.
-        </div>
-        <div class="cam2-field">
-          <label>Nombre que aparece en la 2ª cámara:</label>
-          <input type="text" id="cam2LabelLocal" class="cam2-input" value="Natali Vázquez" oninput="updateCam2Badge(this.value)" />
-        </div>
-        <div class="cam2-field">
-          <label>Seleccionar 2ª cámara conectada al PC:</label>
-          <div class="cam2-link-row">
-            <select id="cam2DeviceSelect" class="cam2-modal-select"></select>
+        <div class="cam-field">
+          <label>Seleccionar dispositivo de cámara (PC, USB o celular conectado):</label>
+          <div class="cam-link-row">
+            <select id="camModalDeviceSelect" class="cam-modal-select"></select>
             <button class="st-btn" onclick="refreshCameraList()" title="Buscar cámaras nuevas">↻ Detectar</button>
           </div>
         </div>
-        <div class="cam2-actions">
-          <button class="st-btn muted-off" onclick="disconnectCam2()">Quitar 2ª Cámara</button>
-          <button class="st-btn cam2-active" onclick="connectCam2Local()">▶ Activar 2ª Cámara Local</button>
+        <div class="cam-actions">
+          <button class="st-btn" id="btnLocalSecondary" onclick="handleModalSecondaryAction('local')">Usar cámara integrada</button>
+          <button class="st-btn cam-ext-on" id="btnLocalApply" onclick="applyCamModalLocal()">▶ Activar esta cámara</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: EXTERNAL CAMERA BY REMOTE LINK (VDO.NINJA) -->
+      <div class="cam-pane" id="paneCamLink">
+        <div class="cam-tip" id="camLinkTip">
+          <strong>Sin instalar apps (VDO.Ninja WebRTC):</strong> copia este enlace privado y ábrelo en Chrome de tu celular (o envíalo por WhatsApp a tu compañera). El filtro elegido abajo ya va incluido dentro del enlace.
+        </div>
+        <div class="cam-field-row">
+          <div class="cam-field">
+            <label>Nombre en pantalla:</label>
+            <input type="text" id="camModalLabelLink" class="cam-input" value="Diego Ibarra" oninput="syncModalLabels(this.value)" />
+          </div>
+          <div class="cam-field">
+            <label>Filtro de fondo incluido en el Link:</label>
+            <select id="camModalFilterLink" class="cam-modal-select" onchange="syncModalFilter(this.value)">
+              <option value="none">Fondo: Sin filtro (Máx. fluidez)</option>
+              <option value="blur-soft">Fondo: Difuminado suave</option>
+              <option value="blur-strong">Fondo: Difuminado fuerte</option>
+              <option value="studio-bg">Fondo: Estudio Azul</option>
+            </select>
+          </div>
+        </div>
+        <div class="cam-field">
+          <label>Audio del enlace:</label>
+          <select id="camModalVdoAudio" class="cam-modal-select" onchange="refreshModalVdoLink()">
+            <option value="no-audio">🔇 Solo Video, sin eco (usa el micrófono del PC)</option>
+            <option value="with-audio">🎤 Video + Audio desde el Link (para compañera a distancia)</option>
+          </select>
+        </div>
+        <div class="cam-field">
+          <label>Enlace privado para abrir en el celular o enviar por WhatsApp:</label>
+          <div class="cam-link-row">
+            <input type="text" id="camModalVdoPushUrl" class="cam-input" readonly />
+            <button class="st-btn active-on" onclick="copyModalVdoLink()">📋 Copiar</button>
+            <button class="st-btn" onclick="regenerateModalVdoRoom()" title="Generar nuevo código privado">↻</button>
+          </div>
+        </div>
+        <div class="cam-tip teal">
+          <strong>Nota sobre filtros y audio por Link:</strong> si cambias el filtro después de abrir el enlace en el celular, vuelve a abrir el enlace actualizado (o toca el ícono de ajustes ⚙️ en el celular). Si usas <em>Video + Audio</em>, marca <strong>"Compartir también audio de la pestaña"</strong> al grabar.
+        </div>
+        <div class="cam-actions">
+          <button class="st-btn" id="btnLinkSecondary" onclick="handleModalSecondaryAction('link')">Volver a cámara del PC</button>
+          <button class="st-btn cam-ext-on" id="btnLinkApply" onclick="applyCamModalRemote()">▶ Activar cámara por Link</button>
         </div>
       </div>
     </div>
@@ -2544,27 +2602,27 @@
 
 <!-- PRIVATE STUDIO CONTROL DOCK (STRICTLY OUTSIDE #studioStage -> 100% INVISIBLE IN RECORDING) -->
 <div id="studioControls" aria-label="Controles privados de grabación">
-  <!-- ROW 1: RECORDING ENGINE & SLIDES -->
+  <!-- ROW 1: RECORDING ENGINE, MIC & SLIDES -->
   <div class="ctrl-row">
     <div class="ctrl-group">
-      <span class="private-tag" title="Esta barra queda 100% recortada fuera del video final">👁 SOLO TÚ · NO SE GRABA</span>
+      <span class="private-tag" title="Esta barra queda 100% recortada fuera del video final">👁 NO SE GRABA</span>
       <div class="rec-status-pill">
         <span class="rec-dot" id="recDot"></span>
         <span id="recTimer">00:00</span>
       </div>
-      <select id="qualitySelect" class="st-select" title="720p es mucho más fluido en notebooks y mantiene los textos súper nítidos">
-        <option value="720p" selected>Calidad: 720p Fluido</option>
-        <option value="1080p">Calidad: 1080p Full HD</option>
+      <select id="qualitySelect" class="st-select" title="720p Fluido es ideal en notebooks y mantiene textos súper nítidos">
+        <option value="720p" selected>720p Fluido</option>
+        <option value="1080p">1080p HD</option>
       </select>
-      <select id="formatSelect" class="st-select" title="Formato de video (WebM es el más estable en Windows/Chrome)">
-        <option value="webm" selected>WebM HD</option>
-        <option value="mp4">MP4 H.264</option>
+      <select id="formatSelect" class="st-select" title="WebM es el formato más estable en Chrome/Edge de Windows">
+        <option value="webm" selected>WebM</option>
+        <option value="mp4">MP4</option>
       </select>
-      <select id="syncSelect" class="st-select" title="Ajusta el retraso de tu micrófono para que tu voz coincida exacto con tu boca">
-        <option value="0">Sincr. voz: 0 ms</option>
-        <option value="90" selected>Sincr. voz: Auto (90 ms)</option>
-        <option value="150">Sincr. voz: 150 ms</option>
-        <option value="220">Sincr. voz: 220 ms</option>
+      <select id="syncSelect" class="st-select" title="Ajusta el micro-retardo de tu voz para sincronizarla exacto con tus labios">
+        <option value="0">Sincr: 0 ms</option>
+        <option value="90" selected>Sincr: 90 ms</option>
+        <option value="150">Sincr: 150 ms</option>
+        <option value="220">Sincr: 220 ms</option>
       </select>
       <button class="st-btn rec-start" id="btnRecStart" onclick="startStudioRecording()">⏺ Grabar</button>
       <button class="st-btn" id="btnRecPause" onclick="togglePauseRecording()" disabled title="Pausar/Reanudar (P)">⏸</button>
@@ -2572,35 +2630,47 @@
     </div>
 
     <div class="ctrl-group">
+      <button class="st-btn active-on" id="btnToggleMic" onclick="toggleMic()" title="Silenciar/activar micrófono del PC">🎤 Mic</button>
+      <div class="mic-meter" title="Nivel de micrófono del PC"><div id="micLevelBar"></div></div>
       <button class="st-btn" id="stBtnPrev" onclick="prevSlide()" title="Anterior (←)">◀</button>
-      <select id="stSlideSelect" class="st-select" style="max-width: 155px;" onchange="goToSlide(parseInt(this.value, 10))" aria-label="Diapositiva en Modo Estudio"></select>
+      <select id="stSlideSelect" class="st-select" style="max-width: 150px;" onchange="goToSlide(parseInt(this.value, 10))" aria-label="Diapositiva en Modo Estudio"></select>
       <button class="st-btn" id="stBtnNext" onclick="nextSlide()" title="Siguiente (→)">▶</button>
       <button class="st-btn" onclick="toggleFullscreen()" title="Pantalla completa (F)">⛶</button>
       <button class="st-btn" onclick="exitStudioMode()" title="Volver a presentación normal">✕ Salir</button>
     </div>
   </div>
 
-  <!-- ROW 2: CAMERAS, FILTERS, MIC & STATUS -->
+  <!-- ROW 2: CAMERA 1 CONTROLS + CAMERA 2 CONTROLS + STATUS -->
   <div class="ctrl-row">
     <div class="ctrl-group">
-      <button class="st-btn active-on" id="btnToggleCam" onclick="toggleCamera()" title="Activar/desactivar cámara 1">📹 Cám 1</button>
-      <select id="cam1Select" class="st-select" style="max-width: 175px;" onchange="switchCam1Device(this.value)" title="Elige webcam del PC o celular conectado por USB/Wi-Fi">
-        <option value="">Cámara predeterminada</option>
-      </select>
-      <button class="st-btn active-on" id="btnToggleMic" onclick="toggleMic()" title="Silenciar/activar micrófono">🎤 Mic</button>
-      <div class="mic-meter" title="Nivel de micrófono"><div id="micLevelBar"></div></div>
-      <button class="st-btn active-on" id="btnMirror" onclick="toggleMirror()" title="Voltear cámara horizontalmente">🪞 Espejo</button>
-      <select id="filterSelect" class="st-select" onchange="setBgFilter(this.value)" title="Sin filtro usa video nativo sin retraso; los filtros IA ahora usan desenfoque rápido GPU">
-        <option value="none" selected>Fondo: Sin filtro (Máx. fluidez)</option>
-        <option value="blur-soft">Fondo: Difuminado suave (Rápido)</option>
-        <option value="blur-strong">Fondo: Difuminado fuerte</option>
-        <option value="studio-bg">Fondo: Estudio Azul</option>
-      </select>
-      <button class="st-btn" id="btnCam2" onclick="openCam2Modal()" title="Conectar celular por USB/Wi-Fi o compañera por Link Remoto">➕ 2ª Cámara / Celular</button>
+      <!-- CAMERA 1 GROUP -->
+      <div class="cam-dock-pill">
+        <button class="st-btn active-on" id="btnToggleCam1" onclick="toggleCamEnabled(1)" title="Pausar/reanudar Cámara 1">📹 C1</button>
+        <button class="st-btn" id="btnConfigCam1" onclick="openCamModal(1)" title="Elegir entre cámara del PC, cable USB o externa por Link">⚙️ C1: PC/USB</button>
+        <button class="st-btn active-on" id="btnMirror1" onclick="toggleCamMirror(1)" title="Voltear Cámara 1 horizontalmente">🪞</button>
+        <select id="cam1FilterSelect" class="st-select" onchange="setCamFilter(1, this.value)" title="Filtro de fondo de Cámara 1">
+          <option value="none" selected>C1: Sin filtro (Fluido)</option>
+          <option value="blur-soft">C1: Difuminado suave</option>
+          <option value="blur-strong">C1: Difuminado fuerte</option>
+          <option value="studio-bg">C1: Estudio Azul</option>
+        </select>
+      </div>
+
+      <!-- CAMERA 2 GROUP -->
+      <div class="cam-dock-pill cam2-pill">
+        <button class="st-btn" id="btnConfigCam2" onclick="openCamModal(2)" title="Conectar 2ª cámara (cable USB, PC o celular/compañera por Link)">➕ 2ª Cámara</button>
+        <button class="st-btn" id="btnMirror2" onclick="toggleCamMirror(2)" disabled title="Voltear Cámara 2 horizontalmente">🪞</button>
+        <select id="cam2FilterSelect" class="st-select" onchange="setCamFilter(2, this.value)" disabled title="Filtro de fondo de Cámara 2">
+          <option value="none" selected>C2: Sin filtro (Fluido)</option>
+          <option value="blur-soft">C2: Difuminado suave</option>
+          <option value="blur-strong">C2: Difuminado fuerte</option>
+          <option value="studio-bg">C2: Estudio Azul</option>
+        </select>
+      </div>
     </div>
 
     <div class="ctrl-group">
-      <span id="studioHint">Modo fluido nativo · Sin desfase de cámara</span>
+      <span id="studioHint">Ambas cámaras soportan PC, Cable USB o Link + filtros</span>
     </div>
   </div>
 </div>
@@ -2610,7 +2680,7 @@
   <button class="hud-btn" id="btnPrev" onclick="prevSlide()" title="Anterior (←)">◀</button>
   <select id="slideSelect" onchange="goToSlide(parseInt(this.value, 10))" aria-label="Ir a diapositiva"></select>
   <button class="hud-btn" id="btnNext" onclick="nextSlide()" title="Siguiente (→)">▶</button>
-  <button class="hud-btn studio-launch" id="btnStudioMode" onclick="enterStudioMode()" title="Abrir Modo Estudio con 1 o 2 cámaras y grabador fluido">🎥 Modo Estudio</button>
+  <button class="hud-btn studio-launch" id="btnStudioMode" onclick="enterStudioMode()" title="Abrir Modo Estudio con 1 o 2 cámaras configurables y filtros">🎥 Modo Estudio</button>
   <button class="hud-btn" id="btnFs" onclick="toggleFullscreen()" title="Pantalla completa (F)">⛶</button>
 </nav>
 
@@ -2655,9 +2725,9 @@
       const scale = Math.min(vw / 1333, vh / 750);
       deck.style.transform = `scale(${scale})`;
     } else {
-      // Fit exact 16:9 broadcast stage inside viewport above private control dock (88px)
+      // Fit exact 16:9 broadcast stage inside viewport above private control dock (94px)
       const availW = window.innerWidth - 20;
-      const availH = window.innerHeight - 88 - 16;
+      const availH = window.innerHeight - 94 - 16;
       let stageW = availW;
       let stageH = stageW * (9 / 16);
       if (stageH > availH) {
@@ -2736,47 +2806,71 @@
   }
 
   // =========================================================================
-  // MODO ESTUDIO v3: ZERO-LAG NATIVE CAMERA + FAST GPU BLUR + DUAL CAM + SYNC
+  // MODO ESTUDIO v4: DUAL CONFIGURABLE CAMERAS (PC / USB / LINK) + DUAL FILTERS
   // =========================================================================
-  const camVideo = document.getElementById('camVideo');
-  const camCanvas = document.getElementById('camCanvas');
-  const camCtx = camCanvas.getContext('2d', { alpha: false });
-  const camPlaceholder = document.getElementById('camPlaceholder');
-  const camPlaceholderText = document.getElementById('camPlaceholderText');
   const studioHint = document.getElementById('studioHint');
 
-  // Lightweight offscreen canvases for ultra-fast GPU downscale bokeh blur (replaces slow ctx.filter blur)
-  const fgCanvas = document.createElement('canvas');
-  fgCanvas.width = 480;
-  fgCanvas.height = 270;
-  const fgCtx = fgCanvas.getContext('2d');
+  function makeOffscreen(w, h, alpha = true) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    return { canvas: c, ctx: c.getContext('2d', { alpha }) };
+  }
 
-  const blurTinyCanvas = document.createElement('canvas');
-  blurTinyCanvas.width = 96;
-  blurTinyCanvas.height = 54;
-  const blurTinyCtx = blurTinyCanvas.getContext('2d', { alpha: false });
+  function createCamSlot(id, defaultLabel, defaultMirror, defaultVdoAudio) {
+    const fg = makeOffscreen(480, 270, true);
+    const tiny = makeOffscreen(68, 38, false);
+    const canvas = document.getElementById(`cam${id}Canvas`);
+    return {
+      id,
+      mode: id === 1 ? 'local' : 'off', // 'local' | 'remote' | 'off'
+      enabled: id === 1,
+      deviceId: '',
+      stream: null,
+      mirror: defaultMirror,
+      filter: 'none', // 'none' | 'blur-soft' | 'blur-strong' | 'studio-bg'
+      label: defaultLabel,
+      vdoRoomId: `stockc${id}` + Math.random().toString(36).slice(2, 8),
+      vdoAudio: defaultVdoAudio,
+      box: document.getElementById(`cam${id}Box`),
+      video: document.getElementById(`cam${id}Video`),
+      canvas,
+      ctx: canvas.getContext('2d', { alpha: false }),
+      iframe: document.getElementById(`cam${id}Iframe`),
+      placeholder: document.getElementById(`cam${id}Placeholder`),
+      placeholderText: document.getElementById(`cam${id}PlaceholderText`),
+      badge: document.getElementById(`cam${id}Badge`),
+      fgCanvas: fg.canvas,
+      fgCtx: fg.ctx,
+      tinyCanvas: tiny.canvas,
+      tinyCtx: tiny.ctx
+    };
+  }
 
-  let userMediaStream = null;
-  let cam1DeviceId = '';
-  let camEnabled = true;
+  const camState = {
+    1: createCamSlot(1, 'Diego Ibarra', true, 'no-audio'),
+    2: createCamSlot(2, 'Natali Vázquez', false, 'with-audio')
+  };
+
+  // Independent PC Microphone stream (never drops when switching Cam 1 to Link/USB!)
+  let micStream = null;
   let micEnabled = true;
-  let mirrorCam = true;
-  let activeFilter = 'none'; // Default: ZERO-LAG native hardware video!
-
-  // Second camera state (local USB/phone or remote VDO.Ninja link)
-  let cam2Mode = 'off'; // 'off' | 'local' | 'remote'
-  let cam2Stream = null;
-  let vdoRoomId = 'stockseguro' + Math.random().toString(36).slice(2, 8);
-
-  let selfieSeg = null;
-  let segLoaded = false;
-  let segBusy = false;
-  let rafId = null;
-
-  // Audio meter
   let audioCtx = null;
   let analyser = null;
   let audioMeterRaf = null;
+
+  // Shared single MediaPipe SelfieSegmentation worker (round-robin across Cam 1 & Cam 2 -> zero WASM conflict!)
+  let selfieSeg = null;
+  let segLoaded = false;
+  let segBusy = false;
+  let segCurrentSlot = 1;
+  let segNextSlot = 1;
+  let lastSegTs = 0;
+  let rafId = null;
+
+  // Modal state
+  let modalSlot = 1;
+  let modalActiveTab = 'local';
 
   // Recording & A/V Sync state
   let displayStream = null;
@@ -2808,11 +2902,100 @@
     return { sx, sy, sw, sh };
   }
 
-  function syncCamDisplayMode() {
-    const useAiCanvas = activeFilter !== 'none' && segLoaded;
-    camVideo.classList.toggle('ai-source-mode', useAiCanvas);
-    camVideo.classList.toggle('mirrored', mirrorCam);
-    camCanvas.classList.toggle('visible', useAiCanvas);
+  function buildVdoPushUrl(slotId, filterOverride = null, audioOverride = null) {
+    const c = camState[slotId];
+    const flt = filterOverride !== null ? filterOverride : c.filter;
+    const aud = audioOverride !== null ? audioOverride : c.vdoAudio;
+    let url = `https://vdo.ninja/?push=${c.vdoRoomId}&webcam&quality=1&effects&cleanoutput`;
+    if (aud === 'no-audio') url += '&audiodevice=0';
+    if (flt === 'blur-soft') url += '&backgroundblur=4';
+    else if (flt === 'blur-strong') url += '&backgroundblur=12';
+    else if (flt === 'studio-bg') url += '&greenscreen';
+    return url;
+  }
+
+  function buildVdoViewUrl(slotId) {
+    const c = camState[slotId];
+    let url = `https://vdo.ninja/?view=${c.vdoRoomId}&cleanoutput&autostart&cover&transparent`;
+    if (c.filter === 'studio-bg') {
+      url += '&viewchroma=00ff00&viewchromathreshold=32&viewchromasmoothing=45';
+    }
+    return url;
+  }
+
+  function syncCamDisplay(slotId) {
+    const c = camState[slotId];
+    const isLocal = c.mode === 'local';
+    const isRemote = c.mode === 'remote';
+    const useAiCanvas = isLocal && c.enabled && c.filter !== 'none' && segLoaded;
+
+    c.video.classList.toggle('visible', isLocal && !useAiCanvas);
+    c.video.classList.toggle('ai-source-mode', useAiCanvas);
+    c.video.classList.toggle('mirrored', c.mirror);
+
+    c.canvas.classList.toggle('visible', useAiCanvas);
+
+    c.iframe.classList.toggle('visible', isRemote && c.enabled);
+    c.iframe.classList.toggle('mirrored', c.mirror);
+
+    // Studio Blue gradient backdrop behind transparent chroma-keyed remote iframe
+    c.box.classList.toggle('studio-bg-backdrop', isRemote && c.filter === 'studio-bg');
+
+    if (c.mode === 'off') {
+      c.placeholder.classList.remove('hidden');
+      c.placeholderText.textContent = 'Cámara apagada';
+    } else if (!c.enabled) {
+      c.placeholder.classList.remove('hidden');
+      c.placeholderText.textContent = `Cámara ${slotId} pausada`;
+    } else if (isLocal && !c.stream) {
+      c.placeholder.classList.remove('hidden');
+    } else {
+      c.placeholder.classList.add('hidden');
+    }
+  }
+
+  function updateMediaButtons() {
+    const c1 = camState[1];
+    const c2 = camState[2];
+
+    // Cam 1 controls
+    const bCam1 = document.getElementById('btnToggleCam1');
+    bCam1.classList.toggle('active-on', c1.enabled && c1.mode !== 'off');
+    bCam1.classList.toggle('muted-off', !c1.enabled || c1.mode === 'off');
+    bCam1.textContent = (c1.enabled && c1.mode !== 'off') ? '📹 C1' : '🚫 C1';
+
+    const bCfg1 = document.getElementById('btnConfigCam1');
+    bCfg1.classList.toggle('cam-ext-on', c1.mode === 'remote');
+    bCfg1.classList.toggle('active-on', c1.mode === 'local');
+    bCfg1.textContent = c1.mode === 'remote' ? '🔗 C1: Link' : '⚙️ C1: PC/USB';
+
+    document.getElementById('btnMirror1').classList.toggle('active-on', c1.mirror);
+    document.getElementById('cam1FilterSelect').value = c1.filter;
+
+    // Cam 2 controls
+    const c2Active = c2.mode !== 'off';
+    const bCfg2 = document.getElementById('btnConfigCam2');
+    bCfg2.classList.toggle('cam-ext-on', c2Active);
+    bCfg2.textContent = !c2Active
+      ? '➕ 2ª Cámara'
+      : (c2.mode === 'remote' ? '🔗 C2: Link' : '⚙️ C2: PC/USB');
+
+    const bMir2 = document.getElementById('btnMirror2');
+    bMir2.disabled = !c2Active;
+    bMir2.classList.toggle('active-on', c2Active && c2.mirror);
+
+    const sel2 = document.getElementById('cam2FilterSelect');
+    sel2.disabled = !c2Active;
+    sel2.value = c2.filter;
+
+    document.body.classList.toggle('dual-cam', c2Active);
+
+    // Mic control
+    const bMic = document.getElementById('btnToggleMic');
+    const hasMic = !!(micStream && micStream.getAudioTracks().length);
+    bMic.classList.toggle('active-on', hasMic && micEnabled);
+    bMic.classList.toggle('muted-off', !hasMic || !micEnabled);
+    bMic.textContent = (hasMic && micEnabled) ? '🎤 Mic' : '🔇 Mic';
   }
 
   function loadMediaPipeScript() {
@@ -2831,12 +3014,9 @@
   }
 
   async function initSegmentation() {
-    if (segLoaded) {
-      syncCamDisplayMode();
-      return true;
-    }
+    if (segLoaded) return true;
     try {
-      setHint('Cargando filtro rápido IA...');
+      setHint('Cargando motor rápido de difuminado / fondo azul IA...');
       await loadMediaPipeScript();
       selfieSeg = new window.SelfieSegmentation({
         locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
@@ -2844,148 +3024,131 @@
       selfieSeg.setOptions({ modelSelection: 1 });
       selfieSeg.onResults(onSegmentationResults);
       segLoaded = true;
-      syncCamDisplayMode();
-      if (!rafId) cameraLoop();
-      setHint('Filtro rápido IA activo · Listo para grabar');
+      syncCamDisplay(1);
+      syncCamDisplay(2);
+      ensureCameraLoop();
       return true;
     } catch (err) {
       console.warn(err);
       segLoaded = false;
-      activeFilter = 'none';
-      document.getElementById('filterSelect').value = 'none';
-      syncCamDisplayMode();
-      setHint('Filtro IA sin conexión · Usando video nativo fluido');
+      setHint('Motor IA sin conexión · Usando video nativo fluido');
       return false;
     }
   }
 
   function onSegmentationResults(results) {
     segBusy = false;
-    if (!isStudioMode || !camEnabled || activeFilter === 'none' || !results || !results.image) return;
-
-    const w = camCanvas.width;
-    const h = camCanvas.height;
-    const srcW = results.image.width || camVideo.videoWidth || 640;
-    const srcH = results.image.height || camVideo.videoHeight || 360;
-    const { sx, sy, sw, sh } = computeCoverCrop(srcW, srcH, w, h);
-
-    // 1. Fast foreground isolation (NO heavy per-pixel blur filter!)
-    fgCtx.clearRect(0, 0, w, h);
-    fgCtx.globalCompositeOperation = 'source-over';
-    fgCtx.drawImage(results.segmentationMask, sx, sy, sw, sh, 0, 0, w, h);
-    fgCtx.globalCompositeOperation = 'source-in';
-    fgCtx.drawImage(results.image, sx, sy, sw, sh, 0, 0, w, h);
-    fgCtx.globalCompositeOperation = 'source-over';
-
-    // 2. Render background + foreground onto visible camCanvas
-    camCtx.save();
-    if (mirrorCam) {
-      camCtx.translate(w, 0);
-      camCtx.scale(-1, 1);
+    const c = camState[segCurrentSlot];
+    if (!isStudioMode || !c || c.mode !== 'local' || !c.enabled || c.filter === 'none' || !results || !results.image) {
+      return;
     }
 
-    if (activeFilter === 'blur-soft' || activeFilter === 'blur-strong') {
-      // Fast hardware downscale-upscale bokeh (8x faster than ctx.filter blur!)
-      const tw = activeFilter === 'blur-strong' ? 36 : 68;
-      const th = activeFilter === 'blur-strong' ? 20 : 38;
-      if (blurTinyCanvas.width !== tw) {
-        blurTinyCanvas.width = tw;
-        blurTinyCanvas.height = th;
+    const w = c.canvas.width;
+    const h = c.canvas.height;
+    const srcW = results.image.width || c.video.videoWidth || 640;
+    const srcH = results.image.height || c.video.videoHeight || 360;
+    const { sx, sy, sw, sh } = computeCoverCrop(srcW, srcH, w, h);
+
+    // 1. Isolate foreground sharply
+    c.fgCtx.clearRect(0, 0, w, h);
+    c.fgCtx.globalCompositeOperation = 'source-over';
+    c.fgCtx.drawImage(results.segmentationMask, sx, sy, sw, sh, 0, 0, w, h);
+    c.fgCtx.globalCompositeOperation = 'source-in';
+    c.fgCtx.drawImage(results.image, sx, sy, sw, sh, 0, 0, w, h);
+    c.fgCtx.globalCompositeOperation = 'source-over';
+
+    // 2. Render background + foreground onto slot's canvas
+    c.ctx.save();
+    if (c.mirror) {
+      c.ctx.translate(w, 0);
+      c.ctx.scale(-1, 1);
+    }
+
+    if (c.filter === 'blur-soft' || c.filter === 'blur-strong') {
+      // Ultra-fast GPU downscale-upscale bokeh
+      const tw = c.filter === 'blur-strong' ? 36 : 68;
+      const th = c.filter === 'blur-strong' ? 20 : 38;
+      if (c.tinyCanvas.width !== tw) {
+        c.tinyCanvas.width = tw;
+        c.tinyCanvas.height = th;
       }
-      blurTinyCtx.imageSmoothingEnabled = true;
-      blurTinyCtx.drawImage(results.image, sx, sy, sw, sh, 0, 0, tw, th);
-      camCtx.imageSmoothingEnabled = true;
-      camCtx.imageSmoothingQuality = 'medium';
-      camCtx.drawImage(blurTinyCanvas, 0, 0, tw, th, 0, 0, w, h);
-    } else if (activeFilter === 'studio-bg') {
-      const grad = camCtx.createLinearGradient(0, 0, w, h);
+      c.tinyCtx.imageSmoothingEnabled = true;
+      c.tinyCtx.drawImage(results.image, sx, sy, sw, sh, 0, 0, tw, th);
+      c.ctx.imageSmoothingEnabled = true;
+      c.ctx.imageSmoothingQuality = 'medium';
+      c.ctx.drawImage(c.tinyCanvas, 0, 0, tw, th, 0, 0, w, h);
+    } else if (c.filter === 'studio-bg') {
+      const grad = c.ctx.createLinearGradient(0, 0, w, h);
       grad.addColorStop(0, '#0F1D36');
       grad.addColorStop(0.55, '#1B365D');
       grad.addColorStop(1, '#122645');
-      camCtx.fillStyle = grad;
-      camCtx.fillRect(0, 0, w, h);
+      c.ctx.fillStyle = grad;
+      c.ctx.fillRect(0, 0, w, h);
+
+      const rad = c.ctx.createRadialGradient(w * 0.25, h * 0.22, 10, w * 0.25, h * 0.22, w * 0.72);
+      rad.addColorStop(0, 'rgba(217, 119, 36, 0.20)');
+      rad.addColorStop(1, 'rgba(15, 29, 54, 0)');
+      c.ctx.fillStyle = rad;
+      c.ctx.fillRect(0, 0, w, h);
     }
 
-    camCtx.drawImage(fgCanvas, 0, 0, w, h);
-    camCtx.restore();
+    c.ctx.drawImage(c.fgCanvas, 0, 0, w, h);
+    c.ctx.restore();
   }
 
-  let lastSegTs = 0;
+  function needsAiSeg(slotId) {
+    const c = camState[slotId];
+    return c.mode === 'local' && c.enabled && c.filter !== 'none' && c.video.readyState >= 2 && c.video.videoWidth > 0;
+  }
+
+  function ensureCameraLoop() {
+    if (!rafId && isStudioMode && (needsAiSeg(1) || needsAiSeg(2))) {
+      rafId = requestAnimationFrame(cameraLoop);
+    }
+  }
+
   function cameraLoop(ts = 0) {
     if (!isStudioMode) {
       rafId = null;
       return;
     }
-    // Only run JS segmentation when an AI filter is actually enabled!
-    // When filter === 'none', #camVideo renders natively on GPU at 0% JS cost.
-    if (camEnabled && activeFilter !== 'none' && segLoaded && selfieSeg && camVideo.readyState >= 2) {
-      if (!segBusy && ts - lastSegTs >= 38) { // Cap AI segmentation at ~25fps to keep CPU cool
+    const need1 = needsAiSeg(1);
+    const need2 = needsAiSeg(2);
+
+    if (!need1 && !need2) {
+      rafId = null;
+      return;
+    }
+
+    const minInterval = (need1 && need2) ? 24 : 36;
+    if (segLoaded && selfieSeg && !segBusy && (ts - lastSegTs >= minInterval)) {
+      let target = 0;
+      if (need1 && need2) {
+        target = segNextSlot;
+        segNextSlot = segNextSlot === 1 ? 2 : 1;
+      } else if (need1) {
+        target = 1;
+      } else if (need2) {
+        target = 2;
+      }
+
+      if (target) {
         lastSegTs = ts;
         segBusy = true;
-        selfieSeg.send({ image: camVideo }).catch(() => {
+        segCurrentSlot = target;
+        selfieSeg.send({ image: camState[target].video }).catch(() => {
           segBusy = false;
         });
       }
-      rafId = requestAnimationFrame(cameraLoop);
-    } else {
-      rafId = null;
     }
+    rafId = requestAnimationFrame(cameraLoop);
   }
 
-  async function refreshCameraList() {
-    try {
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      const cams = devices.filter(d => d.kind === 'videoinput');
-      const sel1 = document.getElementById('cam1Select');
-      const sel2 = document.getElementById('cam2DeviceSelect');
-      const prev1 = sel1.value || cam1DeviceId;
-      const prev2 = sel2.value;
-
-      sel1.innerHTML = '';
-      sel2.innerHTML = '';
-
-      if (!cams.length) {
-        sel1.innerHTML = '<option value="">Sin cámaras detectadas</option>';
-        sel2.innerHTML = '<option value="">Sin cámaras detectadas</option>';
-        return;
-      }
-
-      cams.forEach((d, idx) => {
-        const name = d.label || `Cámara ${idx + 1}`;
-        const o1 = document.createElement('option');
-        o1.value = d.deviceId;
-        o1.textContent = name;
-        sel1.appendChild(o1);
-
-        const o2 = document.createElement('option');
-        o2.value = d.deviceId;
-        o2.textContent = name;
-        sel2.appendChild(o2);
-      });
-
-      if (prev1 && cams.some(c => c.deviceId === prev1)) {
-        sel1.value = prev1;
-      } else if (userMediaStream) {
-        const activeId = userMediaStream.getVideoTracks()[0]?.getSettings?.().deviceId;
-        if (activeId) sel1.value = activeId;
-      }
-
-      if (prev2 && cams.some(c => c.deviceId === prev2)) {
-        sel2.value = prev2;
-      } else if (cams.length > 1) {
-        // Preselect the second camera automatically if available!
-        const second = cams.find(c => c.deviceId !== sel1.value);
-        if (second) sel2.value = second.deviceId;
-      }
-    } catch (e) {
-      console.warn('No se pudieron listar cámaras:', e);
-    }
-  }
-
+  // ---------------- AUDIO METER (PC MIC) ----------------
   function startAudioMeter(stream) {
     stopAudioMeter();
     try {
-      const audioTracks = stream.getAudioTracks();
+      const audioTracks = stream ? stream.getAudioTracks() : [];
       if (!audioTracks.length) return;
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const source = audioCtx.createMediaStreamSource(stream);
@@ -3024,13 +3187,55 @@
     if (bar) bar.style.width = '0%';
   }
 
-  async function startCameraAndMic(specificDeviceId = '') {
-    camPlaceholder.classList.remove('hidden');
-    camPlaceholderText.textContent = 'Activando cámara y micrófono...';
+  function toggleMic() {
+    if (!micStream || !micStream.getAudioTracks().length) {
+      ensurePcMic();
+      return;
+    }
+    micEnabled = !micEnabled;
+    micStream.getAudioTracks().forEach(t => t.enabled = micEnabled);
+    updateMediaButtons();
+  }
+
+  async function ensurePcMic() {
+    if (micStream && micStream.getAudioTracks().some(t => t.readyState === 'live')) return true;
     try {
-      if (userMediaStream) {
-        userMediaStream.getTracks().forEach(t => t.stop());
-      }
+      micStream = await navigator.mediaDevices.getUserMedia({
+        video: false,
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+      micEnabled = true;
+      startAudioMeter(micStream);
+      updateMediaButtons();
+      return true;
+    } catch (err) {
+      console.warn('Micrófono del PC no disponible:', err);
+      updateMediaButtons();
+      return false;
+    }
+  }
+
+  // ---------------- CAMERA SLOT OPERATIONS (UNIFIED FOR SLOT 1 & SLOT 2) ----------------
+  function stopCamSlotTracks(slotId) {
+    const c = camState[slotId];
+    if (c.stream) {
+      c.stream.getTracks().forEach(t => t.stop());
+      c.stream = null;
+    }
+    c.video.srcObject = null;
+    c.iframe.src = 'about:blank';
+    c.ctx.clearRect(0, 0, c.canvas.width, c.canvas.height);
+  }
+
+  async function startLocalCamSlot(slotId, specificDeviceId = '') {
+    const c = camState[slotId];
+    stopCamSlotTracks(slotId);
+    c.mode = 'local';
+    c.enabled = true;
+    c.placeholder.classList.remove('hidden');
+    c.placeholderText.textContent = `Conectando Cámara ${slotId}...`;
+
+    try {
       const videoConstraints = {
         width: { ideal: 640 },
         height: { ideal: 360 },
@@ -3042,247 +3247,351 @@
         videoConstraints.facingMode = 'user';
       }
 
-      userMediaStream = await navigator.mediaDevices.getUserMedia({
+      const stream = await navigator.mediaDevices.getUserMedia({
         video: videoConstraints,
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        audio: false
       });
-      cam1DeviceId = userMediaStream.getVideoTracks()[0]?.getSettings?.().deviceId || specificDeviceId;
-      camVideo.srcObject = userMediaStream;
-      await camVideo.play();
-      camEnabled = true;
-      micEnabled = true;
-      camPlaceholder.classList.add('hidden');
-      syncCamDisplayMode();
-      updateMediaButtons();
-      startAudioMeter(userMediaStream);
-      await refreshCameraList();
+      c.stream = stream;
+      c.deviceId = stream.getVideoTracks()[0]?.getSettings?.().deviceId || specificDeviceId;
+      c.video.srcObject = stream;
+      await c.video.play();
 
-      if (activeFilter !== 'none') {
+      if (c.filter !== 'none') {
         await initSegmentation();
-      } else {
-        setHint('Cámara nativa 30 fps activa · Máxima fluidez');
       }
-    } catch (err) {
-      console.error(err);
-      camEnabled = false;
+      syncCamDisplay(slotId);
+      ensureCameraLoop();
       updateMediaButtons();
-      camPlaceholder.classList.remove('hidden');
-      camPlaceholderText.textContent = 'Permiso de cámara denegado o dispositivo ocupado.';
-      setHint('Revisa los permisos de cámara o si otra app la está usando');
+      await refreshCameraList();
+      setHint(`Cámara ${slotId} (PC/USB) activa · 30 fps`);
+      return true;
+    } catch (err) {
+      console.error(`Error Cámara ${slotId}:`, err);
+      c.stream = null;
+      if (slotId === 2) {
+        c.mode = 'off';
+        c.enabled = false;
+        syncCamDisplay(2);
+        updateMediaButtons();
+        alert('No se pudo abrir esa cámara (verifica que no sea la misma Cámara 1 ni esté ocupada por otra app).');
+      } else {
+        c.enabled = false;
+        c.placeholder.classList.remove('hidden');
+        c.placeholderText.textContent = 'Sin webcam local · Usa ⚙️ C1 para conectar celular por cable o Link';
+        syncCamDisplay(1);
+        updateMediaButtons();
+        setHint('Sin webcam local · Puedes conectar tu celular en ⚙️ C1');
+      }
+      return false;
     }
   }
 
-  async function switchCam1Device(deviceId) {
-    if (!deviceId) return;
-    await startCameraAndMic(deviceId);
+  function startRemoteCamSlot(slotId) {
+    const c = camState[slotId];
+    stopCamSlotTracks(slotId);
+    c.mode = 'remote';
+    c.enabled = true;
+    c.iframe.src = buildVdoViewUrl(slotId);
+    syncCamDisplay(slotId);
+    updateMediaButtons();
+    setHint(`Cámara ${slotId} por Link lista · Abre el enlace copiado en tu celular`);
   }
 
-  function stopCameraAndMic() {
+  function disableCam2() {
+    stopCamSlotTracks(2);
+    camState[2].mode = 'off';
+    camState[2].enabled = false;
+    syncCamDisplay(2);
+    updateMediaButtons();
+    setHint('2ª cámara desactivada');
+  }
+
+  async function startInitialMedia() {
+    const c1 = camState[1];
+    c1.placeholder.classList.remove('hidden');
+    c1.placeholderText.textContent = 'Solicitando permiso de cámara y micrófono...';
+    try {
+      // Request both in a single prompt, then split into independent mic & video streams
+      const combined = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 30, max: 30 }, facingMode: 'user' },
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+
+      const aTracks = combined.getAudioTracks();
+      const vTracks = combined.getVideoTracks();
+
+      if (aTracks.length) {
+        micStream = new MediaStream(aTracks);
+        micEnabled = true;
+        startAudioMeter(micStream);
+      }
+
+      if (vTracks.length) {
+        c1.mode = 'local';
+        c1.enabled = true;
+        c1.stream = new MediaStream(vTracks);
+        c1.deviceId = vTracks[0]?.getSettings?.().deviceId || '';
+        c1.video.srcObject = c1.stream;
+        await c1.video.play();
+      }
+
+      syncCamDisplay(1);
+      syncCamDisplay(2);
+      updateMediaButtons();
+      await refreshCameraList();
+      setHint('Cámara 1 lista · Puedes cambiar a cable USB o Link en ⚙️ C1');
+    } catch (err) {
+      console.warn('Inicio combinado falló, intentando solo micrófono:', err);
+      await ensurePcMic();
+      c1.mode = 'local';
+      c1.enabled = false;
+      c1.stream = null;
+      c1.placeholder.classList.remove('hidden');
+      c1.placeholderText.textContent = 'Sin webcam detectada · Usa ⚙️ C1 para conectar tu celular por cable o Link';
+      syncCamDisplay(1);
+      updateMediaButtons();
+      setHint('Sin webcam del PC · Abre ⚙️ C1 para enlazar tu celular');
+    }
+  }
+
+  function stopAllStudioMedia() {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = null;
     stopAudioMeter();
-    if (userMediaStream) {
-      userMediaStream.getTracks().forEach(t => t.stop());
-      userMediaStream = null;
+    stopCamSlotTracks(1);
+    stopCamSlotTracks(2);
+    camState[2].mode = 'off';
+    camState[2].enabled = false;
+    if (micStream) {
+      micStream.getTracks().forEach(t => t.stop());
+      micStream = null;
     }
-    camVideo.srcObject = null;
-    camCtx.clearRect(0, 0, camCanvas.width, camCanvas.height);
-    disconnectCam2();
   }
 
-  function updateMediaButtons() {
-    const bCam = document.getElementById('btnToggleCam');
-    const bMic = document.getElementById('btnToggleMic');
-    const bMir = document.getElementById('btnMirror');
-    const bCam2 = document.getElementById('btnCam2');
-
-    bCam.classList.toggle('active-on', camEnabled);
-    bCam.classList.toggle('muted-off', !camEnabled);
-    bCam.textContent = camEnabled ? '📹 Cám 1' : '🚫 Cám 1';
-
-    bMic.classList.toggle('active-on', micEnabled);
-    bMic.classList.toggle('muted-off', !micEnabled);
-    bMic.textContent = micEnabled ? '🎤 Mic' : '🔇 Silencio';
-
-    bMir.classList.toggle('active-on', mirrorCam);
-
-    bCam2.classList.toggle('cam2-active', cam2Mode !== 'off');
-    bCam2.textContent = cam2Mode === 'off'
-      ? '➕ 2ª Cámara / Celular'
-      : (cam2Mode === 'remote' ? '🔗 2ª Cám: Link Activo' : '📹 2ª Cám: USB Activa');
-  }
-
-  function toggleCamera() {
-    if (!userMediaStream) {
-      startCameraAndMic();
-      return;
+  function toggleCamEnabled(slotId) {
+    const c = camState[slotId];
+    if (c.mode === 'local') {
+      if (!c.stream) {
+        startLocalCamSlot(slotId, c.deviceId);
+        return;
+      }
+      c.enabled = !c.enabled;
+      c.stream.getVideoTracks().forEach(t => t.enabled = c.enabled);
+    } else if (c.mode === 'remote') {
+      c.enabled = !c.enabled;
     }
-    camEnabled = !camEnabled;
-    userMediaStream.getVideoTracks().forEach(t => t.enabled = camEnabled);
-    if (!camEnabled) {
-      camPlaceholder.classList.remove('hidden');
-      camPlaceholderText.textContent = 'Cámara pausada';
-    } else {
-      camPlaceholder.classList.add('hidden');
-    }
+    syncCamDisplay(slotId);
+    ensureCameraLoop();
     updateMediaButtons();
   }
 
-  function toggleMic() {
-    if (!userMediaStream) return;
-    micEnabled = !micEnabled;
-    userMediaStream.getAudioTracks().forEach(t => t.enabled = micEnabled);
+  function toggleCamMirror(slotId) {
+    const c = camState[slotId];
+    c.mirror = !c.mirror;
+    syncCamDisplay(slotId);
     updateMediaButtons();
   }
 
-  function toggleMirror() {
-    mirrorCam = !mirrorCam;
-    syncCamDisplayMode();
+  async function setCamFilter(slotId, val) {
+    const c = camState[slotId];
+    const prevFilter = c.filter;
+    c.filter = val;
+
+    const filterNames = {
+      'none': 'Sin filtro (Máx. fluidez)',
+      'blur-soft': 'Difuminado suave',
+      'blur-strong': 'Difuminado fuerte',
+      'studio-bg': 'Estudio Azul'
+    };
+
+    if (c.mode === 'local') {
+      if (val !== 'none') {
+        await initSegmentation();
+      }
+      syncCamDisplay(slotId);
+      ensureCameraLoop();
+      setHint(`Cámara ${slotId}: ${filterNames[val] || val}`);
+    } else if (c.mode === 'remote') {
+      // Refresh viewer iframe if toggling chroma-key studio background
+      const chromaChanged = (prevFilter === 'studio-bg') !== (val === 'studio-bg');
+      if (chromaChanged) {
+        c.iframe.src = buildVdoViewUrl(slotId);
+      }
+      syncCamDisplay(slotId);
+      setHint(`Cám ${slotId} (Link): abre ⚙️ C${slotId} para copiar el enlace con "${filterNames[val]}"`);
+    }
+
     updateMediaButtons();
   }
 
-  async function setBgFilter(val) {
-    activeFilter = val;
-    if (val === 'none') {
-      syncCamDisplayMode();
-      setHint('Cámara nativa sin filtro · Cero retraso y máxima fluidez');
-    } else {
-      await initSegmentation();
-      syncCamDisplayMode();
-      if (!rafId) cameraLoop();
-      const names = {
-        'blur-soft': 'Difuminado suave rápido activo',
-        'blur-strong': 'Difuminado fuerte rápido activo',
-        'studio-bg': 'Fondo Estudio Azul activo'
-      };
-      setHint(names[val] || 'Filtro IA activo');
+  // ---------------- UNIFIED CAMERA MODAL LOGIC (SLOT 1 & SLOT 2) ----------------
+  async function refreshCameraList() {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const cams = devices.filter(d => d.kind === 'videoinput');
+      const sel = document.getElementById('camModalDeviceSelect');
+      if (!sel) return;
+      const curDev = camState[modalSlot].deviceId;
+      const otherDev = camState[modalSlot === 1 ? 2 : 1].deviceId;
+
+      sel.innerHTML = '';
+      if (!cams.length) {
+        sel.innerHTML = '<option value="">No se detectaron cámaras locales</option>';
+        return;
+      }
+
+      cams.forEach((d, idx) => {
+        const name = d.label || `Cámara ${idx + 1}`;
+        const opt = document.createElement('option');
+        opt.value = d.deviceId;
+        opt.textContent = (d.deviceId && d.deviceId === otherDev && camState[modalSlot === 1 ? 2 : 1].mode === 'local')
+          ? `${name} (en uso en otra cámara)`
+          : name;
+        sel.appendChild(opt);
+      });
+
+      if (curDev && cams.some(x => x.deviceId === curDev)) {
+        sel.value = curDev;
+      } else {
+        const unused = cams.find(x => x.deviceId !== otherDev);
+        if (unused) sel.value = unused.deviceId;
+      }
+    } catch (e) {
+      console.warn('No se pudieron listar cámaras:', e);
     }
   }
 
-  // ---------------- 2ND CAMERA (LOCAL USB/PHONE OR REMOTE VDO.NINJA LINK) ----------------
-  function refreshVdoLinks() {
-    const mode = document.getElementById('vdoAudioMode').value;
-    const audioParam = mode === 'no-audio' ? '&audiodevice=0' : '';
-    const pushUrl = `https://vdo.ninja/?push=${vdoRoomId}&webcam&quality=1${audioParam}&cleanoutput`;
-    document.getElementById('vdoPushUrl').value = pushUrl;
+  function syncModalLabels(val) {
+    document.getElementById('camModalLabelLocal').value = val;
+    document.getElementById('camModalLabelLink').value = val;
   }
 
-  function regenerateVdoRoom() {
-    vdoRoomId = 'stockseguro' + Math.random().toString(36).slice(2, 8);
-    refreshVdoLinks();
+  function syncModalFilter(val) {
+    document.getElementById('camModalFilterLocal').value = val;
+    document.getElementById('camModalFilterLink').value = val;
+    refreshModalVdoLink();
   }
 
-  function copyVdoLink() {
-    const inp = document.getElementById('vdoPushUrl');
+  function refreshModalVdoLink() {
+    const flt = document.getElementById('camModalFilterLink').value;
+    const aud = document.getElementById('camModalVdoAudio').value;
+    document.getElementById('camModalVdoPushUrl').value = buildVdoPushUrl(modalSlot, flt, aud);
+  }
+
+  function regenerateModalVdoRoom() {
+    camState[modalSlot].vdoRoomId = `stockc${modalSlot}` + Math.random().toString(36).slice(2, 8);
+    refreshModalVdoLink();
+  }
+
+  function copyModalVdoLink() {
+    const inp = document.getElementById('camModalVdoPushUrl');
     inp.select();
     navigator.clipboard?.writeText(inp.value).then(() => {
-      setHint('Enlace de 2ª cámara copiado · Ábrelo en tu celular o envíalo por WhatsApp');
+      setHint(`Enlace de Cámara ${modalSlot} copiado · Ábrelo en tu celular`);
     }).catch(() => {
       document.execCommand('copy');
-      setHint('Enlace copiado al portapapeles');
+      setHint(`Enlace de Cámara ${modalSlot} copiado`);
     });
   }
 
-  function updateCam2Badge(val) {
-    document.getElementById('cam2Badge').textContent = (val || 'Cámara 2').trim();
+  function switchCamModalTab(tab) {
+    modalActiveTab = tab;
+    const isLocal = tab === 'local';
+    document.getElementById('tabCamLocal').classList.toggle('active', isLocal);
+    document.getElementById('tabCamLink').classList.toggle('active', !isLocal);
+    document.getElementById('paneCamLocal').classList.toggle('active', isLocal);
+    document.getElementById('paneCamLink').classList.toggle('active', !isLocal);
+    if (isLocal) refreshCameraList();
+    else refreshModalVdoLink();
   }
 
-  function switchCam2Tab(tab) {
-    const isLink = tab === 'link';
-    document.getElementById('tabCam2Link').classList.toggle('active', isLink);
-    document.getElementById('tabCam2Local').classList.toggle('active', !isLink);
-    document.getElementById('paneCam2Link').classList.toggle('active', isLink);
-    document.getElementById('paneCam2Local').classList.toggle('active', !isLink);
-    if (!isLink) refreshCameraList();
-  }
+  function openCamModal(slotId) {
+    modalSlot = slotId;
+    const c = camState[slotId];
 
-  function openCam2Modal() {
-    refreshVdoLinks();
+    document.getElementById('camModalTitle').textContent = slotId === 1
+      ? '📹 Configurar Cámara Principal (Cámara 1)'
+      : '📱 Configurar Segunda Cámara (Cámara 2)';
+
+    document.getElementById('camModalLabelLocal').value = c.label;
+    document.getElementById('camModalLabelLink').value = c.label;
+    document.getElementById('camModalFilterLocal').value = c.filter;
+    document.getElementById('camModalFilterLink').value = c.filter;
+    document.getElementById('camModalVdoAudio').value = c.vdoAudio;
+
+    const btnLocSec = document.getElementById('btnLocalSecondary');
+    const btnLocApp = document.getElementById('btnLocalApply');
+    const btnLnkSec = document.getElementById('btnLinkSecondary');
+    const btnLnkApp = document.getElementById('btnLinkApply');
+
+    if (slotId === 1) {
+      btnLocSec.className = 'st-btn';
+      btnLocSec.textContent = '💻 Usar cámara integrada del PC';
+      btnLocApp.textContent = '▶ Usar cámara seleccionada (C1)';
+      btnLnkSec.className = 'st-btn';
+      btnLnkSec.textContent = '💻 Volver a cámara del PC';
+      btnLnkApp.textContent = '▶ Usar este Link como Cámara 1';
+    } else {
+      btnLocSec.className = 'st-btn muted-off';
+      btnLocSec.textContent = 'Quitar 2ª Cámara';
+      btnLocApp.textContent = '▶ Activar 2ª Cámara Local / Cable';
+      btnLnkSec.className = 'st-btn muted-off';
+      btnLnkSec.textContent = 'Quitar 2ª Cámara';
+      btnLnkApp.textContent = '▶ Activar 2ª Cámara por Link';
+    }
+
     refreshCameraList();
-    document.getElementById('cam2Modal').classList.add('open');
+    refreshModalVdoLink();
+    // Open on the slot's current mode (or Link tab for Cam 2 when off)
+    const initialTab = c.mode === 'remote' ? 'link' : (slotId === 2 && c.mode === 'off' ? 'link' : 'local');
+    switchCamModalTab(initialTab);
+    document.getElementById('camModal').classList.add('open');
   }
 
-  function closeCam2Modal() {
-    document.getElementById('cam2Modal').classList.remove('open');
+  function closeCamModal() {
+    document.getElementById('camModal').classList.remove('open');
   }
 
-  function connectCam2Remote() {
-    disconnectCam2();
-    const label = document.getElementById('cam2LabelLink').value || 'Natali Vázquez';
-    updateCam2Badge(label);
+  async function applyCamModalLocal() {
+    const c = camState[modalSlot];
+    const devId = document.getElementById('camModalDeviceSelect').value;
+    const lbl = document.getElementById('camModalLabelLocal').value.trim() || `Cámara ${modalSlot}`;
+    const flt = document.getElementById('camModalFilterLocal').value;
 
-    const viewUrl = `https://vdo.ninja/?view=${vdoRoomId}&cleanoutput&autostart&cover&transparent`;
-    const iframe = document.getElementById('cam2Iframe');
-    const ph = document.getElementById('cam2Placeholder');
+    c.label = lbl;
+    c.badge.textContent = lbl;
+    c.filter = flt;
 
-    iframe.src = viewUrl;
-    iframe.classList.add('visible');
-    ph.classList.add('hidden');
-
-    cam2Mode = 'remote';
-    document.body.classList.add('dual-cam');
-    updateMediaButtons();
-    closeCam2Modal();
-    setHint('2ª cámara por Link conectada · Abre el enlace en tu celular o envíalo a tu compañera');
+    closeCamModal();
+    await startLocalCamSlot(modalSlot, devId);
   }
 
-  async function connectCam2Local() {
-    const devId = document.getElementById('cam2DeviceSelect').value;
-    if (!devId) {
-      alert('No se encontró una segunda cámara conectada. Conecta tu celular con Phone Link / DroidCam / Iriun y presiona ↻ Detectar.');
-      return;
-    }
-    disconnectCam2();
-    const label = document.getElementById('cam2LabelLocal').value || 'Cámara 2';
-    updateCam2Badge(label);
+  function applyCamModalRemote() {
+    const c = camState[modalSlot];
+    const lbl = document.getElementById('camModalLabelLink').value.trim() || `Cámara ${modalSlot}`;
+    const flt = document.getElementById('camModalFilterLink').value;
+    const aud = document.getElementById('camModalVdoAudio').value;
 
-    const v2 = document.getElementById('cam2Video');
-    const ph = document.getElementById('cam2Placeholder');
-    const phText = document.getElementById('cam2PlaceholderText');
+    c.label = lbl;
+    c.badge.textContent = lbl;
+    c.filter = flt;
+    c.vdoAudio = aud;
 
-    document.body.classList.add('dual-cam');
-    ph.classList.remove('hidden');
-    phText.textContent = 'Conectando 2ª cámara...';
-
-    try {
-      cam2Stream = await navigator.mediaDevices.getUserMedia({
-        video: { deviceId: { exact: devId }, width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 30 } },
-        audio: false
-      });
-      v2.srcObject = cam2Stream;
-      await v2.play();
-      v2.classList.add('visible');
-      ph.classList.add('hidden');
-      cam2Mode = 'local';
-      updateMediaButtons();
-      closeCam2Modal();
-      setHint('2ª cámara USB/Celular conectada en vivo');
-    } catch (err) {
-      console.error(err);
-      disconnectCam2();
-      alert('No se pudo abrir esa cámara (verifica que no sea la misma Cámara 1 ni esté en uso por otra app).');
-    }
+    closeCamModal();
+    startRemoteCamSlot(modalSlot);
   }
 
-  function disconnectCam2() {
-    if (cam2Stream) {
-      cam2Stream.getTracks().forEach(t => t.stop());
-      cam2Stream = null;
+  async function handleModalSecondaryAction(fromTab) {
+    if (modalSlot === 1) {
+      // Quick revert to built-in default PC camera
+      const flt = document.getElementById(fromTab === 'local' ? 'camModalFilterLocal' : 'camModalFilterLink').value;
+      camState[1].filter = flt;
+      closeCamModal();
+      await startLocalCamSlot(1, '');
+    } else {
+      closeCamModal();
+      disableCam2();
     }
-    const v2 = document.getElementById('cam2Video');
-    const iframe = document.getElementById('cam2Iframe');
-    if (v2) {
-      v2.srcObject = null;
-      v2.classList.remove('visible');
-    }
-    if (iframe) {
-      iframe.src = 'about:blank';
-      iframe.classList.remove('visible');
-    }
-    cam2Mode = 'off';
-    document.body.classList.remove('dual-cam');
-    updateMediaButtons();
-    closeCam2Modal();
   }
 
   async function enterStudioMode() {
@@ -3290,7 +3599,7 @@
     document.body.classList.add('studio-mode');
     fitDeck();
     renderSlide();
-    await startCameraAndMic();
+    await startInitialMedia();
   }
 
   function exitStudioMode() {
@@ -3299,13 +3608,13 @@
       if (!ok) return;
       stopStudioRecording();
     }
-    stopCameraAndMic();
+    stopAllStudioMedia();
     isStudioMode = false;
-    document.body.classList.remove('studio-mode');
+    document.body.classList.remove('studio-mode', 'dual-cam');
     fitDeck();
   }
 
-  // ---------------- RECORDING ENGINE v3 (FRAME-SYNCED + AUDIO DELAY COMPENSATION + MIXER) ----------------
+  // ---------------- RECORDING ENGINE v4 (FRAME-SYNCED + AUDIO DELAY COMPENSATION + MIXER) ----------------
   const tabCaptureVideo = document.getElementById('tabCaptureVideo');
   const recCanvas = document.createElement('canvas');
   recCanvas.width = 1280;
@@ -3382,7 +3691,6 @@
       };
       recVfcId = tabCaptureVideo.requestVideoFrameCallback(onVideoFrame);
 
-      // Gentle heartbeat in case the tab is completely static for a moment
       recFallbackTimer = setInterval(() => {
         if (recLoopActive && !isPaused) drawCroppedStageFrame();
       }, 250);
@@ -3435,13 +3743,12 @@
     });
   }
 
-  function buildSyncedAudioTrack(micStream, tabStream) {
-    const micTracks = micStream ? micStream.getAudioTracks() : [];
+  function buildSyncedAudioTrack(localMicStream, tabStream) {
+    const micTracks = localMicStream ? localMicStream.getAudioTracks() : [];
     const tabTracks = tabStream ? tabStream.getAudioTracks() : [];
     if (!micTracks.length && !tabTracks.length) return null;
 
     const delayMs = parseInt(document.getElementById('syncSelect')?.value || '90', 10);
-    // If no delay needed and only mic exists, return raw track directly
     if (delayMs === 0 && !tabTracks.length && micTracks.length) {
       return micTracks[0];
     }
@@ -3492,7 +3799,7 @@
           displaySurface: 'browser',
           frameRate: { ideal: 30, max: 30 }
         },
-        audio: true, // Enables recording remote guest voice from VDO.Ninja if checked
+        audio: true,
         preferCurrentTab: true,
         selfBrowserSurface: 'include',
         surfaceSwitching: 'exclude',
@@ -3505,7 +3812,6 @@
       await tabCaptureVideo.play().catch(() => {});
       await waitForTabVideoReady();
 
-      // Clear background once and draw first keyframe
       recCtx.fillStyle = '#0B162B';
       recCtx.fillRect(0, 0, recCanvas.width, recCanvas.height);
       drawCroppedStageFrame();
@@ -3514,7 +3820,7 @@
 
       recCanvasStream = recCanvas.captureStream(30);
       const tracks = [...recCanvasStream.getVideoTracks()];
-      const mixedAudioTrack = buildSyncedAudioTrack(userMediaStream, displayStream);
+      const mixedAudioTrack = buildSyncedAudioTrack(micStream, displayStream);
       if (mixedAudioTrack) {
         tracks.push(mixedAudioTrack);
       }
@@ -3645,8 +3951,8 @@
 
   // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
-    if (document.getElementById('cam2Modal').classList.contains('open')) {
-      if (e.key === 'Escape') closeCam2Modal();
+    if (document.getElementById('camModal').classList.contains('open')) {
+      if (e.key === 'Escape') closeCamModal();
       return;
     }
     if (document.getElementById('appOverlay').classList.contains('open')) {
