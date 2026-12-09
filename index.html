@@ -1100,7 +1100,7 @@
     z-index: 600;
   }
 
-  /* ================= MODO ESTUDIO v4 (DUAL SOURCE CAM 1 & CAM 2 + DUAL FILTERS) ================= */
+  /* ================= MODO ESTUDIO v5 (DIRECT PEERJS LINK + LIVE DUAL AI FILTERS + CRISP REGION CAPTURE) ================= */
   #studioStage {
     display: contents;
   }
@@ -1109,8 +1109,136 @@
   }
   #studioSidebar,
   #studioControls,
-  #camModal {
+  #camModal,
+  #mobileCamSender {
     display: none;
+  }
+
+  /* ================= MOBILE PHONE CAMERA SENDER MODE (?cam=...) ================= */
+  body.mobile-cam-mode {
+    background: #070E1C;
+    color: #FFFFFF;
+    overflow: auto;
+  }
+  body.mobile-cam-mode #viewport,
+  body.mobile-cam-mode #navHud,
+  body.mobile-cam-mode #progressBar,
+  body.mobile-cam-mode #studioControls,
+  body.mobile-cam-mode #camModal {
+    display: none !important;
+  }
+  body.mobile-cam-mode #mobileCamSender {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 14px 14px 24px;
+    gap: 12px;
+  }
+  .mob-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0F1D36;
+    border: 1.5px solid rgba(251, 191, 36, 0.45);
+    border-radius: 12px;
+    padding: 11px 14px;
+  }
+  .mob-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+  .mob-sub {
+    font-size: 12px;
+    color: #FBBF24;
+    font-weight: 700;
+  }
+  .mob-status {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(251, 191, 36, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    color: #FDE68A;
+    white-space: nowrap;
+  }
+  .mob-status.live {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: #34D399;
+    color: #A7F3D0;
+  }
+  .mob-status.err {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: #F87171;
+    color: #FECACA;
+  }
+  .mob-video-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #040812;
+    border: 2px solid rgba(251, 191, 36, 0.55);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+  }
+  #mobPreview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  #mobPreview.mirrored {
+    transform: scaleX(-1);
+  }
+  .mob-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .mob-btn {
+    height: 46px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: #132546;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .mob-btn.primary {
+    grid-column: 1 / -1;
+    background: #D97724;
+    border-color: #FBBF24;
+    height: 52px;
+    font-size: 15.5px;
+  }
+  .mob-btn.active {
+    background: rgba(15, 118, 110, 0.55);
+    border-color: #2DD4BF;
+  }
+  .mob-btn.muted {
+    background: rgba(185, 28, 28, 0.38);
+    border-color: #F87171;
+    color: #FECACA;
+  }
+  .mob-tip {
+    background: rgba(37, 99, 176, 0.18);
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: #DBEAFE;
   }
 
   /* Active Studio Mode */
@@ -1118,8 +1246,8 @@
     top: 0;
     left: 0;
     right: 0;
-    bottom: 94px;
-    padding: 8px 10px;
+    bottom: 80px;
+    padding: 4px 6px;
     background: #060C18;
   }
 
@@ -1133,17 +1261,18 @@
     display: flex;
     flex-direction: row;
     background: #0B162B;
-    border-radius: 6px;
+    border-radius: 4px;
     overflow: hidden;
     box-shadow: 0 18px 60px rgba(0, 0, 0, 0.65);
     position: relative;
   }
 
+  /* Wider 79% slide zone so text & charts render larger and razor-sharp */
   body.studio-mode #slideZone {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 74%;
+    width: 79%;
     height: 100%;
     position: relative;
     background: #0B162B;
@@ -1152,45 +1281,46 @@
   }
 
   body.studio-mode #deck {
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
-    border-radius: 6px;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+    border-radius: 5px;
     flex-shrink: 0;
+    text-rendering: optimizeLegibility;
   }
 
-  /* Sidebar inside 16:9 Stage (never overlaps slides!) */
+  /* Sleek 21% Sidebar inside 16:9 Stage (never overlaps slides!) */
   body.studio-mode #studioSidebar {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    width: 26%;
+    width: 21%;
     height: 100%;
     background: linear-gradient(180deg, #0F1D36 0%, #132546 100%);
     border-left: 3px solid var(--orange-acc);
-    padding: 14px 14px 12px;
+    padding: 10px 10px 9px;
     color: var(--white);
     position: relative;
     overflow: hidden;
-    gap: 10px;
+    gap: 8px;
   }
 
   .cam-stack {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
 
   .cam-box {
     width: 100%;
     aspect-ratio: 16 / 9;
     background: #070E1C;
-    border: 2px solid rgba(251, 191, 36, 0.58);
-    border-radius: 10px;
+    border: 2px solid rgba(251, 191, 36, 0.62);
+    border-radius: 9px;
     overflow: hidden;
     position: relative;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
   }
 
-  /* Studio Blue Backdrop for transparent/chroma-keyed Remote Link mode */
+  /* Studio Blue Backdrop for transparent/chroma-keyed VDO.Ninja fallback */
   .cam-box.studio-bg-backdrop {
     background:
       radial-gradient(circle at 26% 24%, rgba(217, 119, 36, 0.24) 0%, rgba(15, 29, 54, 0) 68%),
@@ -1199,19 +1329,23 @@
 
   .cam-box.cam2-box {
     display: none;
-    border-color: rgba(96, 165, 250, 0.68);
+    border-color: rgba(96, 165, 250, 0.72);
   }
   body.dual-cam .cam-box.cam2-box {
     display: block;
   }
 
-  /* Shared media elements inside both Cam 1 & Cam 2 boxes */
+  /* Keep raw <video> ALWAYS on-screen at z-index:1 so Chrome never throttles WebRTC frames;
+     AI <canvas> paints cleanly on top at z-index:2 when a background filter is active! */
   .cam-video {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: none;
     background: #070E1C;
+    z-index: 1;
   }
   .cam-video.visible {
     display: block;
@@ -1220,34 +1354,30 @@
   .cam-iframe.mirrored {
     transform: scaleX(-1);
   }
-  /* When AI filter is active on a local cam, keep raw video alive offscreen as MediaPipe source */
-  .cam-video.ai-source-mode {
-    display: block;
-    position: fixed;
-    left: -9999px;
-    top: -9999px;
-    width: 2px;
-    height: 2px;
-    opacity: 0.001;
-    pointer-events: none;
-  }
 
   .cam-canvas {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     display: none;
     object-fit: cover;
+    z-index: 2;
+    pointer-events: none;
   }
   .cam-canvas.visible {
     display: block;
   }
 
   .cam-iframe {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     border: 0;
     display: none;
     background: transparent;
+    z-index: 2;
   }
   .cam-iframe.visible {
     display: block;
@@ -1265,14 +1395,14 @@
 
   .cam-name-badge {
     position: absolute;
-    left: 8px;
-    bottom: 8px;
-    padding: 3px 9px;
-    border-radius: 6px;
-    background: rgba(11, 22, 43, 0.80);
+    left: 7px;
+    bottom: 7px;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: rgba(11, 22, 43, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.16);
     color: #FFFFFF;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     letter-spacing: 0.02em;
     z-index: 4;
@@ -1290,13 +1420,13 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
     background: #0B162B;
     color: #94A3B8;
-    font-size: 12.2px;
+    font-size: 11.5px;
     font-weight: 700;
     text-align: center;
-    padding: 10px;
+    padding: 8px;
     z-index: 3;
   }
   .cam-off-placeholder.hidden {
@@ -1307,22 +1437,22 @@
     background: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-left: 4px solid var(--orange-acc);
-    border-radius: 8px;
-    padding: 8px 11px;
+    border-radius: 7px;
+    padding: 7px 9px;
   }
   .presenter-plate .p-role {
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 700;
-    letter-spacing: 0.07em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--amber-light);
     margin-bottom: 2px;
   }
   .presenter-plate .p-names {
-    font-size: 13.5px;
+    font-size: 12.2px;
     font-weight: 700;
     color: #FFFFFF;
-    line-height: 1.25;
+    line-height: 1.22;
   }
   body.dual-cam .presenter-plate {
     display: none;
@@ -1331,42 +1461,42 @@
   .studio-info-card {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.10);
-    border-radius: 10px;
-    padding: 13px 13px 11px;
+    border-radius: 9px;
+    padding: 10px 10px 9px;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 5px;
   }
   .studio-info-card .si-badge {
     display: inline-block;
     align-self: flex-start;
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     color: var(--amber-light);
     background: rgba(217, 119, 36, 0.18);
     border: 1px solid rgba(217, 119, 36, 0.45);
-    padding: 3px 8px;
-    border-radius: 6px;
+    padding: 2px 7px;
+    border-radius: 5px;
   }
   .studio-info-card .si-title {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
     color: #FFFFFF;
     line-height: 1.15;
   }
   .studio-info-card .si-sub {
-    font-size: 12px;
+    font-size: 11px;
     color: #CBD5E1;
-    line-height: 1.3;
+    line-height: 1.28;
   }
   .studio-info-card .si-meta {
     border-top: 1px solid rgba(255, 255, 255, 0.10);
-    padding-top: 7px;
+    padding-top: 5px;
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    font-size: 11.2px;
+    gap: 2px;
+    font-size: 10.5px;
     color: #94A3B8;
   }
   .studio-info-card .si-meta strong {
@@ -1375,36 +1505,38 @@
 
   /* Compact info card when Dual Camera is enabled */
   body.dual-cam .studio-info-card {
-    padding: 9px 11px;
-    gap: 3px;
+    padding: 7px 9px;
+    gap: 2px;
   }
   body.dual-cam .studio-info-card .si-sub,
   body.dual-cam .studio-info-card .si-meta {
     display: none;
   }
   body.dual-cam .studio-info-card .si-title {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .studio-slide-status {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
   }
   .studio-slide-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 11.8px;
+    font-size: 11px;
     color: #CBD5E1;
     font-weight: 700;
+    gap: 4px;
   }
   .studio-slide-row .s-num {
     color: var(--amber-light);
+    white-space: nowrap;
   }
   .studio-mini-track {
     width: 100%;
-    height: 5px;
+    height: 4px;
     background: rgba(255, 255, 255, 0.12);
     border-radius: 999px;
     overflow: hidden;
@@ -1424,23 +1556,23 @@
     z-index: 80;
   }
 
-  /* PRIVATE PRESENTER CONTROL DOCK — 2 COMPACT ROWS (STRICTLY OUTSIDE #studioStage) */
+  /* PRIVATE PRESENTER CONTROL DOCK — SLIM 80px 2-ROW BAR (STRICTLY OUTSIDE #studioStage) */
   body.studio-mode #studioControls {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 94px;
+    height: 80px;
     background: #070E1C;
     border-top: 1.5px solid rgba(255, 255, 255, 0.14);
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 4px 12px;
-    gap: 6px;
+    padding: 3px 10px;
+    gap: 4px;
     z-index: 900;
     color: #FFFFFF;
-    font-size: 12px;
+    font-size: 11.5px;
     overflow-x: auto;
   }
 
@@ -1448,7 +1580,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 7px;
     width: 100%;
     min-width: max-content;
   }
@@ -1456,16 +1588,16 @@
   .ctrl-group {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     flex-wrap: nowrap;
   }
 
   .cam-dock-pill {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 3px 6px;
-    border-radius: 9px;
+    gap: 4px;
+    padding: 2px 5px;
+    border-radius: 8px;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(251, 191, 36, 0.35);
   }
@@ -1477,12 +1609,12 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 3px 8px;
+    padding: 2px 7px;
     border-radius: 6px;
     background: rgba(15, 118, 110, 0.25);
     border: 1px solid rgba(45, 212, 191, 0.45);
     color: #5EEAD4;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.03em;
     white-space: nowrap;
@@ -1492,11 +1624,11 @@
     background: rgba(255, 255, 255, 0.09);
     color: #FFFFFF;
     border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 7px;
-    height: 31px;
-    padding: 0 9px;
+    border-radius: 6px;
+    height: 28px;
+    padding: 0 8px;
     font-family: inherit;
-    font-size: 11.8px;
+    font-size: 11.4px;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
@@ -1548,11 +1680,11 @@
     background: #132546;
     color: #FFFFFF;
     border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 7px;
-    height: 31px;
-    padding: 0 7px;
+    border-radius: 6px;
+    height: 28px;
+    padding: 0 6px;
     font-family: inherit;
-    font-size: 11.8px;
+    font-size: 11.4px;
     font-weight: 700;
     cursor: pointer;
     outline: none;
@@ -1569,10 +1701,10 @@
   .rec-status-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    height: 31px;
-    padding: 0 9px;
-    border-radius: 7px;
+    gap: 5px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.12);
     font-weight: 700;
@@ -1580,8 +1712,8 @@
     white-space: nowrap;
   }
   .rec-dot {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: #64748B;
   }
@@ -1599,8 +1731,8 @@
   }
 
   .mic-meter {
-    width: 28px;
-    height: 7px;
+    width: 26px;
+    height: 6px;
     background: rgba(255, 255, 255, 0.12);
     border-radius: 999px;
     overflow: hidden;
@@ -1613,9 +1745,9 @@
   }
 
   #studioHint {
-    font-size: 11.2px;
+    font-size: 11px;
     color: #94A3B8;
-    max-width: 310px;
+    max-width: 340px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1644,7 +1776,7 @@
   }
   .cam-dialog {
     width: 100%;
-    max-width: 590px;
+    max-width: 630px;
     background: #0F1D36;
     border: 1.5px solid rgba(251, 191, 36, 0.45);
     border-radius: 14px;
@@ -1656,12 +1788,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 18px;
+    padding: 13px 18px;
     background: #132546;
     border-bottom: 1px solid rgba(255, 255, 255, 0.10);
   }
   .cam-head h3 {
-    font-size: 16.5px;
+    font-size: 16px;
     font-weight: 700;
     color: #FFFFFF;
   }
@@ -1672,13 +1804,13 @@
   }
   .cam-tab {
     flex: 1;
-    padding: 11px 12px;
+    padding: 10px 8px;
     background: transparent;
     border: none;
     border-bottom: 3px solid transparent;
     color: #94A3B8;
     font-family: inherit;
-    font-size: 12.8px;
+    font-size: 12.2px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -1688,12 +1820,12 @@
     background: rgba(255, 255, 255, 0.04);
   }
   .cam-body {
-    padding: 15px 18px 18px;
+    padding: 14px 18px 16px;
   }
   .cam-pane {
     display: none;
     flex-direction: column;
-    gap: 11px;
+    gap: 10px;
   }
   .cam-pane.active {
     display: flex;
@@ -1705,7 +1837,7 @@
   }
   .cam-field label {
     display: block;
-    font-size: 12px;
+    font-size: 11.8px;
     font-weight: 700;
     color: #CBD5E1;
     margin-bottom: 4px;
@@ -1713,27 +1845,27 @@
   .cam-input,
   .cam-modal-select {
     width: 100%;
-    height: 36px;
+    height: 35px;
     background: #070E1C;
     color: #FFFFFF;
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 8px;
     padding: 0 10px;
     font-family: inherit;
-    font-size: 12.8px;
+    font-size: 12.5px;
   }
   .cam-tip {
     background: rgba(37, 99, 176, 0.18);
     border: 1px solid rgba(96, 165, 250, 0.35);
     border-radius: 8px;
     padding: 9px 12px;
-    font-size: 12px;
+    font-size: 11.8px;
     line-height: 1.38;
     color: #DBEAFE;
   }
   .cam-tip.teal {
-    background: rgba(15, 118, 110, 0.20);
-    border-color: rgba(45, 212, 191, 0.40);
+    background: rgba(15, 118, 110, 0.22);
+    border-color: rgba(45, 212, 191, 0.45);
     color: #CCFBF1;
   }
   .cam-link-row {
@@ -1746,12 +1878,41 @@
     align-items: center;
     gap: 8px;
     margin-top: 4px;
-    padding-top: 12px;
+    padding-top: 11px;
     border-top: 1px solid rgba(255, 255, 255, 0.10);
   }
 </style>
 </head>
 <body>
+<!-- MOBILE PHONE CAMERA SENDER UI (SHOWN ONLY WHEN OPENED VIA ?cam=... DIRECT LINK) -->
+<div id="mobileCamSender" aria-label="Cámara Externa Stock Seguro">
+  <div class="mob-header">
+    <div>
+      <div class="mob-title">📱 Stock Seguro · Cámara Externa</div>
+      <div class="mob-sub" id="mobRoleLabel">Conectando al Estudio...</div>
+    </div>
+    <span class="mob-status" id="mobStatusBadge">Iniciando...</span>
+  </div>
+
+  <div class="mob-video-wrap">
+    <video id="mobPreview" class="mirrored" autoplay playsinline muted></video>
+  </div>
+
+  <div class="mob-controls">
+    <button class="mob-btn primary" id="mobBtnConnect" onclick="startMobileSender()">📡 Conectar Cámara al Estudio</button>
+    <button class="mob-btn" id="mobBtnFlip" onclick="flipMobileCamera()">🔄 Cambiar Cámara</button>
+    <button class="mob-btn" id="mobBtnMic" onclick="toggleMobileMic()">🔇 Mic: Apagado</button>
+    <select id="mobQualitySelect" class="cam-modal-select" style="grid-column: 1 / -1; height: 42px;" onchange="restartMobileStream()">
+      <option value="720p" selected>Calidad: 720p HD (Nítido)</option>
+      <option value="480p">Calidad: 480p Fluido (Wi-Fi lento)</option>
+    </select>
+  </div>
+
+  <div class="mob-tip">
+    <strong>✨ Filtros IA automáticos desde el PC:</strong> no necesitas activar nada en tu celular. Desde el computador podrás cambiar en vivo entre <em>Sin filtro</em>, <em>Difuminado</em> y <em>Estudio Azul</em>. Gira el celular en <strong>horizontal</strong> para encuadre 16:9.
+  </div>
+</div>
+
 
 <div id="viewport">
   <div id="studioStage">
@@ -2453,51 +2614,51 @@
     <!-- CLEAN RIGHT SIDEBAR INSIDE 16:9 RECORDED STAGE (NEVER OVERLAPS SLIDES) -->
     <aside id="studioSidebar" aria-label="Panel de expositores">
       <div class="cam-stack">
-        <!-- CAMERA 1 (PC WEBCAM, USB/CABLE PHONE, OR REMOTE LINK) -->
+        <!-- CAMERA 1 (PC WEBCAM, CABLE USB, DIRECT WEBRTC LINK, OR VDO.NINJA BACKUP) -->
         <div class="cam-box cam1-box" id="cam1Box">
           <video id="cam1Video" class="cam-video mirrored" autoplay playsinline muted></video>
-          <canvas id="cam1Canvas" class="cam-canvas" width="480" height="270"></canvas>
+          <canvas id="cam1Canvas" class="cam-canvas" width="640" height="360"></canvas>
           <iframe id="cam1Iframe" class="cam-iframe" allow="camera; microphone; autoplay; fullscreen; display-capture"></iframe>
           <video id="tabCaptureVideo" autoplay playsinline muted></video>
           <span class="cam-name-badge" id="cam1Badge">Diego Ibarra</span>
           <div id="cam1Placeholder" class="cam-off-placeholder">
-            <span style="font-size: 20px;">📷</span>
+            <span style="font-size: 18px;">📷</span>
             <span id="cam1PlaceholderText">Activando cámara principal...</span>
           </div>
         </div>
 
-        <!-- CAMERA 2 (PC/USB/CABLE PHONE OR REMOTE LINK) -->
+        <!-- CAMERA 2 (PC/USB, DIRECT WEBRTC LINK, OR VDO.NINJA BACKUP) -->
         <div class="cam-box cam2-box" id="cam2Box">
           <video id="cam2Video" class="cam-video" autoplay playsinline muted></video>
-          <canvas id="cam2Canvas" class="cam-canvas" width="480" height="270"></canvas>
+          <canvas id="cam2Canvas" class="cam-canvas" width="640" height="360"></canvas>
           <iframe id="cam2Iframe" class="cam-iframe" allow="camera; microphone; autoplay; fullscreen; display-capture"></iframe>
           <span class="cam-name-badge" id="cam2Badge">Natali Vázquez</span>
           <div id="cam2Placeholder" class="cam-off-placeholder">
-            <span style="font-size: 20px;">📱</span>
+            <span style="font-size: 18px;">📱</span>
             <span id="cam2PlaceholderText">Esperando 2ª cámara...</span>
           </div>
         </div>
 
         <div class="presenter-plate">
-          <div class="p-role">Expositores · Ingeniería en Logística</div>
-          <div class="p-names">Diego Ibarra Osorio &amp; Natali Vázquez</div>
+          <div class="p-role">Expositores · Ing. en Logística</div>
+          <div class="p-names">Diego Ibarra &amp; Natali Vázquez</div>
         </div>
       </div>
 
       <div class="studio-info-card">
         <span class="si-badge">ABPRO · ETAPA 3</span>
         <div class="si-title">Stock Seguro</div>
-        <div class="si-sub">Análisis Matemático de Inventario y Punto de Reorden según categorización ABC</div>
+        <div class="si-sub">Análisis Matemático de Inventario y Punto de Reorden ABC</div>
         <div class="si-meta">
-          <div><strong>Asignatura:</strong> Funciones y Geometría (MTFG01)</div>
+          <div><strong>Asignatura:</strong> MTFG01</div>
           <div><strong>Sección:</strong> V-ILO-N2-P2-C1/V</div>
-          <div><strong>Sede:</strong> INACAP Santiago Centro</div>
+          <div><strong>Sede:</strong> INACAP Stgo. Centro</div>
         </div>
       </div>
 
       <div class="studio-slide-status">
         <div class="studio-slide-row">
-          <span id="studioSlideTitle">1. Portada</span>
+          <span id="studioSlideTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">1. Portada</span>
           <span class="s-num" id="studioSlideNum">1 / 13</span>
         </div>
         <div class="studio-mini-track">
@@ -2508,7 +2669,7 @@
   </div>
 </div>
 
-<!-- UNIFIED CAMERA SETUP MODAL (WORKS FOR BOTH CAMERA 1 & CAMERA 2: PC / CABLE USB / REMOTE LINK) -->
+<!-- UNIFIED CAMERA SETUP MODAL (CAM 1 & CAM 2: DIRECT LINK WITH LIVE AI FILTERS / PC-USB / VDO.NINJA BACKUP) -->
 <div id="camModal" role="dialog" aria-modal="true" aria-label="Configurar cámara">
   <div class="cam-dialog">
     <div class="cam-head">
@@ -2516,22 +2677,64 @@
       <button class="st-btn" onclick="closeCamModal()">✕</button>
     </div>
     <div class="cam-tabs">
-      <button class="cam-tab active" id="tabCamLocal" onclick="switchCamModalTab('local')">💻 PC / Externa por Cable (USB / Phone Link)</button>
-      <button class="cam-tab" id="tabCamLink" onclick="switchCamModalTab('link')">🔗 Externa por Link (Celular Wi-Fi / Compañera)</button>
+      <button class="cam-tab active" id="tabCamPeer" onclick="switchCamModalTab('peer')">✨ Link Directo (Filtros IA en vivo)</button>
+      <button class="cam-tab" id="tabCamLocal" onclick="switchCamModalTab('local')">💻 PC / Cable USB</button>
+      <button class="cam-tab" id="tabCamVdo" onclick="switchCamModalTab('vdo')">🌐 Link VDO.Ninja (Respaldo)</button>
     </div>
     <div class="cam-body">
-      <!-- TAB 1: LOCAL PC WEBCAM OR EXTERNAL USB/CABLE PHONE -->
-      <div class="cam-pane active" id="paneCamLocal">
-        <div class="cam-tip" id="camLocalTip">
-          <strong>Cámara del PC o Celular por cable/app:</strong> elige tu cámara integrada del notebook o conecta tu celular por cable/Wi-Fi con <em>Enlace Móvil (Phone Link)</em>, <em>DroidCam</em> o <em>Iriun Webcam</em>. Presiona <strong>↻ Detectar</strong> para verla en la lista.
+      <!-- TAB 1: DIRECT WEBRTC LINK (BUILT-IN PEERJS -> FULL LIVE AI FILTERS ON PC!) -->
+      <div class="cam-pane active" id="paneCamPeer">
+        <div class="cam-tip teal">
+          <strong>Recomendado para celular / compañera:</strong> envía o abre este link directo en el celular. El video llega directo a esta página y <strong>los filtros de Difuminado y Estudio Azul funcionan en vivo al instante desde el PC</strong> sin reabrir enlaces.
         </div>
         <div class="cam-field-row">
           <div class="cam-field">
-            <label>Nombre en pantalla (al usar 2 cámaras):</label>
+            <label>Nombre en pantalla:</label>
+            <input type="text" id="camModalLabelPeer" class="cam-input" value="Diego Ibarra" oninput="syncModalLabels(this.value)" />
+          </div>
+          <div class="cam-field">
+            <label>Filtro de fondo (cambiable en vivo):</label>
+            <select id="camModalFilterPeer" class="cam-modal-select" onchange="syncModalFilter(this.value)">
+              <option value="none">Fondo: Sin filtro (Máx. fluidez)</option>
+              <option value="blur-soft">Fondo: Difuminado suave (Rápido)</option>
+              <option value="blur-strong">Fondo: Difuminado fuerte</option>
+              <option value="studio-bg">Fondo: Estudio Azul</option>
+            </select>
+          </div>
+        </div>
+        <div class="cam-field">
+          <label>Audio desde el celular:</label>
+          <select id="camModalPeerAudio" class="cam-modal-select" onchange="syncModalAudio(this.value)">
+            <option value="no-audio">🔇 Solo Video, sin eco (usa el micrófono del PC)</option>
+            <option value="with-audio">🎤 Video + Audio del celular (ideal para compañera a distancia)</option>
+          </select>
+        </div>
+        <div class="cam-field">
+          <label>Enlace directo para abrir en el celular o enviar por WhatsApp:</label>
+          <div class="cam-link-row">
+            <input type="text" id="camModalPeerUrl" class="cam-input" readonly />
+            <button class="st-btn active-on" onclick="copyModalPeerLink()">📋 Copiar</button>
+            <button class="st-btn" onclick="regenerateModalPeerRoom()" title="Generar nuevo enlace privado">↻</button>
+          </div>
+        </div>
+        <div class="cam-actions">
+          <button class="st-btn" id="btnPeerSecondary" onclick="handleModalSecondaryAction('peer')">💻 Volver a cámara del PC</button>
+          <button class="st-btn cam-ext-on" id="btnPeerApply" onclick="applyCamModalPeer()">▶ Activar Link Directo</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: LOCAL PC WEBCAM OR EXTERNAL USB/CABLE PHONE -->
+      <div class="cam-pane" id="paneCamLocal">
+        <div class="cam-tip">
+          <strong>Cámara del PC o Celular por cable/app:</strong> elige tu webcam integrada o conecta tu celular con <em>Enlace Móvil (Phone Link)</em>, <em>DroidCam</em> o <em>Iriun Webcam</em>. Soporta filtros de Difuminado y Estudio Azul en vivo.
+        </div>
+        <div class="cam-field-row">
+          <div class="cam-field">
+            <label>Nombre en pantalla:</label>
             <input type="text" id="camModalLabelLocal" class="cam-input" value="Diego Ibarra" oninput="syncModalLabels(this.value)" />
           </div>
           <div class="cam-field">
-            <label>Filtro de fondo para esta cámara:</label>
+            <label>Filtro de fondo (cambiable en vivo):</label>
             <select id="camModalFilterLocal" class="cam-modal-select" onchange="syncModalFilter(this.value)">
               <option value="none">Fondo: Sin filtro (Máx. fluidez)</option>
               <option value="blur-soft">Fondo: Difuminado suave (Rápido)</option>
@@ -2541,32 +2744,32 @@
           </div>
         </div>
         <div class="cam-field">
-          <label>Seleccionar dispositivo de cámara (PC, USB o celular conectado):</label>
+          <label>Dispositivo de cámara detectado (PC / USB / Phone Link):</label>
           <div class="cam-link-row">
             <select id="camModalDeviceSelect" class="cam-modal-select"></select>
             <button class="st-btn" onclick="refreshCameraList()" title="Buscar cámaras nuevas">↻ Detectar</button>
           </div>
         </div>
         <div class="cam-actions">
-          <button class="st-btn" id="btnLocalSecondary" onclick="handleModalSecondaryAction('local')">Usar cámara integrada</button>
+          <button class="st-btn" id="btnLocalSecondary" onclick="handleModalSecondaryAction('local')">💻 Usar cámara integrada</button>
           <button class="st-btn cam-ext-on" id="btnLocalApply" onclick="applyCamModalLocal()">▶ Activar esta cámara</button>
         </div>
       </div>
 
-      <!-- TAB 2: EXTERNAL CAMERA BY REMOTE LINK (VDO.NINJA) -->
-      <div class="cam-pane" id="paneCamLink">
-        <div class="cam-tip" id="camLinkTip">
-          <strong>Sin instalar apps (VDO.Ninja WebRTC):</strong> copia este enlace privado y ábrelo en Chrome de tu celular (o envíalo por WhatsApp a tu compañera). El filtro elegido abajo ya va incluido dentro del enlace.
+      <!-- TAB 3: VDO.NINJA BACKUP LINK -->
+      <div class="cam-pane" id="paneCamVdo">
+        <div class="cam-tip">
+          <strong>Alternativa de respaldo (VDO.Ninja):</strong> úsala solo si una red móvil bloquea el Link Directo. Incluye parámetros <code>&amp;effects=3</code> (difuminado) y <code>&amp;effects=4</code> (fondo verde recortado a Estudio Azul).
         </div>
         <div class="cam-field-row">
           <div class="cam-field">
             <label>Nombre en pantalla:</label>
-            <input type="text" id="camModalLabelLink" class="cam-input" value="Diego Ibarra" oninput="syncModalLabels(this.value)" />
+            <input type="text" id="camModalLabelVdo" class="cam-input" value="Diego Ibarra" oninput="syncModalLabels(this.value)" />
           </div>
           <div class="cam-field">
-            <label>Filtro de fondo incluido en el Link:</label>
-            <select id="camModalFilterLink" class="cam-modal-select" onchange="syncModalFilter(this.value)">
-              <option value="none">Fondo: Sin filtro (Máx. fluidez)</option>
+            <label>Filtro inicial incluido en el link VDO:</label>
+            <select id="camModalFilterVdo" class="cam-modal-select" onchange="syncModalFilter(this.value)">
+              <option value="none">Fondo: Sin filtro</option>
               <option value="blur-soft">Fondo: Difuminado suave</option>
               <option value="blur-strong">Fondo: Difuminado fuerte</option>
               <option value="studio-bg">Fondo: Estudio Azul</option>
@@ -2574,26 +2777,23 @@
           </div>
         </div>
         <div class="cam-field">
-          <label>Audio del enlace:</label>
-          <select id="camModalVdoAudio" class="cam-modal-select" onchange="refreshModalVdoLink()">
-            <option value="no-audio">🔇 Solo Video, sin eco (usa el micrófono del PC)</option>
-            <option value="with-audio">🎤 Video + Audio desde el Link (para compañera a distancia)</option>
+          <label>Audio del enlace VDO.Ninja:</label>
+          <select id="camModalVdoAudio" class="cam-modal-select" onchange="syncModalAudio(this.value)">
+            <option value="no-audio">🔇 Solo Video, sin eco</option>
+            <option value="with-audio">🎤 Video + Audio desde VDO.Ninja</option>
           </select>
         </div>
         <div class="cam-field">
-          <label>Enlace privado para abrir en el celular o enviar por WhatsApp:</label>
+          <label>Enlace VDO.Ninja (ábrelo después de elegir el filtro):</label>
           <div class="cam-link-row">
             <input type="text" id="camModalVdoPushUrl" class="cam-input" readonly />
             <button class="st-btn active-on" onclick="copyModalVdoLink()">📋 Copiar</button>
-            <button class="st-btn" onclick="regenerateModalVdoRoom()" title="Generar nuevo código privado">↻</button>
+            <button class="st-btn" onclick="regenerateModalVdoRoom()" title="Generar nuevo código">↻</button>
           </div>
         </div>
-        <div class="cam-tip teal">
-          <strong>Nota sobre filtros y audio por Link:</strong> si cambias el filtro después de abrir el enlace en el celular, vuelve a abrir el enlace actualizado (o toca el ícono de ajustes ⚙️ en el celular). Si usas <em>Video + Audio</em>, marca <strong>"Compartir también audio de la pestaña"</strong> al grabar.
-        </div>
         <div class="cam-actions">
-          <button class="st-btn" id="btnLinkSecondary" onclick="handleModalSecondaryAction('link')">Volver a cámara del PC</button>
-          <button class="st-btn cam-ext-on" id="btnLinkApply" onclick="applyCamModalRemote()">▶ Activar cámara por Link</button>
+          <button class="st-btn" id="btnVdoSecondary" onclick="handleModalSecondaryAction('vdo')">💻 Volver a cámara del PC</button>
+          <button class="st-btn cam-ext-on" id="btnVdoApply" onclick="applyCamModalVdo()">▶ Activar VDO.Ninja</button>
         </div>
       </div>
     </div>
@@ -2610,15 +2810,16 @@
         <span class="rec-dot" id="recDot"></span>
         <span id="recTimer">00:00</span>
       </div>
-      <select id="qualitySelect" class="st-select" title="720p Fluido es ideal en notebooks y mantiene textos súper nítidos">
-        <option value="720p" selected>720p Fluido</option>
-        <option value="1080p">1080p HD</option>
+      <select id="qualitySelect" class="st-select" title="1080p Nítido usa captura nativa sin reescalado y 8 Mbps para texto ultra claro">
+        <option value="1080p-hq" selected>1080p Nítido (8M)</option>
+        <option value="1080p-ultra">1080p Máxima (12M)</option>
+        <option value="720p">720p Fluido (4.5M)</option>
       </select>
-      <select id="formatSelect" class="st-select" title="WebM es el formato más estable en Chrome/Edge de Windows">
-        <option value="webm" selected>WebM</option>
-        <option value="mp4">MP4</option>
+      <select id="formatSelect" class="st-select" title="WebM (VP9) conserva la máxima nitidez en textos y gráficos en Chrome/Edge">
+        <option value="webm" selected>WebM (VP9)</option>
+        <option value="mp4">MP4 (H.264)</option>
       </select>
-      <select id="syncSelect" class="st-select" title="Ajusta el micro-retardo de tu voz para sincronizarla exacto con tus labios">
+      <select id="syncSelect" class="st-select" title="Ajusta el micro-retardo de tu voz para sincronizarla con tus labios">
         <option value="0">Sincr: 0 ms</option>
         <option value="90" selected>Sincr: 90 ms</option>
         <option value="150">Sincr: 150 ms</option>
@@ -2635,7 +2836,7 @@
       <button class="st-btn" id="stBtnPrev" onclick="prevSlide()" title="Anterior (←)">◀</button>
       <select id="stSlideSelect" class="st-select" style="max-width: 150px;" onchange="goToSlide(parseInt(this.value, 10))" aria-label="Diapositiva en Modo Estudio"></select>
       <button class="st-btn" id="stBtnNext" onclick="nextSlide()" title="Siguiente (→)">▶</button>
-      <button class="st-btn" onclick="toggleFullscreen()" title="Pantalla completa (F)">⛶</button>
+      <button class="st-btn active-on" onclick="toggleFullscreen()" title="Activa Pantalla Completa (F) antes de grabar para máxima nitidez de texto">⛶ Full HD (F)</button>
       <button class="st-btn" onclick="exitStudioMode()" title="Volver a presentación normal">✕ Salir</button>
     </div>
   </div>
@@ -2646,10 +2847,10 @@
       <!-- CAMERA 1 GROUP -->
       <div class="cam-dock-pill">
         <button class="st-btn active-on" id="btnToggleCam1" onclick="toggleCamEnabled(1)" title="Pausar/reanudar Cámara 1">📹 C1</button>
-        <button class="st-btn" id="btnConfigCam1" onclick="openCamModal(1)" title="Elegir entre cámara del PC, cable USB o externa por Link">⚙️ C1: PC/USB</button>
+        <button class="st-btn" id="btnConfigCam1" onclick="openCamModal(1)" title="Configurar Cámara 1 (Link Directo con Filtros IA, PC o Cable USB)">⚙️ C1: PC/USB</button>
         <button class="st-btn active-on" id="btnMirror1" onclick="toggleCamMirror(1)" title="Voltear Cámara 1 horizontalmente">🪞</button>
-        <select id="cam1FilterSelect" class="st-select" onchange="setCamFilter(1, this.value)" title="Filtro de fondo de Cámara 1">
-          <option value="none" selected>C1: Sin filtro (Fluido)</option>
+        <select id="cam1FilterSelect" class="st-select" onchange="setCamFilter(1, this.value)" title="Filtro de fondo en vivo de Cámara 1">
+          <option value="none" selected>C1: Sin filtro</option>
           <option value="blur-soft">C1: Difuminado suave</option>
           <option value="blur-strong">C1: Difuminado fuerte</option>
           <option value="studio-bg">C1: Estudio Azul</option>
@@ -2658,10 +2859,10 @@
 
       <!-- CAMERA 2 GROUP -->
       <div class="cam-dock-pill cam2-pill">
-        <button class="st-btn" id="btnConfigCam2" onclick="openCamModal(2)" title="Conectar 2ª cámara (cable USB, PC o celular/compañera por Link)">➕ 2ª Cámara</button>
+        <button class="st-btn" id="btnConfigCam2" onclick="openCamModal(2)" title="Conectar 2ª cámara (Link Directo con Filtros IA, PC o Cable USB)">➕ 2ª Cámara</button>
         <button class="st-btn" id="btnMirror2" onclick="toggleCamMirror(2)" disabled title="Voltear Cámara 2 horizontalmente">🪞</button>
-        <select id="cam2FilterSelect" class="st-select" onchange="setCamFilter(2, this.value)" disabled title="Filtro de fondo de Cámara 2">
-          <option value="none" selected>C2: Sin filtro (Fluido)</option>
+        <select id="cam2FilterSelect" class="st-select" onchange="setCamFilter(2, this.value)" disabled title="Filtro de fondo en vivo de Cámara 2">
+          <option value="none" selected>C2: Sin filtro</option>
           <option value="blur-soft">C2: Difuminado suave</option>
           <option value="blur-strong">C2: Difuminado fuerte</option>
           <option value="studio-bg">C2: Estudio Azul</option>
@@ -2670,7 +2871,7 @@
     </div>
 
     <div class="ctrl-group">
-      <span id="studioHint">Ambas cámaras soportan PC, Cable USB o Link + filtros</span>
+      <span id="studioHint">Tip: activa ⛶ Full HD (F) antes de grabar para texto ultra nítido</span>
     </div>
   </div>
 </div>
@@ -2680,13 +2881,250 @@
   <button class="hud-btn" id="btnPrev" onclick="prevSlide()" title="Anterior (←)">◀</button>
   <select id="slideSelect" onchange="goToSlide(parseInt(this.value, 10))" aria-label="Ir a diapositiva"></select>
   <button class="hud-btn" id="btnNext" onclick="nextSlide()" title="Siguiente (→)">▶</button>
-  <button class="hud-btn studio-launch" id="btnStudioMode" onclick="enterStudioMode()" title="Abrir Modo Estudio con 1 o 2 cámaras configurables y filtros">🎥 Modo Estudio</button>
+  <button class="hud-btn studio-launch" id="btnStudioMode" onclick="enterStudioMode()" title="Abrir Modo Estudio con Link Directo (Filtros IA en vivo) y grabación HD nítida">🎥 Modo Estudio</button>
   <button class="hud-btn" id="btnFs" onclick="toggleFullscreen()" title="Pantalla completa (F)">⛶</button>
 </nav>
 
 <div id="progressBar"></div>
 
 <script>
+  const PEER_ICE_SERVERS = [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' },
+    { urls: 'stun:stun3.l.google.com:19302' },
+    { urls: 'stun:stun4.l.google.com:19302' }
+  ];
+
+  function loadPeerJsScript() {
+    return new Promise((resolve, reject) => {
+      if (window.Peer) {
+        resolve();
+        return;
+      }
+      const trySrc = (urls) => {
+        if (!urls.length) {
+          reject(new Error('No se pudo cargar PeerJS'));
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = urls[0];
+        s.crossOrigin = 'anonymous';
+        s.onload = () => resolve();
+        s.onerror = () => trySrc(urls.slice(1));
+        document.head.appendChild(s);
+      };
+      trySrc([
+        'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
+        'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'
+      ]);
+    });
+  }
+
+  // =========================================================================
+  // MOBILE PHONE CAMERA SENDER MODE (ACTIVATES AUTOMATICALLY ON ?cam=...)
+  // =========================================================================
+  const urlParams = new URLSearchParams(window.location.search);
+  const mobileTargetPeerId = urlParams.get('cam');
+  let mobStream = null;
+  let mobPeer = null;
+  let mobCall = null;
+  let mobRetryTimer = null;
+  let mobFacing = 'user';
+  let mobMicEnabled = urlParams.get('audio') === '1';
+
+  function setMobStatus(text, cls = '') {
+    const el = document.getElementById('mobStatusBadge');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'mob-status' + (cls ? ' ' + cls : '');
+  }
+
+  function updateMobButtons() {
+    const bMic = document.getElementById('mobBtnMic');
+    if (bMic) {
+      bMic.textContent = mobMicEnabled ? '🎤 Mic: Activo' : '🔇 Mic: Apagado';
+      bMic.classList.toggle('active', mobMicEnabled);
+      bMic.classList.toggle('muted', !mobMicEnabled);
+    }
+    const prev = document.getElementById('mobPreview');
+    if (prev) prev.classList.toggle('mirrored', mobFacing === 'user');
+  }
+
+  async function acquireMobileStream() {
+    const q = document.getElementById('mobQualitySelect')?.value || '720p';
+    const w = q === '720p' ? 1280 : 854;
+    const h = q === '720p' ? 720 : 480;
+    const constraints = {
+      video: {
+        facingMode: { ideal: mobFacing },
+        width: { ideal: w },
+        height: { ideal: h },
+        frameRate: { ideal: 30, max: 30 }
+      },
+      audio: mobMicEnabled
+        ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        : false
+    };
+    const stream = await navigator.mediaDevices.getUserMedia(constraints);
+    stream.getAudioTracks().forEach(t => t.enabled = mobMicEnabled);
+    return stream;
+  }
+
+  function placeMobileCall() {
+    if (!mobPeer || mobPeer.destroyed || !mobStream || !mobileTargetPeerId) return;
+    if (mobCall) {
+      try { mobCall.close(); } catch (e) {}
+    }
+    setMobStatus('Conectando...', '');
+    mobCall = mobPeer.call(mobileTargetPeerId, mobStream);
+    if (!mobCall) return;
+
+    const pc = mobCall.peerConnection;
+    if (pc) {
+      pc.onconnectionstatechange = () => {
+        const st = pc.connectionState;
+        if (st === 'connected') {
+          setMobStatus('🟢 En vivo', 'live');
+          if (mobRetryTimer) {
+            clearInterval(mobRetryTimer);
+            mobRetryTimer = null;
+          }
+        } else if (st === 'disconnected' || st === 'failed') {
+          setMobStatus('Reconectando...', '');
+          scheduleMobileRetry();
+        }
+      };
+    }
+    mobCall.on('close', () => {
+      setMobStatus('Esperando PC...', '');
+      scheduleMobileRetry();
+    });
+    mobCall.on('error', () => {
+      setMobStatus('Reintentando...', '');
+      scheduleMobileRetry();
+    });
+  }
+
+  function scheduleMobileRetry() {
+    if (mobRetryTimer) return;
+    mobRetryTimer = setInterval(() => {
+      const state = mobCall?.peerConnection?.connectionState;
+      if (state === 'connected') {
+        clearInterval(mobRetryTimer);
+        mobRetryTimer = null;
+        return;
+      }
+      if (mobPeer && mobPeer.open && mobStream) {
+        placeMobileCall();
+      }
+    }, 3000);
+  }
+
+  async function startMobileSender() {
+    try {
+      setMobStatus('Abriendo cámara...', '');
+      if (navigator.wakeLock?.request) {
+        navigator.wakeLock.request('screen').catch(() => {});
+      }
+      if (mobStream) {
+        mobStream.getTracks().forEach(t => t.stop());
+      }
+      mobStream = await acquireMobileStream();
+      const prev = document.getElementById('mobPreview');
+      prev.srcObject = mobStream;
+      await prev.play().catch(() => {});
+      updateMobButtons();
+
+      await loadPeerJsScript();
+      if (mobPeer) {
+        try { mobPeer.destroy(); } catch (e) {}
+      }
+      mobPeer = new window.Peer(undefined, {
+        debug: 1,
+        config: { iceServers: PEER_ICE_SERVERS }
+      });
+
+      mobPeer.on('open', () => {
+        placeMobileCall();
+        scheduleMobileRetry();
+        const btn = document.getElementById('mobBtnConnect');
+        if (btn) btn.textContent = '🔄 Reconectar al Estudio';
+      });
+      mobPeer.on('error', (err) => {
+        if (err && err.type === 'peer-unavailable') {
+          setMobStatus('Esperando PC...', '');
+          scheduleMobileRetry();
+        } else {
+          setMobStatus('Error red · Reintentando', 'err');
+          scheduleMobileRetry();
+        }
+      });
+    } catch (err) {
+      console.error(err);
+      setMobStatus('Permiso denegado', 'err');
+      alert('Permite el acceso a la cámara en Chrome/Safari y vuelve a tocar "Conectar Cámara al Estudio".');
+    }
+  }
+
+  async function flipMobileCamera() {
+    mobFacing = mobFacing === 'user' ? 'environment' : 'user';
+    await restartMobileStream();
+  }
+
+  async function restartMobileStream() {
+    if (!mobStream) {
+      await startMobileSender();
+      return;
+    }
+    try {
+      const newStream = await acquireMobileStream();
+      const newVTrack = newStream.getVideoTracks()[0];
+      const newATrack = newStream.getAudioTracks()[0];
+
+      if (mobCall && mobCall.peerConnection) {
+        const senders = mobCall.peerConnection.getSenders();
+        const vSender = senders.find(s => s.track && s.track.kind === 'video');
+        if (vSender && newVTrack) await vSender.replaceTrack(newVTrack);
+        const aSender = senders.find(s => s.track && s.track.kind === 'audio');
+        if (aSender && newATrack) await aSender.replaceTrack(newATrack);
+      }
+
+      mobStream.getTracks().forEach(t => t.stop());
+      mobStream = newStream;
+      document.getElementById('mobPreview').srcObject = mobStream;
+      updateMobButtons();
+    } catch (e) {
+      console.warn(e);
+      await startMobileSender();
+    }
+  }
+
+  async function toggleMobileMic() {
+    mobMicEnabled = !mobMicEnabled;
+    updateMobButtons();
+    if (!mobStream) return;
+    const aTracks = mobStream.getAudioTracks();
+    if (aTracks.length) {
+      aTracks.forEach(t => t.enabled = mobMicEnabled);
+    } else if (mobMicEnabled) {
+      await startMobileSender();
+    }
+  }
+
+  if (mobileTargetPeerId) {
+    document.body.classList.add('mobile-cam-mode');
+    const slotLabel = urlParams.get('slot') === '2' ? 'Cámara 2' : 'Cámara Principal (C1)';
+    const nameParam = urlParams.get('name');
+    document.getElementById('mobRoleLabel').textContent = nameParam ? `${slotLabel} · ${nameParam}` : slotLabel;
+    updateMobButtons();
+    // Auto-start camera right away on load (user can also tap button on iOS if blocked)
+    startMobileSender();
+  }
+
+  // =========================================================================
+  // DESKTOP PRESENTATION + MODO ESTUDIO v5
+  // =========================================================================
   const slides = Array.from(document.querySelectorAll('.slide'));
   const deck = document.getElementById('deck');
   const slideSelect = document.getElementById('slideSelect');
@@ -2701,21 +3139,23 @@
   let current = 0;
   let isStudioMode = false;
 
-  // Populate both slide selectors
-  slides.forEach((s, idx) => {
-    const label = s.dataset.title || `Diapositiva ${idx + 1}`;
-    const opt1 = document.createElement('option');
-    opt1.value = idx;
-    opt1.textContent = label;
-    slideSelect.appendChild(opt1);
+  if (!mobileTargetPeerId) {
+    slides.forEach((s, idx) => {
+      const label = s.dataset.title || `Diapositiva ${idx + 1}`;
+      const opt1 = document.createElement('option');
+      opt1.value = idx;
+      opt1.textContent = label;
+      slideSelect.appendChild(opt1);
 
-    const opt2 = document.createElement('option');
-    opt2.value = idx;
-    opt2.textContent = label;
-    stSlideSelect.appendChild(opt2);
-  });
+      const opt2 = document.createElement('option');
+      opt2.value = idx;
+      opt2.textContent = label;
+      stSlideSelect.appendChild(opt2);
+    });
+  }
 
   function fitDeck() {
+    if (mobileTargetPeerId) return;
     if (!isStudioMode) {
       studioStage.style.width = '';
       studioStage.style.height = '';
@@ -2725,9 +3165,9 @@
       const scale = Math.min(vw / 1333, vh / 750);
       deck.style.transform = `scale(${scale})`;
     } else {
-      // Fit exact 16:9 broadcast stage inside viewport above private control dock (94px)
-      const availW = window.innerWidth - 20;
-      const availH = window.innerHeight - 94 - 16;
+      // Maximize exact 16:9 broadcast stage above slim 80px private dock
+      const availW = window.innerWidth - 12;
+      const availH = window.innerHeight - 80 - 8;
       let stageW = availW;
       let stageH = stageW * (9 / 16);
       if (stageH > availH) {
@@ -2739,15 +3179,16 @@
       studioStage.style.width = `${stageW}px`;
       studioStage.style.height = `${stageH}px`;
 
-      // Fit 1333x750 slide cleanly inside left 74% slideZone with small breathing margin
-      const zoneW = stageW * 0.74 - 16;
-      const zoneH = stageH - 16;
+      // Fit 1333x750 slide cleanly inside wider 79% slideZone with minimal breathing margin
+      const zoneW = stageW * 0.79 - 12;
+      const zoneH = stageH - 12;
       const scale = Math.min(zoneW / 1333, zoneH / 750);
       deck.style.transform = `scale(${scale})`;
     }
   }
 
   function renderSlide() {
+    if (mobileTargetPeerId) return;
     slides.forEach((s, idx) => s.classList.toggle('active', idx === current));
     slideSelect.value = current;
     stSlideSelect.value = current;
@@ -2774,7 +3215,6 @@
   function nextSlide() { goToSlide(current + 1); }
   function prevSlide() { goToSlide(current - 1); }
 
-  // Slide 7 mode toggle: Live App vs Static Summary
   function setSlide7Mode(mode) {
     const isLive = mode === 'live';
     document.getElementById('paneLive').classList.toggle('active', isLive);
@@ -2783,7 +3223,6 @@
     document.getElementById('btnModeSummary').classList.toggle('active', !isLive);
   }
 
-  // Move live iframe smoothly into overlay without losing loaded Excel/state
   function openAppOverlay() {
     const iframe = document.getElementById('liveAppIframe');
     document.getElementById('overlayFrameWrap').appendChild(iframe);
@@ -2806,7 +3245,7 @@
   }
 
   // =========================================================================
-  // MODO ESTUDIO v4: DUAL CONFIGURABLE CAMERAS (PC / USB / LINK) + DUAL FILTERS
+  // MODO ESTUDIO v5: DIRECT PEERJS LINK + LOCAL PC/USB + VDO BACKUP + LIVE DUAL AI FILTERS
   // =========================================================================
   const studioHint = document.getElementById('studioHint');
 
@@ -2817,21 +3256,29 @@
     return { canvas: c, ctx: c.getContext('2d', { alpha }) };
   }
 
-  function createCamSlot(id, defaultLabel, defaultMirror, defaultVdoAudio) {
-    const fg = makeOffscreen(480, 270, true);
-    const tiny = makeOffscreen(68, 38, false);
+  function randomTag(prefix) {
+    return prefix + Math.random().toString(36).slice(2, 8);
+  }
+
+  function createCamSlot(id, defaultLabel, defaultMirror, defaultAudio) {
+    const fg = makeOffscreen(640, 360, true);
+    const tiny = makeOffscreen(80, 45, false);
     const canvas = document.getElementById(`cam${id}Canvas`);
     return {
       id,
-      mode: id === 1 ? 'local' : 'off', // 'local' | 'remote' | 'off'
+      mode: id === 1 ? 'local' : 'off', // 'local' | 'peer' | 'vdo' | 'off'
       enabled: id === 1,
       deviceId: '',
       stream: null,
+      peer: null,
+      peerCall: null,
+      peerRoomId: randomTag(`stockseguro-c${id}-`),
+      vdoRoomId: randomTag(`stockvdo${id}`),
+      audioMode: defaultAudio, // 'no-audio' | 'with-audio'
       mirror: defaultMirror,
       filter: 'none', // 'none' | 'blur-soft' | 'blur-strong' | 'studio-bg'
+      hasPaintedAiFrame: false,
       label: defaultLabel,
-      vdoRoomId: `stockc${id}` + Math.random().toString(36).slice(2, 8),
-      vdoAudio: defaultVdoAudio,
       box: document.getElementById(`cam${id}Box`),
       video: document.getElementById(`cam${id}Video`),
       canvas,
@@ -2852,14 +3299,14 @@
     2: createCamSlot(2, 'Natali Vázquez', false, 'with-audio')
   };
 
-  // Independent PC Microphone stream (never drops when switching Cam 1 to Link/USB!)
+  // Independent PC Microphone stream
   let micStream = null;
   let micEnabled = true;
   let audioCtx = null;
   let analyser = null;
   let audioMeterRaf = null;
 
-  // Shared single MediaPipe SelfieSegmentation worker (round-robin across Cam 1 & Cam 2 -> zero WASM conflict!)
+  // Shared single MediaPipe SelfieSegmentation worker (runs live on BOTH PC/USB & Direct Link cams!)
   let selfieSeg = null;
   let segLoaded = false;
   let segBusy = false;
@@ -2870,9 +3317,9 @@
 
   // Modal state
   let modalSlot = 1;
-  let modalActiveTab = 'local';
+  let modalActiveTab = 'peer';
 
-  // Recording & A/V Sync state
+  // Recording & Region Capture state
   let displayStream = null;
   let mediaRecorder = null;
   let recordedChunks = [];
@@ -2882,8 +3329,10 @@
   let isPaused = false;
   let recAudioCtx = null;
   let recAudioDest = null;
+  let usingNativeRegionCrop = false;
 
   function setHint(msg) {
+    if (!studioHint) return;
     studioHint.textContent = msg;
     studioHint.title = msg;
   }
@@ -2902,15 +3351,36 @@
     return { sx, sy, sw, sh };
   }
 
+  function getHostingBaseUrl() {
+    if (window.location.protocol.startsWith('http')) {
+      return window.location.origin + window.location.pathname;
+    }
+    return 'https://dibarraosorio-coder.github.io/Presentaciones-2-Semestre-2026/';
+  }
+
+  function buildPeerSenderUrl(slotId, audioOverride = null, labelOverride = null) {
+    const c = camState[slotId];
+    const aud = audioOverride !== null ? audioOverride : c.audioMode;
+    const lbl = labelOverride !== null ? labelOverride : c.label;
+    const base = getHostingBaseUrl();
+    const qs = new URLSearchParams({
+      cam: c.peerRoomId,
+      slot: String(slotId),
+      audio: aud === 'with-audio' ? '1' : '0',
+      name: lbl
+    });
+    return `${base}?${qs.toString()}`;
+  }
+
   function buildVdoPushUrl(slotId, filterOverride = null, audioOverride = null) {
     const c = camState[slotId];
     const flt = filterOverride !== null ? filterOverride : c.filter;
-    const aud = audioOverride !== null ? audioOverride : c.vdoAudio;
-    let url = `https://vdo.ninja/?push=${c.vdoRoomId}&webcam&quality=1&effects&cleanoutput`;
+    const aud = audioOverride !== null ? audioOverride : c.audioMode;
+    let url = `https://vdo.ninja/?push=${c.vdoRoomId}&webcam&quality=1&cleanoutput`;
     if (aud === 'no-audio') url += '&audiodevice=0';
-    if (flt === 'blur-soft') url += '&backgroundblur=4';
-    else if (flt === 'blur-strong') url += '&backgroundblur=12';
-    else if (flt === 'studio-bg') url += '&greenscreen';
+    if (flt === 'blur-soft') url += '&effects=3&effectvalue=5';
+    else if (flt === 'blur-strong') url += '&effects=3&effectvalue=15';
+    else if (flt === 'studio-bg') url += '&effects=4';
     return url;
   }
 
@@ -2918,28 +3388,34 @@
     const c = camState[slotId];
     let url = `https://vdo.ninja/?view=${c.vdoRoomId}&cleanoutput&autostart&cover&transparent`;
     if (c.filter === 'studio-bg') {
-      url += '&viewchroma=00ff00&viewchromathreshold=32&viewchromasmoothing=45';
+      url += '&viewchroma=00ff00&viewchromathreshold=35&viewchromasmoothing=45';
     }
     return url;
   }
 
+  function usesVideoPipeline(c) {
+    return c.mode === 'local' || c.mode === 'peer';
+  }
+
   function syncCamDisplay(slotId) {
     const c = camState[slotId];
-    const isLocal = c.mode === 'local';
-    const isRemote = c.mode === 'remote';
-    const useAiCanvas = isLocal && c.enabled && c.filter !== 'none' && segLoaded;
+    const isVidPipe = usesVideoPipeline(c);
+    const isVdo = c.mode === 'vdo';
+    const hasStream = !!(isVidPipe && c.stream);
+    const wantAi = isVidPipe && c.enabled && hasStream && c.filter !== 'none' && segLoaded;
 
-    c.video.classList.toggle('visible', isLocal && !useAiCanvas);
-    c.video.classList.toggle('ai-source-mode', useAiCanvas);
+    // Keep raw video visible at z-index:1 whenever stream exists so Chrome never throttles WebRTC frames
+    c.video.classList.toggle('visible', isVidPipe && c.enabled && hasStream);
     c.video.classList.toggle('mirrored', c.mirror);
 
-    c.canvas.classList.toggle('visible', useAiCanvas);
+    // Paint AI canvas cleanly on top at z-index:2 once first AI frame is ready
+    c.canvas.classList.toggle('visible', wantAi && c.hasPaintedAiFrame);
 
-    c.iframe.classList.toggle('visible', isRemote && c.enabled);
+    c.iframe.classList.toggle('visible', isVdo && c.enabled);
     c.iframe.classList.toggle('mirrored', c.mirror);
 
-    // Studio Blue gradient backdrop behind transparent chroma-keyed remote iframe
-    c.box.classList.toggle('studio-bg-backdrop', isRemote && c.filter === 'studio-bg');
+    // Studio Blue gradient backdrop behind transparent chroma-keyed VDO.Ninja iframe
+    c.box.classList.toggle('studio-bg-backdrop', isVdo && c.filter === 'studio-bg');
 
     if (c.mode === 'off') {
       c.placeholder.classList.remove('hidden');
@@ -2947,7 +3423,7 @@
     } else if (!c.enabled) {
       c.placeholder.classList.remove('hidden');
       c.placeholderText.textContent = `Cámara ${slotId} pausada`;
-    } else if (isLocal && !c.stream) {
+    } else if (isVidPipe && !c.stream) {
       c.placeholder.classList.remove('hidden');
     } else {
       c.placeholder.classList.add('hidden');
@@ -2958,27 +3434,27 @@
     const c1 = camState[1];
     const c2 = camState[2];
 
-    // Cam 1 controls
     const bCam1 = document.getElementById('btnToggleCam1');
     bCam1.classList.toggle('active-on', c1.enabled && c1.mode !== 'off');
     bCam1.classList.toggle('muted-off', !c1.enabled || c1.mode === 'off');
     bCam1.textContent = (c1.enabled && c1.mode !== 'off') ? '📹 C1' : '🚫 C1';
 
     const bCfg1 = document.getElementById('btnConfigCam1');
-    bCfg1.classList.toggle('cam-ext-on', c1.mode === 'remote');
+    bCfg1.classList.toggle('cam-ext-on', c1.mode === 'peer' || c1.mode === 'vdo');
     bCfg1.classList.toggle('active-on', c1.mode === 'local');
-    bCfg1.textContent = c1.mode === 'remote' ? '🔗 C1: Link' : '⚙️ C1: PC/USB';
+    bCfg1.textContent = c1.mode === 'peer'
+      ? '✨ C1: Link IA'
+      : (c1.mode === 'vdo' ? '🌐 C1: VDO' : '⚙️ C1: PC/USB');
 
     document.getElementById('btnMirror1').classList.toggle('active-on', c1.mirror);
     document.getElementById('cam1FilterSelect').value = c1.filter;
 
-    // Cam 2 controls
     const c2Active = c2.mode !== 'off';
     const bCfg2 = document.getElementById('btnConfigCam2');
     bCfg2.classList.toggle('cam-ext-on', c2Active);
     bCfg2.textContent = !c2Active
       ? '➕ 2ª Cámara'
-      : (c2.mode === 'remote' ? '🔗 C2: Link' : '⚙️ C2: PC/USB');
+      : (c2.mode === 'peer' ? '✨ C2: Link IA' : (c2.mode === 'vdo' ? '🌐 C2: VDO' : '⚙️ C2: PC/USB'));
 
     const bMir2 = document.getElementById('btnMirror2');
     bMir2.disabled = !c2Active;
@@ -2990,7 +3466,6 @@
 
     document.body.classList.toggle('dual-cam', c2Active);
 
-    // Mic control
     const bMic = document.getElementById('btnToggleMic');
     const hasMic = !!(micStream && micStream.getAudioTracks().length);
     bMic.classList.toggle('active-on', hasMic && micEnabled);
@@ -3016,7 +3491,7 @@
   async function initSegmentation() {
     if (segLoaded) return true;
     try {
-      setHint('Cargando motor rápido de difuminado / fondo azul IA...');
+      setHint('Cargando motor IA para difuminado y Estudio Azul...');
       await loadMediaPipeScript();
       selfieSeg = new window.SelfieSegmentation({
         locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
@@ -3039,7 +3514,7 @@
   function onSegmentationResults(results) {
     segBusy = false;
     const c = camState[segCurrentSlot];
-    if (!isStudioMode || !c || c.mode !== 'local' || !c.enabled || c.filter === 'none' || !results || !results.image) {
+    if (!isStudioMode || !c || !usesVideoPipeline(c) || !c.enabled || c.filter === 'none' || !results || !results.image) {
       return;
     }
 
@@ -3049,7 +3524,7 @@
     const srcH = results.image.height || c.video.videoHeight || 360;
     const { sx, sy, sw, sh } = computeCoverCrop(srcW, srcH, w, h);
 
-    // 1. Isolate foreground sharply
+    // 1. Isolate presenter cleanly
     c.fgCtx.clearRect(0, 0, w, h);
     c.fgCtx.globalCompositeOperation = 'source-over';
     c.fgCtx.drawImage(results.segmentationMask, sx, sy, sw, sh, 0, 0, w, h);
@@ -3057,7 +3532,7 @@
     c.fgCtx.drawImage(results.image, sx, sy, sw, sh, 0, 0, w, h);
     c.fgCtx.globalCompositeOperation = 'source-over';
 
-    // 2. Render background + foreground onto slot's canvas
+    // 2. Render Studio Blue or GPU-fast bokeh background + presenter
     c.ctx.save();
     if (c.mirror) {
       c.ctx.translate(w, 0);
@@ -3065,9 +3540,8 @@
     }
 
     if (c.filter === 'blur-soft' || c.filter === 'blur-strong') {
-      // Ultra-fast GPU downscale-upscale bokeh
-      const tw = c.filter === 'blur-strong' ? 36 : 68;
-      const th = c.filter === 'blur-strong' ? 20 : 38;
+      const tw = c.filter === 'blur-strong' ? 40 : 80;
+      const th = c.filter === 'blur-strong' ? 22 : 45;
       if (c.tinyCanvas.width !== tw) {
         c.tinyCanvas.width = tw;
         c.tinyCanvas.height = th;
@@ -3075,30 +3549,42 @@
       c.tinyCtx.imageSmoothingEnabled = true;
       c.tinyCtx.drawImage(results.image, sx, sy, sw, sh, 0, 0, tw, th);
       c.ctx.imageSmoothingEnabled = true;
-      c.ctx.imageSmoothingQuality = 'medium';
+      c.ctx.imageSmoothingQuality = 'high';
       c.ctx.drawImage(c.tinyCanvas, 0, 0, tw, th, 0, 0, w, h);
     } else if (c.filter === 'studio-bg') {
+      // Rich Stock Seguro Studio Blue backdrop with warm studio rim lighting
       const grad = c.ctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, '#0F1D36');
-      grad.addColorStop(0.55, '#1B365D');
-      grad.addColorStop(1, '#122645');
+      grad.addColorStop(0, '#0C1A34');
+      grad.addColorStop(0.50, '#1B3864');
+      grad.addColorStop(1, '#0F2242');
       c.ctx.fillStyle = grad;
       c.ctx.fillRect(0, 0, w, h);
 
-      const rad = c.ctx.createRadialGradient(w * 0.25, h * 0.22, 10, w * 0.25, h * 0.22, w * 0.72);
-      rad.addColorStop(0, 'rgba(217, 119, 36, 0.20)');
-      rad.addColorStop(1, 'rgba(15, 29, 54, 0)');
-      c.ctx.fillStyle = rad;
+      const spot = c.ctx.createRadialGradient(w * 0.50, h * 0.40, 12, w * 0.50, h * 0.40, w * 0.62);
+      spot.addColorStop(0, 'rgba(59, 130, 246, 0.28)');
+      spot.addColorStop(1, 'rgba(15, 29, 54, 0)');
+      c.ctx.fillStyle = spot;
+      c.ctx.fillRect(0, 0, w, h);
+
+      const accent = c.ctx.createRadialGradient(w * 0.18, h * 0.18, 8, w * 0.18, h * 0.18, w * 0.45);
+      accent.addColorStop(0, 'rgba(217, 119, 36, 0.22)');
+      accent.addColorStop(1, 'rgba(15, 29, 54, 0)');
+      c.ctx.fillStyle = accent;
       c.ctx.fillRect(0, 0, w, h);
     }
 
     c.ctx.drawImage(c.fgCanvas, 0, 0, w, h);
     c.ctx.restore();
+
+    if (!c.hasPaintedAiFrame) {
+      c.hasPaintedAiFrame = true;
+      c.canvas.classList.add('visible');
+    }
   }
 
   function needsAiSeg(slotId) {
     const c = camState[slotId];
-    return c.mode === 'local' && c.enabled && c.filter !== 'none' && c.video.readyState >= 2 && c.video.videoWidth > 0;
+    return usesVideoPipeline(c) && c.enabled && c.stream && c.filter !== 'none' && c.video.readyState >= 2 && c.video.videoWidth > 0;
   }
 
   function ensureCameraLoop() {
@@ -3120,7 +3606,7 @@
       return;
     }
 
-    const minInterval = (need1 && need2) ? 24 : 36;
+    const minInterval = (need1 && need2) ? 20 : 32;
     if (segLoaded && selfieSeg && !segBusy && (ts - lastSegTs >= minInterval)) {
       let target = 0;
       if (need1 && need2) {
@@ -3215,21 +3701,31 @@
     }
   }
 
-  // ---------------- CAMERA SLOT OPERATIONS (UNIFIED FOR SLOT 1 & SLOT 2) ----------------
-  function stopCamSlotTracks(slotId) {
+  // ---------------- CAMERA SLOT OPERATIONS (LOCAL / DIRECT PEERJS / VDO BACKUP) ----------------
+  function stopCamSlotMedia(slotId, destroyPeer = true) {
     const c = camState[slotId];
+    if (c.peerCall) {
+      try { c.peerCall.close(); } catch (e) {}
+      c.peerCall = null;
+    }
+    if (destroyPeer && c.peer) {
+      try { c.peer.destroy(); } catch (e) {}
+      c.peer = null;
+    }
     if (c.stream) {
       c.stream.getTracks().forEach(t => t.stop());
       c.stream = null;
     }
+    c.hasPaintedAiFrame = false;
     c.video.srcObject = null;
+    c.video.muted = true;
     c.iframe.src = 'about:blank';
     c.ctx.clearRect(0, 0, c.canvas.width, c.canvas.height);
   }
 
   async function startLocalCamSlot(slotId, specificDeviceId = '') {
     const c = camState[slotId];
-    stopCamSlotTracks(slotId);
+    stopCamSlotMedia(slotId, true);
     c.mode = 'local';
     c.enabled = true;
     c.placeholder.classList.remove('hidden');
@@ -3253,6 +3749,7 @@
       });
       c.stream = stream;
       c.deviceId = stream.getVideoTracks()[0]?.getSettings?.().deviceId || specificDeviceId;
+      c.video.muted = true;
       c.video.srcObject = stream;
       await c.video.play();
 
@@ -3263,7 +3760,7 @@
       ensureCameraLoop();
       updateMediaButtons();
       await refreshCameraList();
-      setHint(`Cámara ${slotId} (PC/USB) activa · 30 fps`);
+      setHint(`Cámara ${slotId} (PC/USB) activa · Filtros IA listos en vivo`);
       return true;
     } catch (err) {
       console.error(`Error Cámara ${slotId}:`, err);
@@ -3273,32 +3770,109 @@
         c.enabled = false;
         syncCamDisplay(2);
         updateMediaButtons();
-        alert('No se pudo abrir esa cámara (verifica que no sea la misma Cámara 1 ni esté ocupada por otra app).');
+        alert('No se pudo abrir esa cámara (verifica que no sea la misma Cámara 1 ni esté ocupada).');
       } else {
         c.enabled = false;
         c.placeholder.classList.remove('hidden');
-        c.placeholderText.textContent = 'Sin webcam local · Usa ⚙️ C1 para conectar celular por cable o Link';
+        c.placeholderText.textContent = 'Sin webcam local · Usa ⚙️ C1 para conectar celular por Link Directo';
         syncCamDisplay(1);
         updateMediaButtons();
-        setHint('Sin webcam local · Puedes conectar tu celular en ⚙️ C1');
+        setHint('Sin webcam local · Abre ⚙️ C1 para enlazar tu celular');
       }
       return false;
     }
   }
 
-  function startRemoteCamSlot(slotId) {
+  async function startPeerCamSlot(slotId) {
     const c = camState[slotId];
-    stopCamSlotTracks(slotId);
-    c.mode = 'remote';
+    const keepExistingPeer = c.peer && !c.peer.destroyed && c.peer.id === c.peerRoomId;
+    stopCamSlotMedia(slotId, !keepExistingPeer);
+    c.mode = 'peer';
+    c.enabled = true;
+    c.placeholder.classList.remove('hidden');
+    c.placeholderText.textContent = `Esperando celular en Link C${slotId}...`;
+    syncCamDisplay(slotId);
+    updateMediaButtons();
+
+    try {
+      await loadPeerJsScript();
+      if (c.filter !== 'none') {
+        initSegmentation();
+      }
+
+      if (!c.peer || c.peer.destroyed || c.peer.id !== c.peerRoomId) {
+        c.peer = new window.Peer(c.peerRoomId, {
+          debug: 1,
+          config: { iceServers: PEER_ICE_SERVERS }
+        });
+
+        c.peer.on('open', () => {
+          setHint(`Cámara ${slotId} lista · Abre el Link Directo en tu celular`);
+        });
+
+        c.peer.on('call', (call) => {
+          if (c.peerCall && c.peerCall !== call) {
+            try { c.peerCall.close(); } catch (e) {}
+          }
+          c.peerCall = call;
+          call.answer();
+          call.on('stream', async (remoteStream) => {
+            c.stream = remoteStream;
+            c.hasPaintedAiFrame = false;
+            c.video.muted = (c.audioMode !== 'with-audio');
+            c.video.srcObject = remoteStream;
+            await c.video.play().catch(() => {});
+
+            if (c.filter !== 'none') {
+              await initSegmentation();
+            }
+            syncCamDisplay(slotId);
+            ensureCameraLoop();
+            updateMediaButtons();
+            setHint(`✨ Cámara ${slotId} (Link Directo) conectada · Filtros IA listos en vivo`);
+          });
+
+          call.on('close', () => {
+            if (c.mode === 'peer') {
+              c.stream = null;
+              c.hasPaintedAiFrame = false;
+              c.placeholderText.textContent = `Celular desconectado · Esperando reconexión C${slotId}...`;
+              syncCamDisplay(slotId);
+            }
+          });
+        });
+
+        c.peer.on('error', (err) => {
+          console.warn(`Peer C${slotId} error:`, err);
+          if (err && err.type === 'unavailable-id') {
+            c.peerRoomId = randomTag(`stockseguro-c${slotId}-`);
+            refreshModalLinks();
+            startPeerCamSlot(slotId);
+          } else {
+            setHint(`Cámara ${slotId}: error de red Link Directo (puedes reintentar o usar VDO.Ninja)`);
+          }
+        });
+      }
+    } catch (err) {
+      console.error(err);
+      c.placeholderText.textContent = 'No se pudo iniciar Link Directo · Usa VDO.Ninja';
+      setHint('Error iniciando Link Directo · Revisa conexión a internet');
+    }
+  }
+
+  function startVdoCamSlot(slotId) {
+    const c = camState[slotId];
+    stopCamSlotMedia(slotId, true);
+    c.mode = 'vdo';
     c.enabled = true;
     c.iframe.src = buildVdoViewUrl(slotId);
     syncCamDisplay(slotId);
     updateMediaButtons();
-    setHint(`Cámara ${slotId} por Link lista · Abre el enlace copiado en tu celular`);
+    setHint(`Cámara ${slotId} (VDO.Ninja) lista · Abre el enlace en tu celular`);
   }
 
   function disableCam2() {
-    stopCamSlotTracks(2);
+    stopCamSlotMedia(2, true);
     camState[2].mode = 'off';
     camState[2].enabled = false;
     syncCamDisplay(2);
@@ -3311,7 +3885,6 @@
     c1.placeholder.classList.remove('hidden');
     c1.placeholderText.textContent = 'Solicitando permiso de cámara y micrófono...';
     try {
-      // Request both in a single prompt, then split into independent mic & video streams
       const combined = await navigator.mediaDevices.getUserMedia({
         video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 30, max: 30 }, facingMode: 'user' },
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
@@ -3331,6 +3904,7 @@
         c1.enabled = true;
         c1.stream = new MediaStream(vTracks);
         c1.deviceId = vTracks[0]?.getSettings?.().deviceId || '';
+        c1.video.muted = true;
         c1.video.srcObject = c1.stream;
         await c1.video.play();
       }
@@ -3339,7 +3913,7 @@
       syncCamDisplay(2);
       updateMediaButtons();
       await refreshCameraList();
-      setHint('Cámara 1 lista · Puedes cambiar a cable USB o Link en ⚙️ C1');
+      setHint('Listo · Usa ⚙️ C1 / ➕ 2ª Cámara para Link Directo con Filtros IA en vivo');
     } catch (err) {
       console.warn('Inicio combinado falló, intentando solo micrófono:', err);
       await ensurePcMic();
@@ -3347,10 +3921,10 @@
       c1.enabled = false;
       c1.stream = null;
       c1.placeholder.classList.remove('hidden');
-      c1.placeholderText.textContent = 'Sin webcam detectada · Usa ⚙️ C1 para conectar tu celular por cable o Link';
+      c1.placeholderText.textContent = 'Sin webcam detectada · Usa ⚙️ C1 para conectar tu celular por Link Directo';
       syncCamDisplay(1);
       updateMediaButtons();
-      setHint('Sin webcam del PC · Abre ⚙️ C1 para enlazar tu celular');
+      setHint('Sin webcam local · Abre ⚙️ C1 para conectar tu celular');
     }
   }
 
@@ -3358,8 +3932,8 @@
     if (rafId) cancelAnimationFrame(rafId);
     rafId = null;
     stopAudioMeter();
-    stopCamSlotTracks(1);
-    stopCamSlotTracks(2);
+    stopCamSlotMedia(1, true);
+    stopCamSlotMedia(2, true);
     camState[2].mode = 'off';
     camState[2].enabled = false;
     if (micStream) {
@@ -3377,7 +3951,7 @@
       }
       c.enabled = !c.enabled;
       c.stream.getVideoTracks().forEach(t => t.enabled = c.enabled);
-    } else if (c.mode === 'remote') {
+    } else if (c.mode === 'peer' || c.mode === 'vdo') {
       c.enabled = !c.enabled;
     }
     syncCamDisplay(slotId);
@@ -3396,6 +3970,7 @@
     const c = camState[slotId];
     const prevFilter = c.filter;
     c.filter = val;
+    c.hasPaintedAiFrame = false;
 
     const filterNames = {
       'none': 'Sin filtro (Máx. fluidez)',
@@ -3404,21 +3979,20 @@
       'studio-bg': 'Estudio Azul'
     };
 
-    if (c.mode === 'local') {
+    if (usesVideoPipeline(c)) {
       if (val !== 'none') {
         await initSegmentation();
       }
       syncCamDisplay(slotId);
       ensureCameraLoop();
-      setHint(`Cámara ${slotId}: ${filterNames[val] || val}`);
-    } else if (c.mode === 'remote') {
-      // Refresh viewer iframe if toggling chroma-key studio background
+      setHint(`✨ Cámara ${slotId}: ${filterNames[val] || val} activado en vivo`);
+    } else if (c.mode === 'vdo') {
       const chromaChanged = (prevFilter === 'studio-bg') !== (val === 'studio-bg');
       if (chromaChanged) {
         c.iframe.src = buildVdoViewUrl(slotId);
       }
       syncCamDisplay(slotId);
-      setHint(`Cám ${slotId} (Link): abre ⚙️ C${slotId} para copiar el enlace con "${filterNames[val]}"`);
+      setHint(`Cám ${slotId} (VDO): usa "Link Directo" en ⚙️ C${slotId} para cambiar filtros al instante`);
     }
 
     updateMediaButtons();
@@ -3432,7 +4006,8 @@
       const sel = document.getElementById('camModalDeviceSelect');
       if (!sel) return;
       const curDev = camState[modalSlot].deviceId;
-      const otherDev = camState[modalSlot === 1 ? 2 : 1].deviceId;
+      const otherSlot = modalSlot === 1 ? 2 : 1;
+      const otherDev = camState[otherSlot].deviceId;
 
       sel.innerHTML = '';
       if (!cams.length) {
@@ -3444,7 +4019,7 @@
         const name = d.label || `Cámara ${idx + 1}`;
         const opt = document.createElement('option');
         opt.value = d.deviceId;
-        opt.textContent = (d.deviceId && d.deviceId === otherDev && camState[modalSlot === 1 ? 2 : 1].mode === 'local')
+        opt.textContent = (d.deviceId && d.deviceId === otherDev && camState[otherSlot].mode === 'local')
           ? `${name} (en uso en otra cámara)`
           : name;
         sel.appendChild(opt);
@@ -3462,47 +4037,79 @@
   }
 
   function syncModalLabels(val) {
+    document.getElementById('camModalLabelPeer').value = val;
     document.getElementById('camModalLabelLocal').value = val;
-    document.getElementById('camModalLabelLink').value = val;
+    document.getElementById('camModalLabelVdo').value = val;
+    refreshModalLinks();
   }
 
   function syncModalFilter(val) {
+    document.getElementById('camModalFilterPeer').value = val;
     document.getElementById('camModalFilterLocal').value = val;
-    document.getElementById('camModalFilterLink').value = val;
-    refreshModalVdoLink();
+    document.getElementById('camModalFilterVdo').value = val;
+    refreshModalLinks();
   }
 
-  function refreshModalVdoLink() {
-    const flt = document.getElementById('camModalFilterLink').value;
-    const aud = document.getElementById('camModalVdoAudio').value;
+  function syncModalAudio(val) {
+    document.getElementById('camModalPeerAudio').value = val;
+    document.getElementById('camModalVdoAudio').value = val;
+    refreshModalLinks();
+  }
+
+  function refreshModalLinks() {
+    const flt = document.getElementById('camModalFilterVdo').value;
+    const aud = document.getElementById('camModalPeerAudio').value;
+    const lbl = document.getElementById('camModalLabelPeer').value.trim() || camState[modalSlot].label;
+    document.getElementById('camModalPeerUrl').value = buildPeerSenderUrl(modalSlot, aud, lbl);
     document.getElementById('camModalVdoPushUrl').value = buildVdoPushUrl(modalSlot, flt, aud);
   }
 
+  function regenerateModalPeerRoom() {
+    camState[modalSlot].peerRoomId = randomTag(`stockseguro-c${modalSlot}-`);
+    refreshModalLinks();
+  }
+
   function regenerateModalVdoRoom() {
-    camState[modalSlot].vdoRoomId = `stockc${modalSlot}` + Math.random().toString(36).slice(2, 8);
-    refreshModalVdoLink();
+    camState[modalSlot].vdoRoomId = randomTag(`stockvdo${modalSlot}`);
+    refreshModalLinks();
+  }
+
+  function copyTextToClipboard(inputId, successMsg) {
+    const inp = document.getElementById(inputId);
+    inp.select();
+    navigator.clipboard?.writeText(inp.value).then(() => {
+      setHint(successMsg);
+    }).catch(() => {
+      document.execCommand('copy');
+      setHint(successMsg);
+    });
+  }
+
+  function copyModalPeerLink() {
+    // Also pre-activate listener so phone connects immediately upon opening the link!
+    const c = camState[modalSlot];
+    c.label = document.getElementById('camModalLabelPeer').value.trim() || `Cámara ${modalSlot}`;
+    c.badge.textContent = c.label;
+    c.filter = document.getElementById('camModalFilterPeer').value;
+    c.audioMode = document.getElementById('camModalPeerAudio').value;
+    copyTextToClipboard('camModalPeerUrl', `✨ Link Directo de C${modalSlot} copiado · Ábrelo en tu celular`);
+    startPeerCamSlot(modalSlot);
   }
 
   function copyModalVdoLink() {
-    const inp = document.getElementById('camModalVdoPushUrl');
-    inp.select();
-    navigator.clipboard?.writeText(inp.value).then(() => {
-      setHint(`Enlace de Cámara ${modalSlot} copiado · Ábrelo en tu celular`);
-    }).catch(() => {
-      document.execCommand('copy');
-      setHint(`Enlace de Cámara ${modalSlot} copiado`);
-    });
+    copyTextToClipboard('camModalVdoPushUrl', `Enlace VDO.Ninja de C${modalSlot} copiado · Ábrelo en tu celular`);
   }
 
   function switchCamModalTab(tab) {
     modalActiveTab = tab;
-    const isLocal = tab === 'local';
-    document.getElementById('tabCamLocal').classList.toggle('active', isLocal);
-    document.getElementById('tabCamLink').classList.toggle('active', !isLocal);
-    document.getElementById('paneCamLocal').classList.toggle('active', isLocal);
-    document.getElementById('paneCamLink').classList.toggle('active', !isLocal);
-    if (isLocal) refreshCameraList();
-    else refreshModalVdoLink();
+    document.getElementById('tabCamPeer').classList.toggle('active', tab === 'peer');
+    document.getElementById('tabCamLocal').classList.toggle('active', tab === 'local');
+    document.getElementById('tabCamVdo').classList.toggle('active', tab === 'vdo');
+    document.getElementById('paneCamPeer').classList.toggle('active', tab === 'peer');
+    document.getElementById('paneCamLocal').classList.toggle('active', tab === 'local');
+    document.getElementById('paneCamVdo').classList.toggle('active', tab === 'vdo');
+    if (tab === 'local') refreshCameraList();
+    else refreshModalLinks();
   }
 
   function openCamModal(slotId) {
@@ -3513,37 +4120,30 @@
       ? '📹 Configurar Cámara Principal (Cámara 1)'
       : '📱 Configurar Segunda Cámara (Cámara 2)';
 
-    document.getElementById('camModalLabelLocal').value = c.label;
-    document.getElementById('camModalLabelLink').value = c.label;
-    document.getElementById('camModalFilterLocal').value = c.filter;
-    document.getElementById('camModalFilterLink').value = c.filter;
-    document.getElementById('camModalVdoAudio').value = c.vdoAudio;
+    syncModalLabels(c.label);
+    syncModalFilter(c.filter);
+    syncModalAudio(c.audioMode);
 
-    const btnLocSec = document.getElementById('btnLocalSecondary');
-    const btnLocApp = document.getElementById('btnLocalApply');
-    const btnLnkSec = document.getElementById('btnLinkSecondary');
-    const btnLnkApp = document.getElementById('btnLinkApply');
+    const isC1 = slotId === 1;
+    const secText = isC1 ? '💻 Volver a cámara del PC' : 'Quitar 2ª Cámara';
+    const secCls = isC1 ? 'st-btn' : 'st-btn muted-off';
 
-    if (slotId === 1) {
-      btnLocSec.className = 'st-btn';
-      btnLocSec.textContent = '💻 Usar cámara integrada del PC';
-      btnLocApp.textContent = '▶ Usar cámara seleccionada (C1)';
-      btnLnkSec.className = 'st-btn';
-      btnLnkSec.textContent = '💻 Volver a cámara del PC';
-      btnLnkApp.textContent = '▶ Usar este Link como Cámara 1';
-    } else {
-      btnLocSec.className = 'st-btn muted-off';
-      btnLocSec.textContent = 'Quitar 2ª Cámara';
-      btnLocApp.textContent = '▶ Activar 2ª Cámara Local / Cable';
-      btnLnkSec.className = 'st-btn muted-off';
-      btnLnkSec.textContent = 'Quitar 2ª Cámara';
-      btnLnkApp.textContent = '▶ Activar 2ª Cámara por Link';
-    }
+    ['btnPeerSecondary', 'btnLocalSecondary', 'btnVdoSecondary'].forEach(id => {
+      const b = document.getElementById(id);
+      b.className = secCls;
+      b.textContent = id === 'btnLocalSecondary' && isC1 ? '💻 Usar cámara integrada del PC' : secText;
+    });
+
+    document.getElementById('btnPeerApply').textContent = isC1 ? '▶ Activar Link Directo (C1)' : '▶ Activar 2ª Cámara (Link Directo)';
+    document.getElementById('btnLocalApply').textContent = isC1 ? '▶ Usar cámara seleccionada (C1)' : '▶ Activar 2ª Cámara Local / Cable';
+    document.getElementById('btnVdoApply').textContent = isC1 ? '▶ Activar VDO.Ninja (C1)' : '▶ Activar 2ª Cámara (VDO.Ninja)';
 
     refreshCameraList();
-    refreshModalVdoLink();
-    // Open on the slot's current mode (or Link tab for Cam 2 when off)
-    const initialTab = c.mode === 'remote' ? 'link' : (slotId === 2 && c.mode === 'off' ? 'link' : 'local');
+    refreshModalLinks();
+
+    let initialTab = 'peer';
+    if (c.mode === 'local' && isC1) initialTab = 'peer'; // make Link Directo immediately accessible
+    if (c.mode === 'vdo') initialTab = 'vdo';
     switchCamModalTab(initialTab);
     document.getElementById('camModal').classList.add('open');
   }
@@ -3552,40 +4152,40 @@
     document.getElementById('camModal').classList.remove('open');
   }
 
+  async function applyCamModalPeer() {
+    const c = camState[modalSlot];
+    c.label = document.getElementById('camModalLabelPeer').value.trim() || `Cámara ${modalSlot}`;
+    c.badge.textContent = c.label;
+    c.filter = document.getElementById('camModalFilterPeer').value;
+    c.audioMode = document.getElementById('camModalPeerAudio').value;
+    closeCamModal();
+    await startPeerCamSlot(modalSlot);
+  }
+
   async function applyCamModalLocal() {
     const c = camState[modalSlot];
     const devId = document.getElementById('camModalDeviceSelect').value;
-    const lbl = document.getElementById('camModalLabelLocal').value.trim() || `Cámara ${modalSlot}`;
-    const flt = document.getElementById('camModalFilterLocal').value;
-
-    c.label = lbl;
-    c.badge.textContent = lbl;
-    c.filter = flt;
-
+    c.label = document.getElementById('camModalLabelLocal').value.trim() || `Cámara ${modalSlot}`;
+    c.badge.textContent = c.label;
+    c.filter = document.getElementById('camModalFilterLocal').value;
     closeCamModal();
     await startLocalCamSlot(modalSlot, devId);
   }
 
-  function applyCamModalRemote() {
+  function applyCamModalVdo() {
     const c = camState[modalSlot];
-    const lbl = document.getElementById('camModalLabelLink').value.trim() || `Cámara ${modalSlot}`;
-    const flt = document.getElementById('camModalFilterLink').value;
-    const aud = document.getElementById('camModalVdoAudio').value;
-
-    c.label = lbl;
-    c.badge.textContent = lbl;
-    c.filter = flt;
-    c.vdoAudio = aud;
-
+    c.label = document.getElementById('camModalLabelVdo').value.trim() || `Cámara ${modalSlot}`;
+    c.badge.textContent = c.label;
+    c.filter = document.getElementById('camModalFilterVdo').value;
+    c.audioMode = document.getElementById('camModalVdoAudio').value;
     closeCamModal();
-    startRemoteCamSlot(modalSlot);
+    startVdoCamSlot(modalSlot);
   }
 
   async function handleModalSecondaryAction(fromTab) {
     if (modalSlot === 1) {
-      // Quick revert to built-in default PC camera
-      const flt = document.getElementById(fromTab === 'local' ? 'camModalFilterLocal' : 'camModalFilterLink').value;
-      camState[1].filter = flt;
+      const selId = fromTab === 'peer' ? 'camModalFilterPeer' : (fromTab === 'local' ? 'camModalFilterLocal' : 'camModalFilterVdo');
+      camState[1].filter = document.getElementById(selId).value;
       closeCamModal();
       await startLocalCamSlot(1, '');
     } else {
@@ -3614,11 +4214,13 @@
     fitDeck();
   }
 
-  // ---------------- RECORDING ENGINE v4 (FRAME-SYNCED + AUDIO DELAY COMPENSATION + MIXER) ----------------
+  // =========================================================================
+  // RECORDING ENGINE v5: NATIVE GPU REGION CAPTURE (CropTarget) + HIGH BITRATE VP9/H.264
+  // =========================================================================
   const tabCaptureVideo = document.getElementById('tabCaptureVideo');
   const recCanvas = document.createElement('canvas');
-  recCanvas.width = 1280;
-  recCanvas.height = 720;
+  recCanvas.width = 1920;
+  recCanvas.height = 1080;
   const recCtx = recCanvas.getContext('2d', { alpha: false });
   let recLoopActive = false;
   let recFallbackTimer = null;
@@ -3633,14 +4235,17 @@
 
   function pickSupportedMime() {
     const pref = document.getElementById('formatSelect')?.value || 'webm';
+    // Prefer VP9 first for WebM -> dramatically sharper slides/text than VP8
     const webmCandidates = [
-      { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
       { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+      { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
       { mime: 'video/webm', ext: 'webm' }
     ];
+    // Prefer High-Profile H.264 for sharp 1080p MP4
     const mp4Candidates = [
-      { mime: 'video/mp4;codecs=avc1.4d402a,mp4a.40.2', ext: 'mp4' },
+      { mime: 'video/mp4;codecs=avc1.640032,mp4a.40.2', ext: 'mp4' },
       { mime: 'video/mp4;codecs=avc1.64002a,mp4a.40.2', ext: 'mp4' },
+      { mime: 'video/mp4;codecs=avc1.4d402a,mp4a.40.2', ext: 'mp4' },
       { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4' },
       { mime: 'video/mp4', ext: 'mp4' }
     ];
@@ -3674,7 +4279,7 @@
     if (sw <= 0 || sh <= 0) return false;
 
     recCtx.imageSmoothingEnabled = true;
-    recCtx.imageSmoothingQuality = 'medium';
+    recCtx.imageSmoothingQuality = 'high';
     recCtx.drawImage(tabCaptureVideo, sx, sy, sw, sh, 0, 0, recCanvas.width, recCanvas.height);
     return true;
   }
@@ -3746,10 +4351,22 @@
   function buildSyncedAudioTrack(localMicStream, tabStream) {
     const micTracks = localMicStream ? localMicStream.getAudioTracks() : [];
     const tabTracks = tabStream ? tabStream.getAudioTracks() : [];
-    if (!micTracks.length && !tabTracks.length) return null;
+
+    // Also pull Direct Link remote audio tracks if tab audio wasn't shared
+    const peerAudioTracks = [];
+    if (!tabTracks.length) {
+      [1, 2].forEach(id => {
+        const c = camState[id];
+        if (c.mode === 'peer' && c.audioMode === 'with-audio' && c.stream) {
+          c.stream.getAudioTracks().forEach(t => peerAudioTracks.push(t));
+        }
+      });
+    }
+
+    if (!micTracks.length && !tabTracks.length && !peerAudioTracks.length) return null;
 
     const delayMs = parseInt(document.getElementById('syncSelect')?.value || '90', 10);
-    if (delayMs === 0 && !tabTracks.length && micTracks.length) {
+    if (delayMs === 0 && !tabTracks.length && !peerAudioTracks.length && micTracks.length) {
       return micTracks[0];
     }
 
@@ -3772,31 +4389,36 @@
       if (tabTracks.length) {
         const tabSource = recAudioCtx.createMediaStreamSource(new MediaStream([tabTracks[0]]));
         tabSource.connect(recAudioDest);
+      } else {
+        peerAudioTracks.forEach(track => {
+          const pSource = recAudioCtx.createMediaStreamSource(new MediaStream([track]));
+          pSource.connect(recAudioDest);
+        });
       }
 
       return recAudioDest.stream.getAudioTracks()[0] || null;
     } catch (err) {
       console.warn('Audio sync mixer fallback:', err);
-      return micTracks[0] || tabTracks[0] || null;
+      return micTracks[0] || tabTracks[0] || peerAudioTracks[0] || null;
     }
   }
 
   async function startStudioRecording() {
     if (isRecording) return;
     try {
-      const qual = document.getElementById('qualitySelect')?.value || '720p';
-      if (qual === '1080p') {
-        recCanvas.width = 1920;
-        recCanvas.height = 1080;
-      } else {
-        recCanvas.width = 1280;
-        recCanvas.height = 720;
-      }
+      const qual = document.getElementById('qualitySelect')?.value || '1080p-hq';
+      const is1080 = qual !== '720p';
+      const bitrate = qual === '1080p-ultra' ? 12000000 : (qual === '1080p-hq' ? 8000000 : 4500000);
+
+      recCanvas.width = is1080 ? 1920 : 1280;
+      recCanvas.height = is1080 ? 1080 : 720;
 
       setHint('Selecciona esta pestaña y presiona "Permitir"...');
       displayStream = await navigator.mediaDevices.getDisplayMedia({
         video: {
           displaySurface: 'browser',
+          width: { ideal: is1080 ? 2560 : 1920 },
+          height: { ideal: is1080 ? 1440 : 1080 },
           frameRate: { ideal: 30, max: 30 }
         },
         audio: true,
@@ -3807,19 +4429,46 @@
       });
 
       const [videoTrack] = displayStream.getVideoTracks();
-      const videoOnlyTabStream = new MediaStream([videoTrack]);
-      tabCaptureVideo.srcObject = videoOnlyTabStream;
-      await tabCaptureVideo.play().catch(() => {});
-      await waitForTabVideoReady();
+      // Hint Chrome's encoder to prioritize sharp text/graphics over motion blur
+      if ('contentHint' in videoTrack) {
+        try { videoTrack.contentHint = 'detail'; } catch (e) {}
+      }
 
-      recCtx.fillStyle = '#0B162B';
-      recCtx.fillRect(0, 0, recCanvas.width, recCanvas.height);
-      drawCroppedStageFrame();
+      usingNativeRegionCrop = false;
+      let outputVideoTrack = null;
 
-      startFrameSyncedCaptureLoop();
+      // TRY NATIVE GPU REGION CAPTURE (CropTarget) -> ZERO CANVAS RESAMPLING BLUR!
+      if (typeof window.CropTarget !== 'undefined' && typeof CropTarget.fromElement === 'function' && typeof videoTrack.cropTo === 'function') {
+        try {
+          const cropTarget = await CropTarget.fromElement(studioStage);
+          await videoTrack.cropTo(cropTarget);
+          usingNativeRegionCrop = true;
+          outputVideoTrack = videoTrack;
+        } catch (cropErr) {
+          console.warn('Region Capture no disponible en esta selección, usando recorte HD:', cropErr);
+          usingNativeRegionCrop = false;
+        }
+      }
 
-      recCanvasStream = recCanvas.captureStream(30);
-      const tracks = [...recCanvasStream.getVideoTracks()];
+      if (!usingNativeRegionCrop) {
+        const videoOnlyTabStream = new MediaStream([videoTrack]);
+        tabCaptureVideo.srcObject = videoOnlyTabStream;
+        await tabCaptureVideo.play().catch(() => {});
+        await waitForTabVideoReady();
+
+        recCtx.fillStyle = '#0B162B';
+        recCtx.fillRect(0, 0, recCanvas.width, recCanvas.height);
+        drawCroppedStageFrame();
+        startFrameSyncedCaptureLoop();
+
+        recCanvasStream = recCanvas.captureStream(30);
+        outputVideoTrack = recCanvasStream.getVideoTracks()[0];
+        if (outputVideoTrack && 'contentHint' in outputVideoTrack) {
+          try { outputVideoTrack.contentHint = 'detail'; } catch (e) {}
+        }
+      }
+
+      const tracks = [outputVideoTrack];
       const mixedAudioTrack = buildSyncedAudioTrack(micStream, displayStream);
       if (mixedAudioTrack) {
         tracks.push(mixedAudioTrack);
@@ -3827,11 +4476,10 @@
       const combinedStream = new MediaStream(tracks);
 
       const { mime, ext } = pickSupportedMime();
-      const bitrate = qual === '1080p' ? 4500000 : 2800000;
       recordedChunks = [];
       const recOpts = mime
-        ? { mimeType: mime, videoBitsPerSecond: bitrate }
-        : { videoBitsPerSecond: bitrate };
+        ? { mimeType: mime, videoBitsPerSecond: bitrate, audioBitsPerSecond: 192000 }
+        : { videoBitsPerSecond: bitrate, audioBitsPerSecond: 192000 };
       mediaRecorder = new MediaRecorder(combinedStream, recOpts);
 
       mediaRecorder.ondataavailable = (e) => {
@@ -3849,7 +4497,7 @@
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 10000);
-        setHint(`Video ${qual} descargado (.${ext}) · Revisa tu carpeta Descargas`);
+        setHint(`Video HD descargado (.${ext}) · Revisa tu carpeta Descargas`);
       };
 
       videoTrack.onended = () => {
@@ -3878,7 +4526,8 @@
         }
       }, 1000);
 
-      setHint(`Grabando en ${qual} 30fps (.${ext}) · Barra privada oculta`);
+      const modeTag = usingNativeRegionCrop ? 'Captura Nativa GPU' : 'Recorte HD';
+      setHint(`Grabando (${modeTag} · ${Math.round(bitrate/1000000)} Mbps .${ext}) · Barra oculta`);
     } catch (err) {
       console.warn('Grabación cancelada:', err);
       stopFrameSyncedCaptureLoop();
@@ -3903,7 +4552,7 @@
       document.getElementById('btnRecPause').textContent = '▶';
       setHint('Grabación en pausa (presiona P para reanudar)');
     } else {
-      drawCroppedStageFrame();
+      if (!usingNativeRegionCrop) drawCroppedStageFrame();
       mediaRecorder.resume();
       isPaused = false;
       document.getElementById('recDot').className = 'rec-dot live';
@@ -3951,6 +4600,7 @@
 
   // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
+    if (mobileTargetPeerId) return;
     if (document.getElementById('camModal').classList.contains('open')) {
       if (e.key === 'Escape') closeCamModal();
       return;
@@ -3979,8 +4629,10 @@
   });
 
   window.addEventListener('resize', fitDeck);
-  fitDeck();
-  renderSlide();
+  if (!mobileTargetPeerId) {
+    fitDeck();
+    renderSlide();
+  }
 </script>
 </body>
 </html>
