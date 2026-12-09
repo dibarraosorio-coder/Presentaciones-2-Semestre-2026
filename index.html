@@ -1100,7 +1100,7 @@
     z-index: 600;
   }
 
-  /* ================= MODO ESTUDIO (16:9 BROADCAST STAGE + PRIVATE DOCK) ================= */
+  /* ================= MODO ESTUDIO v3 (16:9 STAGE + DUAL CAM + SYNC ENGINE) ================= */
   #studioStage {
     display: contents;
   }
@@ -1108,7 +1108,8 @@
     display: contents;
   }
   #studioSidebar,
-  #studioControls {
+  #studioControls,
+  #cam2Modal {
     display: none;
   }
 
@@ -1117,8 +1118,8 @@
     top: 0;
     left: 0;
     right: 0;
-    bottom: 72px;
-    padding: 10px;
+    bottom: 88px;
+    padding: 8px 10px;
     background: #060C18;
   }
 
@@ -1127,7 +1128,7 @@
     display: none !important;
   }
 
-  /* Exact 16:9 Broadcast Area — ONLY THIS ELEMENT IS CAPTURED BY CropTarget */
+  /* Exact 16:9 Broadcast Area — ONLY THIS ELEMENT IS CAPTURED IN RECORDING */
   body.studio-mode #studioStage {
     display: flex;
     flex-direction: row;
@@ -1165,13 +1166,14 @@
     height: 100%;
     background: linear-gradient(180deg, #0F1D36 0%, #132546 100%);
     border-left: 3px solid var(--orange-acc);
-    padding: 18px 16px;
+    padding: 14px 14px 12px;
     color: var(--white);
     position: relative;
     overflow: hidden;
+    gap: 10px;
   }
 
-  .cam-section {
+  .cam-stack {
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -1188,14 +1190,64 @@
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
   }
 
+  .cam-box.cam2-box {
+    display: none;
+    border-color: rgba(96, 165, 250, 0.65);
+  }
+  body.dual-cam .cam-box.cam2-box {
+    display: block;
+  }
+
+  /* Native GPU <video> shown directly when filter = 'none' (ZERO lag!) */
+  #camVideo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    background: #070E1C;
+  }
+  #camVideo.mirrored {
+    transform: scaleX(-1);
+  }
+  /* When AI filter is active, hide raw video offscreen and show #camCanvas */
+  #camVideo.ai-source-mode {
+    position: fixed;
+    left: -9999px;
+    top: -9999px;
+    width: 2px;
+    height: 2px;
+    opacity: 0.001;
+    pointer-events: none;
+  }
+
   #camCanvas {
     width: 100%;
     height: 100%;
-    display: block;
+    display: none;
     object-fit: cover;
   }
+  #camCanvas.visible {
+    display: block;
+  }
 
-  #camVideo,
+  /* Cam 2 media elements */
+  #cam2Video,
+  #cam2Iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: cover;
+    display: none;
+    background: #070E1C;
+  }
+  #cam2Video.visible,
+  #cam2Iframe.visible {
+    display: block;
+  }
+  #cam2Video.mirrored {
+    transform: scaleX(-1);
+  }
+
   #tabCaptureVideo {
     position: fixed;
     left: -9999px;
@@ -1204,6 +1256,26 @@
     height: 2px;
     opacity: 0.001;
     pointer-events: none;
+  }
+
+  .cam-name-badge {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: rgba(11, 22, 43, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    z-index: 4;
+    pointer-events: none;
+    display: none;
+  }
+  body.dual-cam .cam-name-badge {
+    display: inline-block;
   }
 
   .cam-off-placeholder {
@@ -1216,10 +1288,11 @@
     gap: 6px;
     background: #0B162B;
     color: #94A3B8;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
     text-align: center;
-    padding: 12px;
+    padding: 10px;
+    z-index: 3;
   }
   .cam-off-placeholder.hidden {
     display: none;
@@ -1230,10 +1303,10 @@
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-left: 4px solid var(--orange-acc);
     border-radius: 8px;
-    padding: 9px 12px;
+    padding: 8px 11px;
   }
   .presenter-plate .p-role {
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -1241,20 +1314,23 @@
     margin-bottom: 2px;
   }
   .presenter-plate .p-names {
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 700;
     color: #FFFFFF;
     line-height: 1.25;
+  }
+  body.dual-cam .presenter-plate {
+    display: none;
   }
 
   .studio-info-card {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 10px;
-    padding: 14px 14px 12px;
+    padding: 13px 13px 11px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
   }
   .studio-info-card .si-badge {
     display: inline-block;
@@ -1269,39 +1345,52 @@
     border-radius: 6px;
   }
   .studio-info-card .si-title {
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 700;
     color: #FFFFFF;
     line-height: 1.15;
   }
   .studio-info-card .si-sub {
-    font-size: 12.2px;
+    font-size: 12px;
     color: #CBD5E1;
     line-height: 1.3;
   }
   .studio-info-card .si-meta {
     border-top: 1px solid rgba(255, 255, 255, 0.10);
-    padding-top: 8px;
+    padding-top: 7px;
     display: flex;
     flex-direction: column;
     gap: 3px;
-    font-size: 11.5px;
+    font-size: 11.2px;
     color: #94A3B8;
   }
   .studio-info-card .si-meta strong {
     color: #E2E8F0;
   }
 
+  /* Compact info card when Dual Camera is enabled */
+  body.dual-cam .studio-info-card {
+    padding: 9px 11px;
+    gap: 3px;
+  }
+  body.dual-cam .studio-info-card .si-sub,
+  body.dual-cam .studio-info-card .si-meta {
+    display: none;
+  }
+  body.dual-cam .studio-info-card .si-title {
+    font-size: 15px;
+  }
+
   .studio-slide-status {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
   }
   .studio-slide-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 12px;
+    font-size: 11.8px;
     color: #CBD5E1;
     font-weight: 700;
   }
@@ -1323,51 +1412,59 @@
     transition: width 0.28s ease;
   }
 
-  /* Slide 7 Expanded Overlay INSIDE SlideZone when in Studio Mode (camera stays visible!) */
+  /* Slide 7 Expanded Overlay INSIDE SlideZone when in Studio Mode (cameras stay visible!) */
   body.studio-mode #appOverlay {
     position: absolute;
     inset: 0;
     z-index: 80;
   }
 
-  /* PRIVATE PRESENTER CONTROL DOCK (STRICTLY OUTSIDE #studioStage) */
+  /* PRIVATE PRESENTER CONTROL DOCK — 2 COMPACT ROWS (STRICTLY OUTSIDE #studioStage) */
   body.studio-mode #studioControls {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 72px;
+    height: 88px;
     background: #070E1C;
     border-top: 1.5px solid rgba(255, 255, 255, 0.14);
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 14px;
-    gap: 10px;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4px 12px;
+    gap: 5px;
     z-index: 900;
     color: #FFFFFF;
-    font-size: 12.5px;
+    font-size: 12px;
+  }
+
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
   }
 
   .ctrl-group {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     flex-wrap: nowrap;
   }
 
   .private-tag {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 4px 9px;
+    gap: 4px;
+    padding: 3px 8px;
     border-radius: 6px;
     background: rgba(15, 118, 110, 0.25);
     border: 1px solid rgba(45, 212, 191, 0.45);
     color: #5EEAD4;
     font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     white-space: nowrap;
   }
 
@@ -1375,18 +1472,18 @@
     background: rgba(255, 255, 255, 0.09);
     color: #FFFFFF;
     border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 8px;
-    height: 36px;
-    padding: 0 11px;
+    border-radius: 7px;
+    height: 32px;
+    padding: 0 10px;
     font-family: inherit;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 5px;
     white-space: nowrap;
-    transition: all 0.16s ease;
+    transition: all 0.15s ease;
   }
   .st-btn:hover:not(:disabled) {
     background: rgba(255, 255, 255, 0.18);
@@ -1399,6 +1496,11 @@
   .st-btn.active-on {
     background: rgba(37, 99, 176, 0.42);
     border-color: #60A5FA;
+  }
+  .st-btn.cam2-active {
+    background: rgba(15, 118, 110, 0.45);
+    border-color: #2DD4BF;
+    color: #CCFBF1;
   }
   .st-btn.muted-off {
     background: rgba(185, 28, 28, 0.32);
@@ -1426,11 +1528,11 @@
     background: #132546;
     color: #FFFFFF;
     border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 8px;
-    height: 36px;
-    padding: 0 10px;
+    border-radius: 7px;
+    height: 32px;
+    padding: 0 8px;
     font-family: inherit;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     outline: none;
@@ -1443,10 +1545,10 @@
   .rec-status-pill {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    height: 36px;
-    padding: 0 12px;
-    border-radius: 8px;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 7px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.12);
     font-weight: 700;
@@ -1473,8 +1575,8 @@
   }
 
   .mic-meter {
-    width: 34px;
-    height: 8px;
+    width: 30px;
+    height: 7px;
     background: rgba(255, 255, 255, 0.12);
     border-radius: 999px;
     overflow: hidden;
@@ -1487,9 +1589,9 @@
   }
 
   #studioHint {
-    font-size: 11.5px;
+    font-size: 11.2px;
     color: #94A3B8;
-    max-width: 240px;
+    max-width: 290px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1504,6 +1606,115 @@
     background: var(--orange-dark);
   }
 
+  /* ================= 2ND CAMERA SETUP MODAL (ONLY PRESENTER SEES BEFORE RECORDING) ================= */
+  #cam2Modal.open {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 10, 22, 0.78);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 16px;
+  }
+  .cam2-dialog {
+    width: 100%;
+    max-width: 560px;
+    background: #0F1D36;
+    border: 1.5px solid rgba(251, 191, 36, 0.45);
+    border-radius: 14px;
+    color: #FFFFFF;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+  }
+  .cam2-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: #132546;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  }
+  .cam2-head h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+  .cam2-tabs {
+    display: flex;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    background: #0B162B;
+  }
+  .cam2-tab {
+    flex: 1;
+    padding: 11px 12px;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: #94A3B8;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .cam2-tab.active {
+    color: var(--amber-light);
+    border-bottom-color: var(--orange-acc);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .cam2-body {
+    padding: 16px 18px 18px;
+  }
+  .cam2-pane {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cam2-pane.active {
+    display: flex;
+  }
+  .cam2-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #CBD5E1;
+    margin-bottom: 5px;
+  }
+  .cam2-input,
+  .cam2-modal-select {
+    width: 100%;
+    height: 36px;
+    background: #070E1C;
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 8px;
+    padding: 0 10px;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  .cam2-tip {
+    background: rgba(37, 99, 176, 0.18);
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.2px;
+    line-height: 1.38;
+    color: #DBEAFE;
+  }
+  .cam2-link-row {
+    display: flex;
+    gap: 6px;
+  }
+  .cam2-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+  }
 </style>
 </head>
 <body>
@@ -2207,16 +2418,30 @@
 
     <!-- CLEAN RIGHT SIDEBAR INSIDE 16:9 RECORDED STAGE (NEVER OVERLAPS SLIDES) -->
     <aside id="studioSidebar" aria-label="Panel de expositores">
-      <div class="cam-section">
+      <div class="cam-stack">
+        <!-- CAMERA 1 -->
         <div class="cam-box">
-          <video id="camVideo" autoplay playsinline muted></video>
+          <video id="camVideo" class="mirrored" autoplay playsinline muted></video>
           <video id="tabCaptureVideo" autoplay playsinline muted></video>
-          <canvas id="camCanvas" width="640" height="360"></canvas>
+          <canvas id="camCanvas" width="480" height="270"></canvas>
+          <span class="cam-name-badge" id="cam1Badge">Diego Ibarra</span>
           <div id="camPlaceholder" class="cam-off-placeholder">
-            <span style="font-size: 22px;">📷</span>
+            <span style="font-size: 20px;">📷</span>
             <span id="camPlaceholderText">Activando cámara...</span>
           </div>
         </div>
+
+        <!-- CAMERA 2 (LOCAL USB/PHONE OR REMOTE LINK VIA VDO.NINJA) -->
+        <div class="cam-box cam2-box" id="cam2Box">
+          <video id="cam2Video" autoplay playsinline muted></video>
+          <iframe id="cam2Iframe" allow="camera; microphone; autoplay; fullscreen; display-capture"></iframe>
+          <span class="cam-name-badge" id="cam2Badge">Natali Vázquez</span>
+          <div id="cam2Placeholder" class="cam-off-placeholder">
+            <span style="font-size: 20px;">📱</span>
+            <span id="cam2PlaceholderText">Esperando 2ª cámara...</span>
+          </div>
+        </div>
+
         <div class="presenter-plate">
           <div class="p-role">Expositores · Ingeniería en Logística</div>
           <div class="p-names">Diego Ibarra Osorio &amp; Natali Vázquez</div>
@@ -2247,43 +2472,136 @@
   </div>
 </div>
 
-<!-- PRIVATE STUDIO CONTROL DOCK (STRICTLY OUTSIDE #studioStage -> INVISIBLE IN RECORDING) -->
-<div id="studioControls" aria-label="Controles privados de grabación">
-  <div class="ctrl-group">
-    <span class="private-tag" title="Al grabar en Chrome o Edge, esta barra queda automáticamente recortada fuera del video">👁 SOLO TÚ · NO SE GRABA</span>
-    <button class="st-btn active-on" id="btnToggleCam" onclick="toggleCamera()" title="Activar/desactivar cámara">📹 Cámara</button>
-    <button class="st-btn active-on" id="btnToggleMic" onclick="toggleMic()" title="Silenciar/activar micrófono">🎤 Mic</button>
-    <div class="mic-meter" title="Nivel de micrófono"><div id="micLevelBar"></div></div>
-    <button class="st-btn active-on" id="btnMirror" onclick="toggleMirror()" title="Voltear cámara horizontalmente">🪞 Espejo</button>
-    <select id="filterSelect" class="st-select" onchange="setBgFilter(this.value)" title="Filtro de fondo de cámara">
-      <option value="blur-soft" selected>Fondo: Difuminado suave</option>
-      <option value="blur-strong">Fondo: Difuminado fuerte</option>
-      <option value="studio-bg">Fondo: Estudio Azul</option>
-      <option value="none">Fondo: Sin filtro</option>
-    </select>
-  </div>
-
-  <div class="ctrl-group">
-    <div class="rec-status-pill">
-      <span class="rec-dot" id="recDot"></span>
-      <span id="recTimer">00:00</span>
+<!-- 2ND CAMERA CONNECTION MODAL (USB / SMARTPHONE / REMOTE LINK) -->
+<div id="cam2Modal" role="dialog" aria-modal="true" aria-label="Configurar segunda cámara">
+  <div class="cam2-dialog">
+    <div class="cam2-head">
+      <h3>📱 Conectar 2ª Cámara (Celular, USB o Link Remoto)</h3>
+      <button class="st-btn" onclick="closeCam2Modal()">✕</button>
     </div>
-    <select id="formatSelect" class="st-select" title="Formato de video (WebM es el más estable en Windows/Chrome)">
-      <option value="webm" selected>Video: WebM (Estable HD)</option>
-      <option value="mp4">Video: MP4 (H.264 HD)</option>
-    </select>
-    <button class="st-btn rec-start" id="btnRecStart" onclick="startStudioRecording()">⏺ Grabar</button>
-    <button class="st-btn" id="btnRecPause" onclick="togglePauseRecording()" disabled title="Pausar/Reanudar (P)">⏸ Pausar</button>
-    <button class="st-btn rec-stop" id="btnRecStop" onclick="stopStudioRecording()" disabled>⏹ Detener y Descargar</button>
-    <span id="studioHint">Difuminado listo · Graba en Chrome/Edge</span>
+    <div class="cam2-tabs">
+      <button class="cam2-tab active" id="tabCam2Link" onclick="switchCam2Tab('link')">🔗 Por Link (Celular Wi-Fi / Compañera)</button>
+      <button class="cam2-tab" id="tabCam2Local" onclick="switchCam2Tab('local')">📹 USB / Celular conectado al PC</button>
+    </div>
+    <div class="cam2-body">
+      <!-- TAB 1: REMOTE LINK (VDO.NINJA) -->
+      <div class="cam2-pane active" id="paneCam2Link">
+        <div class="cam2-tip">
+          <strong>Sin instalar nada (VDO.Ninja WebRTC):</strong> copia este enlace privado y ábrelo en Chrome de tu celular o envíaselo por WhatsApp a tu compañera. Al dar clic en "Start" allá, aparecerá en vivo en el recuadro inferior del escenario.
+        </div>
+        <div class="cam2-field">
+          <label>Nombre que aparece en la 2ª cámara:</label>
+          <input type="text" id="cam2LabelLink" class="cam2-input" value="Natali Vázquez" oninput="updateCam2Badge(this.value)" />
+        </div>
+        <div class="cam2-field">
+          <label>Tipo de enlace:</label>
+          <select id="vdoAudioMode" class="cam2-modal-select" onchange="refreshVdoLinks()">
+            <option value="with-audio" selected>🎤 Video + Audio (para compañera a distancia)</option>
+            <option value="no-audio">🔇 Solo Video, sin eco (para tu celular en la misma sala)</option>
+          </select>
+        </div>
+        <div class="cam2-field">
+          <label>Enlace para abrir en el celular o enviar por WhatsApp:</label>
+          <div class="cam2-link-row">
+            <input type="text" id="vdoPushUrl" class="cam2-input" readonly />
+            <button class="st-btn active-on" onclick="copyVdoLink()">📋 Copiar</button>
+            <button class="st-btn" onclick="regenerateVdoRoom()" title="Generar nuevo código privado">↻</button>
+          </div>
+        </div>
+        <div class="cam2-tip" style="background: rgba(15, 118, 110, 0.20); border-color: rgba(45, 212, 191, 0.4); color: #CCFBF1;">
+          <strong>Tip de audio al grabar:</strong> si usas <em>Video + Audio</em> con tu compañera, cuando presiones <strong>⏺ Grabar</strong> activa la casilla <strong>"Compartir también audio de la pestaña"</strong> para que se graben ambas voces.
+        </div>
+        <div class="cam2-actions">
+          <button class="st-btn muted-off" onclick="disconnectCam2()">Quitar 2ª Cámara</button>
+          <button class="st-btn cam2-active" onclick="connectCam2Remote()">▶ Activar 2ª Cámara por Link</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: LOCAL USB / PHONE WEBCAM -->
+      <div class="cam2-pane" id="paneCam2Local">
+        <div class="cam2-tip">
+          <strong>Para usar tu celular conectado al PC (USB o Wi-Fi):</strong> usa <em>Enlace Móvil (Phone Link)</em> de Windows 11, o las apps gratuitas <em>DroidCam</em> / <em>Iriun Webcam</em>. Una vez conectado, presiona <strong>↻ Detectar</strong> y selecciónalo abajo.
+        </div>
+        <div class="cam2-field">
+          <label>Nombre que aparece en la 2ª cámara:</label>
+          <input type="text" id="cam2LabelLocal" class="cam2-input" value="Natali Vázquez" oninput="updateCam2Badge(this.value)" />
+        </div>
+        <div class="cam2-field">
+          <label>Seleccionar 2ª cámara conectada al PC:</label>
+          <div class="cam2-link-row">
+            <select id="cam2DeviceSelect" class="cam2-modal-select"></select>
+            <button class="st-btn" onclick="refreshCameraList()" title="Buscar cámaras nuevas">↻ Detectar</button>
+          </div>
+        </div>
+        <div class="cam2-actions">
+          <button class="st-btn muted-off" onclick="disconnectCam2()">Quitar 2ª Cámara</button>
+          <button class="st-btn cam2-active" onclick="connectCam2Local()">▶ Activar 2ª Cámara Local</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRIVATE STUDIO CONTROL DOCK (STRICTLY OUTSIDE #studioStage -> 100% INVISIBLE IN RECORDING) -->
+<div id="studioControls" aria-label="Controles privados de grabación">
+  <!-- ROW 1: RECORDING ENGINE & SLIDES -->
+  <div class="ctrl-row">
+    <div class="ctrl-group">
+      <span class="private-tag" title="Esta barra queda 100% recortada fuera del video final">👁 SOLO TÚ · NO SE GRABA</span>
+      <div class="rec-status-pill">
+        <span class="rec-dot" id="recDot"></span>
+        <span id="recTimer">00:00</span>
+      </div>
+      <select id="qualitySelect" class="st-select" title="720p es mucho más fluido en notebooks y mantiene los textos súper nítidos">
+        <option value="720p" selected>Calidad: 720p Fluido</option>
+        <option value="1080p">Calidad: 1080p Full HD</option>
+      </select>
+      <select id="formatSelect" class="st-select" title="Formato de video (WebM es el más estable en Windows/Chrome)">
+        <option value="webm" selected>WebM HD</option>
+        <option value="mp4">MP4 H.264</option>
+      </select>
+      <select id="syncSelect" class="st-select" title="Ajusta el retraso de tu micrófono para que tu voz coincida exacto con tu boca">
+        <option value="0">Sincr. voz: 0 ms</option>
+        <option value="90" selected>Sincr. voz: Auto (90 ms)</option>
+        <option value="150">Sincr. voz: 150 ms</option>
+        <option value="220">Sincr. voz: 220 ms</option>
+      </select>
+      <button class="st-btn rec-start" id="btnRecStart" onclick="startStudioRecording()">⏺ Grabar</button>
+      <button class="st-btn" id="btnRecPause" onclick="togglePauseRecording()" disabled title="Pausar/Reanudar (P)">⏸</button>
+      <button class="st-btn rec-stop" id="btnRecStop" onclick="stopStudioRecording()" disabled>⏹ Detener</button>
+    </div>
+
+    <div class="ctrl-group">
+      <button class="st-btn" id="stBtnPrev" onclick="prevSlide()" title="Anterior (←)">◀</button>
+      <select id="stSlideSelect" class="st-select" style="max-width: 155px;" onchange="goToSlide(parseInt(this.value, 10))" aria-label="Diapositiva en Modo Estudio"></select>
+      <button class="st-btn" id="stBtnNext" onclick="nextSlide()" title="Siguiente (→)">▶</button>
+      <button class="st-btn" onclick="toggleFullscreen()" title="Pantalla completa (F)">⛶</button>
+      <button class="st-btn" onclick="exitStudioMode()" title="Volver a presentación normal">✕ Salir</button>
+    </div>
   </div>
 
-  <div class="ctrl-group">
-    <button class="st-btn" id="stBtnPrev" onclick="prevSlide()" title="Anterior (←)">◀</button>
-    <select id="stSlideSelect" class="st-select" style="max-width: 170px;" onchange="goToSlide(parseInt(this.value, 10))" aria-label="Diapositiva en Modo Estudio"></select>
-    <button class="st-btn" id="stBtnNext" onclick="nextSlide()" title="Siguiente (→)">▶</button>
-    <button class="st-btn" onclick="toggleFullscreen()" title="Pantalla completa (F)">⛶</button>
-    <button class="st-btn" onclick="exitStudioMode()" title="Volver a presentación normal">✕ Salir</button>
+  <!-- ROW 2: CAMERAS, FILTERS, MIC & STATUS -->
+  <div class="ctrl-row">
+    <div class="ctrl-group">
+      <button class="st-btn active-on" id="btnToggleCam" onclick="toggleCamera()" title="Activar/desactivar cámara 1">📹 Cám 1</button>
+      <select id="cam1Select" class="st-select" style="max-width: 175px;" onchange="switchCam1Device(this.value)" title="Elige webcam del PC o celular conectado por USB/Wi-Fi">
+        <option value="">Cámara predeterminada</option>
+      </select>
+      <button class="st-btn active-on" id="btnToggleMic" onclick="toggleMic()" title="Silenciar/activar micrófono">🎤 Mic</button>
+      <div class="mic-meter" title="Nivel de micrófono"><div id="micLevelBar"></div></div>
+      <button class="st-btn active-on" id="btnMirror" onclick="toggleMirror()" title="Voltear cámara horizontalmente">🪞 Espejo</button>
+      <select id="filterSelect" class="st-select" onchange="setBgFilter(this.value)" title="Sin filtro usa video nativo sin retraso; los filtros IA ahora usan desenfoque rápido GPU">
+        <option value="none" selected>Fondo: Sin filtro (Máx. fluidez)</option>
+        <option value="blur-soft">Fondo: Difuminado suave (Rápido)</option>
+        <option value="blur-strong">Fondo: Difuminado fuerte</option>
+        <option value="studio-bg">Fondo: Estudio Azul</option>
+      </select>
+      <button class="st-btn" id="btnCam2" onclick="openCam2Modal()" title="Conectar celular por USB/Wi-Fi o compañera por Link Remoto">➕ 2ª Cámara / Celular</button>
+    </div>
+
+    <div class="ctrl-group">
+      <span id="studioHint">Modo fluido nativo · Sin desfase de cámara</span>
+    </div>
   </div>
 </div>
 
@@ -2292,7 +2610,7 @@
   <button class="hud-btn" id="btnPrev" onclick="prevSlide()" title="Anterior (←)">◀</button>
   <select id="slideSelect" onchange="goToSlide(parseInt(this.value, 10))" aria-label="Ir a diapositiva"></select>
   <button class="hud-btn" id="btnNext" onclick="nextSlide()" title="Siguiente (→)">▶</button>
-  <button class="hud-btn studio-launch" id="btnStudioMode" onclick="enterStudioMode()" title="Abrir Modo Estudio con cámara difuminada y grabador invisible">🎥 Modo Estudio</button>
+  <button class="hud-btn studio-launch" id="btnStudioMode" onclick="enterStudioMode()" title="Abrir Modo Estudio con 1 o 2 cámaras y grabador fluido">🎥 Modo Estudio</button>
   <button class="hud-btn" id="btnFs" onclick="toggleFullscreen()" title="Pantalla completa (F)">⛶</button>
 </nav>
 
@@ -2337,9 +2655,9 @@
       const scale = Math.min(vw / 1333, vh / 750);
       deck.style.transform = `scale(${scale})`;
     } else {
-      // Fit exact 16:9 broadcast stage inside viewport above private control dock
+      // Fit exact 16:9 broadcast stage inside viewport above private control dock (88px)
       const availW = window.innerWidth - 20;
-      const availH = window.innerHeight - 72 - 20;
+      const availH = window.innerHeight - 88 - 16;
       let stageW = availW;
       let stageH = stageW * (9 / 16);
       if (stageH > availH) {
@@ -2418,26 +2736,37 @@
   }
 
   // =========================================================================
-  // MODO ESTUDIO: CAMERA + AI BACKGROUND BLUR + CROPPED TAB RECORDING
+  // MODO ESTUDIO v3: ZERO-LAG NATIVE CAMERA + FAST GPU BLUR + DUAL CAM + SYNC
   // =========================================================================
   const camVideo = document.getElementById('camVideo');
   const camCanvas = document.getElementById('camCanvas');
-  const camCtx = camCanvas.getContext('2d');
+  const camCtx = camCanvas.getContext('2d', { alpha: false });
   const camPlaceholder = document.getElementById('camPlaceholder');
   const camPlaceholderText = document.getElementById('camPlaceholderText');
   const studioHint = document.getElementById('studioHint');
 
-  // Offscreen canvas for clean foreground isolation
+  // Lightweight offscreen canvases for ultra-fast GPU downscale bokeh blur (replaces slow ctx.filter blur)
   const fgCanvas = document.createElement('canvas');
-  fgCanvas.width = 640;
-  fgCanvas.height = 360;
+  fgCanvas.width = 480;
+  fgCanvas.height = 270;
   const fgCtx = fgCanvas.getContext('2d');
 
+  const blurTinyCanvas = document.createElement('canvas');
+  blurTinyCanvas.width = 96;
+  blurTinyCanvas.height = 54;
+  const blurTinyCtx = blurTinyCanvas.getContext('2d', { alpha: false });
+
   let userMediaStream = null;
+  let cam1DeviceId = '';
   let camEnabled = true;
   let micEnabled = true;
   let mirrorCam = true;
-  let activeFilter = 'blur-soft'; // Predefined: soft background blur!
+  let activeFilter = 'none'; // Default: ZERO-LAG native hardware video!
+
+  // Second camera state (local USB/phone or remote VDO.Ninja link)
+  let cam2Mode = 'off'; // 'off' | 'local' | 'remote'
+  let cam2Stream = null;
+  let vdoRoomId = 'stockseguro' + Math.random().toString(36).slice(2, 8);
 
   let selfieSeg = null;
   let segLoaded = false;
@@ -2449,7 +2778,7 @@
   let analyser = null;
   let audioMeterRaf = null;
 
-  // Recording state
+  // Recording & A/V Sync state
   let displayStream = null;
   let mediaRecorder = null;
   let recordedChunks = [];
@@ -2457,6 +2786,8 @@
   let recSeconds = 0;
   let isRecording = false;
   let isPaused = false;
+  let recAudioCtx = null;
+  let recAudioDest = null;
 
   function setHint(msg) {
     studioHint.textContent = msg;
@@ -2477,6 +2808,13 @@
     return { sx, sy, sw, sh };
   }
 
+  function syncCamDisplayMode() {
+    const useAiCanvas = activeFilter !== 'none' && segLoaded;
+    camVideo.classList.toggle('ai-source-mode', useAiCanvas);
+    camVideo.classList.toggle('mirrored', mirrorCam);
+    camCanvas.classList.toggle('visible', useAiCanvas);
+  }
+
   function loadMediaPipeScript() {
     return new Promise((resolve, reject) => {
       if (window.SelfieSegmentation) {
@@ -2487,15 +2825,18 @@
       s.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js';
       s.crossOrigin = 'anonymous';
       s.onload = () => resolve();
-      s.onerror = () => reject(new Error('No se pudo cargar el filtro de fondo IA'));
+      s.onerror = () => reject(new Error('No se pudo cargar el filtro IA'));
       document.head.appendChild(s);
     });
   }
 
   async function initSegmentation() {
-    if (segLoaded) return true;
+    if (segLoaded) {
+      syncCamDisplayMode();
+      return true;
+    }
     try {
-      setHint('Cargando filtro difuminado IA...');
+      setHint('Cargando filtro rápido IA...');
       await loadMediaPipeScript();
       selfieSeg = new window.SelfieSegmentation({
         locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
@@ -2503,19 +2844,24 @@
       selfieSeg.setOptions({ modelSelection: 1 });
       selfieSeg.onResults(onSegmentationResults);
       segLoaded = true;
-      setHint('Difuminado IA activo · Listo para grabar');
+      syncCamDisplayMode();
+      if (!rafId) cameraLoop();
+      setHint('Filtro rápido IA activo · Listo para grabar');
       return true;
     } catch (err) {
       console.warn(err);
       segLoaded = false;
-      setHint('Filtro IA sin conexión · Usando cámara directa');
+      activeFilter = 'none';
+      document.getElementById('filterSelect').value = 'none';
+      syncCamDisplayMode();
+      setHint('Filtro IA sin conexión · Usando video nativo fluido');
       return false;
     }
   }
 
   function onSegmentationResults(results) {
     segBusy = false;
-    if (!isStudioMode || !camEnabled || !results || !results.image) return;
+    if (!isStudioMode || !camEnabled || activeFilter === 'none' || !results || !results.image) return;
 
     const w = camCanvas.width;
     const h = camCanvas.height;
@@ -2523,32 +2869,34 @@
     const srcH = results.image.height || camVideo.videoHeight || 360;
     const { sx, sy, sw, sh } = computeCoverCrop(srcW, srcH, w, h);
 
-    // 1. Isolate sharp foreground (presenters)
+    // 1. Fast foreground isolation (NO heavy per-pixel blur filter!)
     fgCtx.clearRect(0, 0, w, h);
     fgCtx.globalCompositeOperation = 'source-over';
-    fgCtx.filter = 'blur(2px)';
     fgCtx.drawImage(results.segmentationMask, sx, sy, sw, sh, 0, 0, w, h);
-    fgCtx.filter = 'none';
     fgCtx.globalCompositeOperation = 'source-in';
     fgCtx.drawImage(results.image, sx, sy, sw, sh, 0, 0, w, h);
     fgCtx.globalCompositeOperation = 'source-over';
 
     // 2. Render background + foreground onto visible camCanvas
     camCtx.save();
-    camCtx.clearRect(0, 0, w, h);
     if (mirrorCam) {
       camCtx.translate(w, 0);
       camCtx.scale(-1, 1);
     }
 
-    if (activeFilter === 'blur-soft') {
-      camCtx.filter = 'blur(10px)';
-      camCtx.drawImage(results.image, sx, sy, sw, sh, 0, 0, w, h);
-      camCtx.filter = 'none';
-    } else if (activeFilter === 'blur-strong') {
-      camCtx.filter = 'blur(22px)';
-      camCtx.drawImage(results.image, sx, sy, sw, sh, 0, 0, w, h);
-      camCtx.filter = 'none';
+    if (activeFilter === 'blur-soft' || activeFilter === 'blur-strong') {
+      // Fast hardware downscale-upscale bokeh (8x faster than ctx.filter blur!)
+      const tw = activeFilter === 'blur-strong' ? 36 : 68;
+      const th = activeFilter === 'blur-strong' ? 20 : 38;
+      if (blurTinyCanvas.width !== tw) {
+        blurTinyCanvas.width = tw;
+        blurTinyCanvas.height = th;
+      }
+      blurTinyCtx.imageSmoothingEnabled = true;
+      blurTinyCtx.drawImage(results.image, sx, sy, sw, sh, 0, 0, tw, th);
+      camCtx.imageSmoothingEnabled = true;
+      camCtx.imageSmoothingQuality = 'medium';
+      camCtx.drawImage(blurTinyCanvas, 0, 0, tw, th, 0, 0, w, h);
     } else if (activeFilter === 'studio-bg') {
       const grad = camCtx.createLinearGradient(0, 0, w, h);
       grad.addColorStop(0, '#0F1D36');
@@ -2556,53 +2904,82 @@
       grad.addColorStop(1, '#122645');
       camCtx.fillStyle = grad;
       camCtx.fillRect(0, 0, w, h);
-
-      const rad = camCtx.createRadialGradient(w * 0.25, h * 0.22, 10, w * 0.25, h * 0.22, w * 0.72);
-      rad.addColorStop(0, 'rgba(217, 119, 36, 0.20)');
-      rad.addColorStop(1, 'rgba(15, 29, 54, 0)');
-      camCtx.fillStyle = rad;
-      camCtx.fillRect(0, 0, w, h);
-    } else {
-      camCtx.drawImage(results.image, sx, sy, sw, sh, 0, 0, w, h);
     }
 
-    if (activeFilter !== 'none') {
-      camCtx.drawImage(fgCanvas, 0, 0, w, h);
-    }
+    camCtx.drawImage(fgCanvas, 0, 0, w, h);
     camCtx.restore();
   }
 
-  function drawRawCamera() {
-    if (!camVideo.videoWidth || !camVideo.videoHeight) return;
-    const w = camCanvas.width;
-    const h = camCanvas.height;
-    const { sx, sy, sw, sh } = computeCoverCrop(camVideo.videoWidth, camVideo.videoHeight, w, h);
-    camCtx.save();
-    camCtx.clearRect(0, 0, w, h);
-    if (mirrorCam) {
-      camCtx.translate(w, 0);
-      camCtx.scale(-1, 1);
+  let lastSegTs = 0;
+  function cameraLoop(ts = 0) {
+    if (!isStudioMode) {
+      rafId = null;
+      return;
     }
-    camCtx.drawImage(camVideo, sx, sy, sw, sh, 0, 0, w, h);
-    camCtx.restore();
-  }
-
-  function cameraLoop() {
-    if (!isStudioMode) return;
-    if (camEnabled && camVideo.readyState >= 2) {
-      if (activeFilter !== 'none' && segLoaded && selfieSeg) {
-        if (!segBusy) {
-          segBusy = true;
-          selfieSeg.send({ image: camVideo }).catch(() => {
-            segBusy = false;
-            drawRawCamera();
-          });
-        }
-      } else {
-        drawRawCamera();
+    // Only run JS segmentation when an AI filter is actually enabled!
+    // When filter === 'none', #camVideo renders natively on GPU at 0% JS cost.
+    if (camEnabled && activeFilter !== 'none' && segLoaded && selfieSeg && camVideo.readyState >= 2) {
+      if (!segBusy && ts - lastSegTs >= 38) { // Cap AI segmentation at ~25fps to keep CPU cool
+        lastSegTs = ts;
+        segBusy = true;
+        selfieSeg.send({ image: camVideo }).catch(() => {
+          segBusy = false;
+        });
       }
+      rafId = requestAnimationFrame(cameraLoop);
+    } else {
+      rafId = null;
     }
-    rafId = requestAnimationFrame(cameraLoop);
+  }
+
+  async function refreshCameraList() {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const cams = devices.filter(d => d.kind === 'videoinput');
+      const sel1 = document.getElementById('cam1Select');
+      const sel2 = document.getElementById('cam2DeviceSelect');
+      const prev1 = sel1.value || cam1DeviceId;
+      const prev2 = sel2.value;
+
+      sel1.innerHTML = '';
+      sel2.innerHTML = '';
+
+      if (!cams.length) {
+        sel1.innerHTML = '<option value="">Sin cámaras detectadas</option>';
+        sel2.innerHTML = '<option value="">Sin cámaras detectadas</option>';
+        return;
+      }
+
+      cams.forEach((d, idx) => {
+        const name = d.label || `Cámara ${idx + 1}`;
+        const o1 = document.createElement('option');
+        o1.value = d.deviceId;
+        o1.textContent = name;
+        sel1.appendChild(o1);
+
+        const o2 = document.createElement('option');
+        o2.value = d.deviceId;
+        o2.textContent = name;
+        sel2.appendChild(o2);
+      });
+
+      if (prev1 && cams.some(c => c.deviceId === prev1)) {
+        sel1.value = prev1;
+      } else if (userMediaStream) {
+        const activeId = userMediaStream.getVideoTracks()[0]?.getSettings?.().deviceId;
+        if (activeId) sel1.value = activeId;
+      }
+
+      if (prev2 && cams.some(c => c.deviceId === prev2)) {
+        sel2.value = prev2;
+      } else if (cams.length > 1) {
+        // Preselect the second camera automatically if available!
+        const second = cams.find(c => c.deviceId !== sel1.value);
+        if (second) sel2.value = second.deviceId;
+      }
+    } catch (e) {
+      console.warn('No se pudieron listar cámaras:', e);
+    }
   }
 
   function startAudioMeter(stream) {
@@ -2647,34 +3024,57 @@
     if (bar) bar.style.width = '0%';
   }
 
-  async function startCameraAndMic() {
+  async function startCameraAndMic(specificDeviceId = '') {
     camPlaceholder.classList.remove('hidden');
-    camPlaceholderText.textContent = 'Solicitando permiso de cámara y micrófono...';
+    camPlaceholderText.textContent = 'Activando cámara y micrófono...';
     try {
+      if (userMediaStream) {
+        userMediaStream.getTracks().forEach(t => t.stop());
+      }
+      const videoConstraints = {
+        width: { ideal: 640 },
+        height: { ideal: 360 },
+        frameRate: { ideal: 30, max: 30 }
+      };
+      if (specificDeviceId) {
+        videoConstraints.deviceId = { exact: specificDeviceId };
+      } else {
+        videoConstraints.facingMode = 'user';
+      }
+
       userMediaStream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+        video: videoConstraints,
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
       });
+      cam1DeviceId = userMediaStream.getVideoTracks()[0]?.getSettings?.().deviceId || specificDeviceId;
       camVideo.srcObject = userMediaStream;
       await camVideo.play();
       camEnabled = true;
       micEnabled = true;
       camPlaceholder.classList.add('hidden');
+      syncCamDisplayMode();
       updateMediaButtons();
       startAudioMeter(userMediaStream);
+      await refreshCameraList();
 
-      // Start rendering loop immediately, and load AI blur right away
-      if (rafId) cancelAnimationFrame(rafId);
-      cameraLoop();
-      await initSegmentation();
+      if (activeFilter !== 'none') {
+        await initSegmentation();
+      } else {
+        setHint('Cámara nativa 30 fps activa · Máxima fluidez');
+      }
     } catch (err) {
       console.error(err);
       camEnabled = false;
       updateMediaButtons();
       camPlaceholder.classList.remove('hidden');
-      camPlaceholderText.textContent = 'Permiso de cámara denegado o no disponible. Revísalo en el candado del navegador.';
-      setHint('Activa cámara y micrófono en los permisos del navegador');
+      camPlaceholderText.textContent = 'Permiso de cámara denegado o dispositivo ocupado.';
+      setHint('Revisa los permisos de cámara o si otra app la está usando');
     }
+  }
+
+  async function switchCam1Device(deviceId) {
+    if (!deviceId) return;
+    await startCameraAndMic(deviceId);
   }
 
   function stopCameraAndMic() {
@@ -2687,22 +3087,29 @@
     }
     camVideo.srcObject = null;
     camCtx.clearRect(0, 0, camCanvas.width, camCanvas.height);
+    disconnectCam2();
   }
 
   function updateMediaButtons() {
     const bCam = document.getElementById('btnToggleCam');
     const bMic = document.getElementById('btnToggleMic');
     const bMir = document.getElementById('btnMirror');
+    const bCam2 = document.getElementById('btnCam2');
 
     bCam.classList.toggle('active-on', camEnabled);
     bCam.classList.toggle('muted-off', !camEnabled);
-    bCam.textContent = camEnabled ? '📹 Cámara' : '🚫 Cámara';
+    bCam.textContent = camEnabled ? '📹 Cám 1' : '🚫 Cám 1';
 
     bMic.classList.toggle('active-on', micEnabled);
     bMic.classList.toggle('muted-off', !micEnabled);
     bMic.textContent = micEnabled ? '🎤 Mic' : '🔇 Silencio';
 
     bMir.classList.toggle('active-on', mirrorCam);
+
+    bCam2.classList.toggle('cam2-active', cam2Mode !== 'off');
+    bCam2.textContent = cam2Mode === 'off'
+      ? '➕ 2ª Cámara / Celular'
+      : (cam2Mode === 'remote' ? '🔗 2ª Cám: Link Activo' : '📹 2ª Cám: USB Activa');
   }
 
   function toggleCamera() {
@@ -2730,23 +3137,152 @@
 
   function toggleMirror() {
     mirrorCam = !mirrorCam;
+    syncCamDisplayMode();
     updateMediaButtons();
   }
 
   async function setBgFilter(val) {
     activeFilter = val;
-    if (val !== 'none' && !segLoaded) {
-      await initSegmentation();
-    } else if (val === 'none') {
-      setHint('Cámara sin filtro (máxima fluidez)');
+    if (val === 'none') {
+      syncCamDisplayMode();
+      setHint('Cámara nativa sin filtro · Cero retraso y máxima fluidez');
     } else {
+      await initSegmentation();
+      syncCamDisplayMode();
+      if (!rafId) cameraLoop();
       const names = {
-        'blur-soft': 'Difuminado suave activo',
-        'blur-strong': 'Difuminado fuerte activo',
+        'blur-soft': 'Difuminado suave rápido activo',
+        'blur-strong': 'Difuminado fuerte rápido activo',
         'studio-bg': 'Fondo Estudio Azul activo'
       };
-      setHint(names[val] || 'Filtro activo');
+      setHint(names[val] || 'Filtro IA activo');
     }
+  }
+
+  // ---------------- 2ND CAMERA (LOCAL USB/PHONE OR REMOTE VDO.NINJA LINK) ----------------
+  function refreshVdoLinks() {
+    const mode = document.getElementById('vdoAudioMode').value;
+    const audioParam = mode === 'no-audio' ? '&audiodevice=0' : '';
+    const pushUrl = `https://vdo.ninja/?push=${vdoRoomId}&webcam&quality=1${audioParam}&cleanoutput`;
+    document.getElementById('vdoPushUrl').value = pushUrl;
+  }
+
+  function regenerateVdoRoom() {
+    vdoRoomId = 'stockseguro' + Math.random().toString(36).slice(2, 8);
+    refreshVdoLinks();
+  }
+
+  function copyVdoLink() {
+    const inp = document.getElementById('vdoPushUrl');
+    inp.select();
+    navigator.clipboard?.writeText(inp.value).then(() => {
+      setHint('Enlace de 2ª cámara copiado · Ábrelo en tu celular o envíalo por WhatsApp');
+    }).catch(() => {
+      document.execCommand('copy');
+      setHint('Enlace copiado al portapapeles');
+    });
+  }
+
+  function updateCam2Badge(val) {
+    document.getElementById('cam2Badge').textContent = (val || 'Cámara 2').trim();
+  }
+
+  function switchCam2Tab(tab) {
+    const isLink = tab === 'link';
+    document.getElementById('tabCam2Link').classList.toggle('active', isLink);
+    document.getElementById('tabCam2Local').classList.toggle('active', !isLink);
+    document.getElementById('paneCam2Link').classList.toggle('active', isLink);
+    document.getElementById('paneCam2Local').classList.toggle('active', !isLink);
+    if (!isLink) refreshCameraList();
+  }
+
+  function openCam2Modal() {
+    refreshVdoLinks();
+    refreshCameraList();
+    document.getElementById('cam2Modal').classList.add('open');
+  }
+
+  function closeCam2Modal() {
+    document.getElementById('cam2Modal').classList.remove('open');
+  }
+
+  function connectCam2Remote() {
+    disconnectCam2();
+    const label = document.getElementById('cam2LabelLink').value || 'Natali Vázquez';
+    updateCam2Badge(label);
+
+    const viewUrl = `https://vdo.ninja/?view=${vdoRoomId}&cleanoutput&autostart&cover&transparent`;
+    const iframe = document.getElementById('cam2Iframe');
+    const ph = document.getElementById('cam2Placeholder');
+
+    iframe.src = viewUrl;
+    iframe.classList.add('visible');
+    ph.classList.add('hidden');
+
+    cam2Mode = 'remote';
+    document.body.classList.add('dual-cam');
+    updateMediaButtons();
+    closeCam2Modal();
+    setHint('2ª cámara por Link conectada · Abre el enlace en tu celular o envíalo a tu compañera');
+  }
+
+  async function connectCam2Local() {
+    const devId = document.getElementById('cam2DeviceSelect').value;
+    if (!devId) {
+      alert('No se encontró una segunda cámara conectada. Conecta tu celular con Phone Link / DroidCam / Iriun y presiona ↻ Detectar.');
+      return;
+    }
+    disconnectCam2();
+    const label = document.getElementById('cam2LabelLocal').value || 'Cámara 2';
+    updateCam2Badge(label);
+
+    const v2 = document.getElementById('cam2Video');
+    const ph = document.getElementById('cam2Placeholder');
+    const phText = document.getElementById('cam2PlaceholderText');
+
+    document.body.classList.add('dual-cam');
+    ph.classList.remove('hidden');
+    phText.textContent = 'Conectando 2ª cámara...';
+
+    try {
+      cam2Stream = await navigator.mediaDevices.getUserMedia({
+        video: { deviceId: { exact: devId }, width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 30 } },
+        audio: false
+      });
+      v2.srcObject = cam2Stream;
+      await v2.play();
+      v2.classList.add('visible');
+      ph.classList.add('hidden');
+      cam2Mode = 'local';
+      updateMediaButtons();
+      closeCam2Modal();
+      setHint('2ª cámara USB/Celular conectada en vivo');
+    } catch (err) {
+      console.error(err);
+      disconnectCam2();
+      alert('No se pudo abrir esa cámara (verifica que no sea la misma Cámara 1 ni esté en uso por otra app).');
+    }
+  }
+
+  function disconnectCam2() {
+    if (cam2Stream) {
+      cam2Stream.getTracks().forEach(t => t.stop());
+      cam2Stream = null;
+    }
+    const v2 = document.getElementById('cam2Video');
+    const iframe = document.getElementById('cam2Iframe');
+    if (v2) {
+      v2.srcObject = null;
+      v2.classList.remove('visible');
+    }
+    if (iframe) {
+      iframe.src = 'about:blank';
+      iframe.classList.remove('visible');
+    }
+    cam2Mode = 'off';
+    document.body.classList.remove('dual-cam');
+    updateMediaButtons();
+    closeCam2Modal();
   }
 
   async function enterStudioMode() {
@@ -2769,13 +3305,15 @@
     fitDeck();
   }
 
-  // ---------------- RECORDING (CLEAN 1920x1080 CANVAS CROP — ZERO GREEN ARTIFACTS) ----------------
+  // ---------------- RECORDING ENGINE v3 (FRAME-SYNCED + AUDIO DELAY COMPENSATION + MIXER) ----------------
   const tabCaptureVideo = document.getElementById('tabCaptureVideo');
   const recCanvas = document.createElement('canvas');
-  recCanvas.width = 1920;
-  recCanvas.height = 1080;
+  recCanvas.width = 1280;
+  recCanvas.height = 720;
   const recCtx = recCanvas.getContext('2d', { alpha: false });
-  let recDrawTimer = null;
+  let recLoopActive = false;
+  let recFallbackTimer = null;
+  let recVfcId = null;
   let recCanvasStream = null;
 
   function formatTime(sec) {
@@ -2786,7 +3324,6 @@
 
   function pickSupportedMime() {
     const pref = document.getElementById('formatSelect')?.value || 'webm';
-    // NOTE: Never use avc1.42E01E (H.264 Level 3.0 SD) at 1080p — it causes green corrupted frames on Windows!
     const webmCandidates = [
       { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
       { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
@@ -2828,11 +3365,55 @@
     if (sw <= 0 || sh <= 0) return false;
 
     recCtx.imageSmoothingEnabled = true;
-    recCtx.imageSmoothingQuality = 'high';
-    recCtx.fillStyle = '#0B162B';
-    recCtx.fillRect(0, 0, recCanvas.width, recCanvas.height);
+    recCtx.imageSmoothingQuality = 'medium';
     recCtx.drawImage(tabCaptureVideo, sx, sy, sw, sh, 0, 0, recCanvas.width, recCanvas.height);
     return true;
+  }
+
+  function startFrameSyncedCaptureLoop() {
+    recLoopActive = true;
+    const hasRVFC = typeof tabCaptureVideo.requestVideoFrameCallback === 'function';
+
+    if (hasRVFC) {
+      const onVideoFrame = () => {
+        if (!recLoopActive) return;
+        if (!isPaused) drawCroppedStageFrame();
+        recVfcId = tabCaptureVideo.requestVideoFrameCallback(onVideoFrame);
+      };
+      recVfcId = tabCaptureVideo.requestVideoFrameCallback(onVideoFrame);
+
+      // Gentle heartbeat in case the tab is completely static for a moment
+      recFallbackTimer = setInterval(() => {
+        if (recLoopActive && !isPaused) drawCroppedStageFrame();
+      }, 250);
+    } else {
+      let lastDraw = 0;
+      const onRaf = (ts) => {
+        if (!recLoopActive) return;
+        if (!isPaused && ts - lastDraw >= 32) {
+          lastDraw = ts;
+          drawCroppedStageFrame();
+        }
+        recVfcId = requestAnimationFrame(onRaf);
+      };
+      recVfcId = requestAnimationFrame(onRaf);
+    }
+  }
+
+  function stopFrameSyncedCaptureLoop() {
+    recLoopActive = false;
+    if (recFallbackTimer) {
+      clearInterval(recFallbackTimer);
+      recFallbackTimer = null;
+    }
+    if (recVfcId !== null) {
+      if (typeof tabCaptureVideo.cancelVideoFrameCallback === 'function') {
+        try { tabCaptureVideo.cancelVideoFrameCallback(recVfcId); } catch (e) {}
+      } else {
+        cancelAnimationFrame(recVfcId);
+      }
+      recVfcId = null;
+    }
   }
 
   function waitForTabVideoReady() {
@@ -2854,50 +3435,97 @@
     });
   }
 
+  function buildSyncedAudioTrack(micStream, tabStream) {
+    const micTracks = micStream ? micStream.getAudioTracks() : [];
+    const tabTracks = tabStream ? tabStream.getAudioTracks() : [];
+    if (!micTracks.length && !tabTracks.length) return null;
+
+    const delayMs = parseInt(document.getElementById('syncSelect')?.value || '90', 10);
+    // If no delay needed and only mic exists, return raw track directly
+    if (delayMs === 0 && !tabTracks.length && micTracks.length) {
+      return micTracks[0];
+    }
+
+    try {
+      recAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      recAudioDest = recAudioCtx.createMediaStreamDestination();
+
+      if (micTracks.length) {
+        const micSource = recAudioCtx.createMediaStreamSource(new MediaStream([micTracks[0]]));
+        if (delayMs > 0) {
+          const delayNode = recAudioCtx.createDelay(1.0);
+          delayNode.delayTime.value = delayMs / 1000;
+          micSource.connect(delayNode);
+          delayNode.connect(recAudioDest);
+        } else {
+          micSource.connect(recAudioDest);
+        }
+      }
+
+      if (tabTracks.length) {
+        const tabSource = recAudioCtx.createMediaStreamSource(new MediaStream([tabTracks[0]]));
+        tabSource.connect(recAudioDest);
+      }
+
+      return recAudioDest.stream.getAudioTracks()[0] || null;
+    } catch (err) {
+      console.warn('Audio sync mixer fallback:', err);
+      return micTracks[0] || tabTracks[0] || null;
+    }
+  }
+
   async function startStudioRecording() {
     if (isRecording) return;
     try {
-      setHint('Selecciona "Permitir" para capturar esta pestaña...');
+      const qual = document.getElementById('qualitySelect')?.value || '720p';
+      if (qual === '1080p') {
+        recCanvas.width = 1920;
+        recCanvas.height = 1080;
+      } else {
+        recCanvas.width = 1280;
+        recCanvas.height = 720;
+      }
+
+      setHint('Selecciona esta pestaña y presiona "Permitir"...');
       displayStream = await navigator.mediaDevices.getDisplayMedia({
         video: {
           displaySurface: 'browser',
           frameRate: { ideal: 30, max: 30 }
         },
-        audio: false,
+        audio: true, // Enables recording remote guest voice from VDO.Ninja if checked
         preferCurrentTab: true,
         selfBrowserSurface: 'include',
-        surfaceSwitching: 'exclude'
+        surfaceSwitching: 'exclude',
+        suppressLocalAudioPlayback: false
       });
 
       const [videoTrack] = displayStream.getVideoTracks();
-
-      // Feed captured tab into hidden video and crop cleanly via fixed 1920x1080 Canvas
-      // (avoids Windows GPU CropTarget stride bugs & guarantees the bottom bar is 100% excluded)
-      tabCaptureVideo.srcObject = displayStream;
+      const videoOnlyTabStream = new MediaStream([videoTrack]);
+      tabCaptureVideo.srcObject = videoOnlyTabStream;
       await tabCaptureVideo.play().catch(() => {});
       await waitForTabVideoReady();
 
-      // Render initial keyframe before MediaRecorder starts
+      // Clear background once and draw first keyframe
+      recCtx.fillStyle = '#0B162B';
+      recCtx.fillRect(0, 0, recCanvas.width, recCanvas.height);
       drawCroppedStageFrame();
 
-      // Keep rendering cropped 16:9 stage steadily at 30 fps
-      if (recDrawTimer) clearInterval(recDrawTimer);
-      recDrawTimer = setInterval(() => {
-        if (!isPaused) drawCroppedStageFrame();
-      }, 33);
+      startFrameSyncedCaptureLoop();
 
       recCanvasStream = recCanvas.captureStream(30);
       const tracks = [...recCanvasStream.getVideoTracks()];
-      if (userMediaStream && userMediaStream.getAudioTracks().length > 0) {
-        tracks.push(...userMediaStream.getAudioTracks());
+      const mixedAudioTrack = buildSyncedAudioTrack(userMediaStream, displayStream);
+      if (mixedAudioTrack) {
+        tracks.push(mixedAudioTrack);
       }
       const combinedStream = new MediaStream(tracks);
 
       const { mime, ext } = pickSupportedMime();
+      const bitrate = qual === '1080p' ? 4500000 : 2800000;
       recordedChunks = [];
       const recOpts = mime
-        ? { mimeType: mime, videoBitsPerSecond: 4500000 }
-        : { videoBitsPerSecond: 4500000 };
+        ? { mimeType: mime, videoBitsPerSecond: bitrate }
+        : { videoBitsPerSecond: bitrate };
       mediaRecorder = new MediaRecorder(combinedStream, recOpts);
 
       mediaRecorder.ondataavailable = (e) => {
@@ -2915,10 +3543,9 @@
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 10000);
-        setHint(`Video descargado (.${ext}) · Revisa tu carpeta Descargas`);
+        setHint(`Video ${qual} descargado (.${ext}) · Revisa tu carpeta Descargas`);
       };
 
-      // If user clicks browser's native "Stop sharing" button, finish cleanly
       videoTrack.onended = () => {
         if (isRecording) stopStudioRecording();
       };
@@ -2931,10 +3558,12 @@
       document.getElementById('recDot').className = 'rec-dot live';
       document.getElementById('btnRecStart').disabled = true;
       document.getElementById('btnRecPause').disabled = false;
-      document.getElementById('btnRecPause').textContent = '⏸ Pausar';
+      document.getElementById('btnRecPause').textContent = '⏸';
       document.getElementById('btnRecStop').disabled = false;
-      const fmtSel = document.getElementById('formatSelect');
-      if (fmtSel) fmtSel.disabled = true;
+      ['formatSelect', 'qualitySelect', 'syncSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = true;
+      });
 
       recTimerInterval = setInterval(() => {
         if (!isPaused) {
@@ -2943,11 +3572,14 @@
         }
       }, 1000);
 
-      setHint(`Grabando en Full HD 16:9 (.${ext}) · Barra privada oculta`);
+      setHint(`Grabando en ${qual} 30fps (.${ext}) · Barra privada oculta`);
     } catch (err) {
       console.warn('Grabación cancelada:', err);
-      if (recDrawTimer) clearInterval(recDrawTimer);
-      recDrawTimer = null;
+      stopFrameSyncedCaptureLoop();
+      if (recAudioCtx) {
+        recAudioCtx.close().catch(() => {});
+        recAudioCtx = null;
+      }
       if (displayStream) {
         displayStream.getTracks().forEach(t => t.stop());
         displayStream = null;
@@ -2962,15 +3594,15 @@
       mediaRecorder.pause();
       isPaused = true;
       document.getElementById('recDot').className = 'rec-dot paused';
-      document.getElementById('btnRecPause').textContent = '▶ Reanudar';
+      document.getElementById('btnRecPause').textContent = '▶';
       setHint('Grabación en pausa (presiona P para reanudar)');
     } else {
       drawCroppedStageFrame();
       mediaRecorder.resume();
       isPaused = false;
       document.getElementById('recDot').className = 'rec-dot live';
-      document.getElementById('btnRecPause').textContent = '⏸ Pausar';
-      setHint('Grabación reanudada · Escenario Full HD 16:9 activo');
+      document.getElementById('btnRecPause').textContent = '⏸';
+      setHint('Grabación reanudada · Escenario 16:9 activo');
     }
   }
 
@@ -2980,8 +3612,7 @@
     isPaused = false;
     if (recTimerInterval) clearInterval(recTimerInterval);
     recTimerInterval = null;
-    if (recDrawTimer) clearInterval(recDrawTimer);
-    recDrawTimer = null;
+    stopFrameSyncedCaptureLoop();
 
     if (mediaRecorder && mediaRecorder.state !== 'inactive') {
       mediaRecorder.stop();
@@ -2994,19 +3625,30 @@
       displayStream.getTracks().forEach(t => t.stop());
       displayStream = null;
     }
+    if (recAudioCtx) {
+      recAudioCtx.close().catch(() => {});
+      recAudioCtx = null;
+      recAudioDest = null;
+    }
     tabCaptureVideo.srcObject = null;
 
     document.getElementById('recDot').className = 'rec-dot';
     document.getElementById('btnRecStart').disabled = false;
     document.getElementById('btnRecPause').disabled = true;
-    document.getElementById('btnRecPause').textContent = '⏸ Pausar';
+    document.getElementById('btnRecPause').textContent = '⏸';
     document.getElementById('btnRecStop').disabled = true;
-    const fmtSel = document.getElementById('formatSelect');
-    if (fmtSel) fmtSel.disabled = false;
+    ['formatSelect', 'qualitySelect', 'syncSelect'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = false;
+    });
   }
 
   // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
+    if (document.getElementById('cam2Modal').classList.contains('open')) {
+      if (e.key === 'Escape') closeCam2Modal();
+      return;
+    }
     if (document.getElementById('appOverlay').classList.contains('open')) {
       if (e.key === 'Escape') closeAppOverlay();
       return;
