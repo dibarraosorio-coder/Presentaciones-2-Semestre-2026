@@ -1099,12 +1099,412 @@
     transition: width 0.28s ease;
     z-index: 600;
   }
+
+  /* ================= MODO ESTUDIO (16:9 BROADCAST STAGE + PRIVATE DOCK) ================= */
+  #studioStage {
+    display: contents;
+  }
+  #slideZone {
+    display: contents;
+  }
+  #studioSidebar,
+  #studioControls {
+    display: none;
+  }
+
+  /* Active Studio Mode */
+  body.studio-mode #viewport {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 72px;
+    padding: 10px;
+    background: #060C18;
+  }
+
+  body.studio-mode #navHud,
+  body.studio-mode #progressBar {
+    display: none !important;
+  }
+
+  /* Exact 16:9 Broadcast Area — ONLY THIS ELEMENT IS CAPTURED BY CropTarget */
+  body.studio-mode #studioStage {
+    display: flex;
+    flex-direction: row;
+    background: #0B162B;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.65);
+    position: relative;
+  }
+
+  body.studio-mode #slideZone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 74%;
+    height: 100%;
+    position: relative;
+    background: #0B162B;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  body.studio-mode #deck {
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+
+  /* Sidebar inside 16:9 Stage (never overlaps slides!) */
+  body.studio-mode #studioSidebar {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 26%;
+    height: 100%;
+    background: linear-gradient(180deg, #0F1D36 0%, #132546 100%);
+    border-left: 3px solid var(--orange-acc);
+    padding: 18px 16px;
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cam-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cam-box {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #070E1C;
+    border: 2px solid rgba(251, 191, 36, 0.55);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+  }
+
+  #camCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  #camVideo {
+    display: none;
+  }
+
+  .cam-off-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #0B162B;
+    color: #94A3B8;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    padding: 12px;
+  }
+  .cam-off-placeholder.hidden {
+    display: none;
+  }
+
+  .presenter-plate {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-left: 4px solid var(--orange-acc);
+    border-radius: 8px;
+    padding: 9px 12px;
+  }
+  .presenter-plate .p-role {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--amber-light);
+    margin-bottom: 2px;
+  }
+  .presenter-plate .p-names {
+    font-size: 14px;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.25;
+  }
+
+  .studio-info-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 10px;
+    padding: 14px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .studio-info-card .si-badge {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--amber-light);
+    background: rgba(217, 119, 36, 0.18);
+    border: 1px solid rgba(217, 119, 36, 0.45);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .studio-info-card .si-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.15;
+  }
+  .studio-info-card .si-sub {
+    font-size: 12.2px;
+    color: #CBD5E1;
+    line-height: 1.3;
+  }
+  .studio-info-card .si-meta {
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11.5px;
+    color: #94A3B8;
+  }
+  .studio-info-card .si-meta strong {
+    color: #E2E8F0;
+  }
+
+  .studio-slide-status {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .studio-slide-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: #CBD5E1;
+    font-weight: 700;
+  }
+  .studio-slide-row .s-num {
+    color: var(--amber-light);
+  }
+  .studio-mini-track {
+    width: 100%;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .studio-mini-fill {
+    height: 100%;
+    width: 7.69%;
+    background: linear-gradient(90deg, var(--orange-acc), var(--amber-light));
+    border-radius: 999px;
+    transition: width 0.28s ease;
+  }
+
+  /* Slide 7 Expanded Overlay INSIDE SlideZone when in Studio Mode (camera stays visible!) */
+  body.studio-mode #appOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 80;
+  }
+
+  /* PRIVATE PRESENTER CONTROL DOCK (STRICTLY OUTSIDE #studioStage) */
+  body.studio-mode #studioControls {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 72px;
+    background: #070E1C;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    gap: 10px;
+    z-index: 900;
+    color: #FFFFFF;
+    font-size: 12.5px;
+  }
+
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: nowrap;
+  }
+
+  .private-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: rgba(15, 118, 110, 0.25);
+    border: 1px solid rgba(45, 212, 191, 0.45);
+    color: #5EEAD4;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .st-btn {
+    background: rgba(255, 255, 255, 0.09);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 8px;
+    height: 36px;
+    padding: 0 11px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+  .st-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+  .st-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .st-btn.active-on {
+    background: rgba(37, 99, 176, 0.42);
+    border-color: #60A5FA;
+  }
+  .st-btn.muted-off {
+    background: rgba(185, 28, 28, 0.32);
+    border-color: #F87171;
+    color: #FECACA;
+  }
+  .st-btn.rec-start {
+    background: #DC2626;
+    border-color: #F87171;
+    color: #FFFFFF;
+  }
+  .st-btn.rec-start:hover:not(:disabled) {
+    background: #B91C1C;
+  }
+  .st-btn.rec-stop {
+    background: var(--orange-acc);
+    border-color: var(--amber-light);
+    color: #FFFFFF;
+  }
+  .st-btn.rec-stop:hover:not(:disabled) {
+    background: var(--orange-dark);
+  }
+
+  .st-select {
+    background: #132546;
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 8px;
+    height: 36px;
+    padding: 0 10px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+  }
+  .st-select option {
+    background: #0F1D36;
+    color: #FFFFFF;
+  }
+
+  .rec-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .rec-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #64748B;
+  }
+  .rec-dot.live {
+    background: #EF4444;
+    box-shadow: 0 0 10px #EF4444;
+    animation: pulseRec 1.1s infinite;
+  }
+  .rec-dot.paused {
+    background: #FBBF24;
+  }
+  @keyframes pulseRec {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  .mic-meter {
+    width: 34px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  #micLevelBar {
+    height: 100%;
+    width: 0%;
+    background: #22C55E;
+    transition: width 0.08s linear;
+  }
+
+  #studioHint {
+    font-size: 11.5px;
+    color: #94A3B8;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hud-btn.studio-launch {
+    background: var(--orange-acc);
+    border-color: var(--amber-light);
+    color: #FFFFFF;
+  }
+  .hud-btn.studio-launch:hover {
+    background: var(--orange-dark);
+  }
+
 </style>
 </head>
 <body>
 
 <div id="viewport">
-  <div id="deck">
+  <div id="studioStage">
+    <div id="slideZone">
+      <div id="deck">
 
     <!-- ==================== SLIDE 1: PORTADA ==================== -->
     <section class="slide slide-cover active" data-title="1. Portada">
@@ -1784,26 +2184,103 @@
       </div>
     </section>
 
-  </div>
-</div>
-
-<!-- FULLSCREEN EXPANDED OVERLAY FOR SLIDE 7 APP -->
-<div id="appOverlay">
-  <div class="overlay-bar">
-    <span>Stock Seguro · Laboratorio Matemático (Demostración Interactiva en Vivo)</span>
-    <div style="display: flex; gap: 10px; align-items: center;">
-      <a href="./app.html" target="_blank" rel="noopener" style="background: #1B365D; color: #FFFFFF;">↗ Abrir en pestaña</a>
-      <button class="overlay-close" onclick="closeAppOverlay()">✕ Volver a la Diapositiva 7</button>
+      </div>
+      <!-- EXPANDED OVERLAY FOR SLIDE 7 APP (stays inside #slideZone in Studio Mode!) -->
+      <div id="appOverlay">
+        <div class="overlay-bar">
+          <span>Stock Seguro · Laboratorio Matemático (Demostración Interactiva en Vivo)</span>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <a href="./app.html" target="_blank" rel="noopener" style="background: #1B365D; color: #FFFFFF;">↗ Abrir en pestaña</a>
+            <button class="overlay-close" onclick="closeAppOverlay()">✕ Volver a la Diapositiva 7</button>
+          </div>
+        </div>
+        <div id="overlayFrameWrap"></div>
+      </div>
     </div>
+
+    <!-- CLEAN RIGHT SIDEBAR INSIDE 16:9 RECORDED STAGE (NEVER OVERLAPS SLIDES) -->
+    <aside id="studioSidebar" aria-label="Panel de expositores">
+      <div class="cam-section">
+        <div class="cam-box">
+          <video id="camVideo" autoplay playsinline muted></video>
+          <canvas id="camCanvas" width="640" height="360"></canvas>
+          <div id="camPlaceholder" class="cam-off-placeholder">
+            <span style="font-size: 22px;">📷</span>
+            <span id="camPlaceholderText">Activando cámara...</span>
+          </div>
+        </div>
+        <div class="presenter-plate">
+          <div class="p-role">Expositores · Ingeniería en Logística</div>
+          <div class="p-names">Diego Ibarra Osorio &amp; Natali Vázquez</div>
+        </div>
+      </div>
+
+      <div class="studio-info-card">
+        <span class="si-badge">ABPRO · ETAPA 3</span>
+        <div class="si-title">Stock Seguro</div>
+        <div class="si-sub">Análisis Matemático de Inventario y Punto de Reorden según categorización ABC</div>
+        <div class="si-meta">
+          <div><strong>Asignatura:</strong> Funciones y Geometría (MTFG01)</div>
+          <div><strong>Sección:</strong> V-ILO-N2-P2-C1/V</div>
+          <div><strong>Sede:</strong> INACAP Santiago Centro</div>
+        </div>
+      </div>
+
+      <div class="studio-slide-status">
+        <div class="studio-slide-row">
+          <span id="studioSlideTitle">1. Portada</span>
+          <span class="s-num" id="studioSlideNum">1 / 13</span>
+        </div>
+        <div class="studio-mini-track">
+          <div class="studio-mini-fill" id="studioMiniFill"></div>
+        </div>
+      </div>
+    </aside>
   </div>
-  <div id="overlayFrameWrap"></div>
 </div>
 
-<!-- DISCREET GLASSMORPHIC NAVIGATION HUD -->
+<!-- PRIVATE STUDIO CONTROL DOCK (STRICTLY OUTSIDE #studioStage -> INVISIBLE IN RECORDING) -->
+<div id="studioControls" aria-label="Controles privados de grabación">
+  <div class="ctrl-group">
+    <span class="private-tag" title="Al grabar en Chrome o Edge, esta barra queda automáticamente recortada fuera del video">👁 SOLO TÚ · NO SE GRABA</span>
+    <button class="st-btn active-on" id="btnToggleCam" onclick="toggleCamera()" title="Activar/desactivar cámara">📹 Cámara</button>
+    <button class="st-btn active-on" id="btnToggleMic" onclick="toggleMic()" title="Silenciar/activar micrófono">🎤 Mic</button>
+    <div class="mic-meter" title="Nivel de micrófono"><div id="micLevelBar"></div></div>
+    <button class="st-btn active-on" id="btnMirror" onclick="toggleMirror()" title="Voltear cámara horizontalmente">🪞 Espejo</button>
+    <select id="filterSelect" class="st-select" onchange="setBgFilter(this.value)" title="Filtro de fondo de cámara">
+      <option value="blur-soft" selected>Fondo: Difuminado suave</option>
+      <option value="blur-strong">Fondo: Difuminado fuerte</option>
+      <option value="studio-bg">Fondo: Estudio Azul</option>
+      <option value="none">Fondo: Sin filtro</option>
+    </select>
+  </div>
+
+  <div class="ctrl-group">
+    <div class="rec-status-pill">
+      <span class="rec-dot" id="recDot"></span>
+      <span id="recTimer">00:00</span>
+    </div>
+    <button class="st-btn rec-start" id="btnRecStart" onclick="startStudioRecording()">⏺ Grabar</button>
+    <button class="st-btn" id="btnRecPause" onclick="togglePauseRecording()" disabled title="Pausar/Reanudar (P)">⏸ Pausar</button>
+    <button class="st-btn rec-stop" id="btnRecStop" onclick="stopStudioRecording()" disabled>⏹ Detener y Descargar</button>
+    <span id="studioHint">Difuminado listo · Graba en Chrome/Edge</span>
+  </div>
+
+  <div class="ctrl-group">
+    <button class="st-btn" id="stBtnPrev" onclick="prevSlide()" title="Anterior (←)">◀</button>
+    <select id="stSlideSelect" class="st-select" style="max-width: 170px;" onchange="goToSlide(parseInt(this.value, 10))" aria-label="Diapositiva en Modo Estudio"></select>
+    <button class="st-btn" id="stBtnNext" onclick="nextSlide()" title="Siguiente (→)">▶</button>
+    <button class="st-btn" onclick="toggleFullscreen()" title="Pantalla completa (F)">⛶</button>
+    <button class="st-btn" onclick="exitStudioMode()" title="Volver a presentación normal">✕ Salir</button>
+  </div>
+</div>
+
+<!-- DISCREET GLASSMORPHIC NAVIGATION HUD (NORMAL MODE) -->
 <nav id="navHud" aria-label="Controles de presentación">
   <button class="hud-btn" id="btnPrev" onclick="prevSlide()" title="Anterior (←)">◀</button>
   <select id="slideSelect" onchange="goToSlide(parseInt(this.value, 10))" aria-label="Ir a diapositiva"></select>
   <button class="hud-btn" id="btnNext" onclick="nextSlide()" title="Siguiente (→)">▶</button>
+  <button class="hud-btn studio-launch" id="btnStudioMode" onclick="enterStudioMode()" title="Abrir Modo Estudio con cámara difuminada y grabador invisible">🎥 Modo Estudio</button>
   <button class="hud-btn" id="btnFs" onclick="toggleFullscreen()" title="Pantalla completa (F)">⛶</button>
 </nav>
 
@@ -1813,33 +2290,79 @@
   const slides = Array.from(document.querySelectorAll('.slide'));
   const deck = document.getElementById('deck');
   const slideSelect = document.getElementById('slideSelect');
+  const stSlideSelect = document.getElementById('stSlideSelect');
   const btnPrev = document.getElementById('btnPrev');
   const btnNext = document.getElementById('btnNext');
+  const stBtnPrev = document.getElementById('stBtnPrev');
+  const stBtnNext = document.getElementById('stBtnNext');
   const progressBar = document.getElementById('progressBar');
+  const studioStage = document.getElementById('studioStage');
+  const slideZone = document.getElementById('slideZone');
   let current = 0;
+  let isStudioMode = false;
 
-  // Populate quick-jump selector
+  // Populate both slide selectors
   slides.forEach((s, idx) => {
-    const opt = document.createElement('option');
-    opt.value = idx;
-    opt.textContent = s.dataset.title || `Diapositiva ${idx + 1}`;
-    slideSelect.appendChild(opt);
+    const label = s.dataset.title || `Diapositiva ${idx + 1}`;
+    const opt1 = document.createElement('option');
+    opt1.value = idx;
+    opt1.textContent = label;
+    slideSelect.appendChild(opt1);
+
+    const opt2 = document.createElement('option');
+    opt2.value = idx;
+    opt2.textContent = label;
+    stSlideSelect.appendChild(opt2);
   });
 
   function fitDeck() {
-    const pad = 16;
-    const vw = window.innerWidth - pad;
-    const vh = window.innerHeight - pad;
-    const scale = Math.min(vw / 1333, vh / 750);
-    deck.style.transform = `scale(${scale})`;
+    if (!isStudioMode) {
+      studioStage.style.width = '';
+      studioStage.style.height = '';
+      const pad = 16;
+      const vw = window.innerWidth - pad;
+      const vh = window.innerHeight - pad;
+      const scale = Math.min(vw / 1333, vh / 750);
+      deck.style.transform = `scale(${scale})`;
+    } else {
+      // Fit exact 16:9 broadcast stage inside viewport above private control dock
+      const availW = window.innerWidth - 20;
+      const availH = window.innerHeight - 72 - 20;
+      let stageW = availW;
+      let stageH = stageW * (9 / 16);
+      if (stageH > availH) {
+        stageH = availH;
+        stageW = stageH * (16 / 9);
+      }
+      stageW = Math.floor(stageW);
+      stageH = Math.floor(stageH);
+      studioStage.style.width = `${stageW}px`;
+      studioStage.style.height = `${stageH}px`;
+
+      // Fit 1333x750 slide cleanly inside left 74% slideZone with small breathing margin
+      const zoneW = stageW * 0.74 - 16;
+      const zoneH = stageH - 16;
+      const scale = Math.min(zoneW / 1333, zoneH / 750);
+      deck.style.transform = `scale(${scale})`;
+    }
   }
 
   function renderSlide() {
     slides.forEach((s, idx) => s.classList.toggle('active', idx === current));
     slideSelect.value = current;
+    stSlideSelect.value = current;
     btnPrev.disabled = current === 0;
     btnNext.disabled = current === slides.length - 1;
-    progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+    stBtnPrev.disabled = current === 0;
+    stBtnNext.disabled = current === slides.length - 1;
+
+    const pct = ((current + 1) / slides.length) * 100;
+    progressBar.style.width = `${pct}%`;
+
+    const title = slides[current].dataset.title || `Diapositiva ${current + 1}`;
+    document.getElementById('studioSlideTitle').textContent = title;
+    document.getElementById('studioSlideNum').textContent = `${current + 1} / ${slides.length}`;
+    document.getElementById('studioMiniFill').style.width = `${pct}%`;
   }
 
   function goToSlide(index) {
@@ -1860,7 +2383,7 @@
     document.getElementById('btnModeSummary').classList.toggle('active', !isLive);
   }
 
-  // Move live iframe smoothly into full-viewport overlay without losing user's Excel/state!
+  // Move live iframe smoothly into overlay without losing loaded Excel/state
   function openAppOverlay() {
     const iframe = document.getElementById('liveAppIframe');
     document.getElementById('overlayFrameWrap').appendChild(iframe);
@@ -1882,6 +2405,512 @@
     }
   }
 
+  // =========================================================================
+  // MODO ESTUDIO: CAMERA + AI BACKGROUND BLUR + CROPPED TAB RECORDING
+  // =========================================================================
+  const camVideo = document.getElementById('camVideo');
+  const camCanvas = document.getElementById('camCanvas');
+  const camCtx = camCanvas.getContext('2d');
+  const camPlaceholder = document.getElementById('camPlaceholder');
+  const camPlaceholderText = document.getElementById('camPlaceholderText');
+  const studioHint = document.getElementById('studioHint');
+
+  // Offscreen canvas for clean foreground isolation
+  const fgCanvas = document.createElement('canvas');
+  fgCanvas.width = 640;
+  fgCanvas.height = 360;
+  const fgCtx = fgCanvas.getContext('2d');
+
+  let userMediaStream = null;
+  let camEnabled = true;
+  let micEnabled = true;
+  let mirrorCam = true;
+  let activeFilter = 'blur-soft'; // Predefined: soft background blur!
+
+  let selfieSeg = null;
+  let segLoaded = false;
+  let segBusy = false;
+  let rafId = null;
+
+  // Audio meter
+  let audioCtx = null;
+  let analyser = null;
+  let audioMeterRaf = null;
+
+  // Recording state
+  let displayStream = null;
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let recTimerInterval = null;
+  let recSeconds = 0;
+  let isRecording = false;
+  let isPaused = false;
+
+  function setHint(msg) {
+    studioHint.textContent = msg;
+    studioHint.title = msg;
+  }
+
+  function computeCoverCrop(srcW, srcH, dstW, dstH) {
+    const srcRatio = srcW / srcH;
+    const dstRatio = dstW / dstH;
+    let sw = srcW, sh = srcH, sx = 0, sy = 0;
+    if (srcRatio > dstRatio) {
+      sw = srcH * dstRatio;
+      sx = (srcW - sw) / 2;
+    } else {
+      sh = srcW / dstRatio;
+      sy = (srcH - sh) / 2;
+    }
+    return { sx, sy, sw, sh };
+  }
+
+  function loadMediaPipeScript() {
+    return new Promise((resolve, reject) => {
+      if (window.SelfieSegmentation) {
+        resolve();
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js';
+      s.crossOrigin = 'anonymous';
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('No se pudo cargar el filtro de fondo IA'));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function initSegmentation() {
+    if (segLoaded) return true;
+    try {
+      setHint('Cargando filtro difuminado IA...');
+      await loadMediaPipeScript();
+      selfieSeg = new window.SelfieSegmentation({
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+      });
+      selfieSeg.setOptions({ modelSelection: 1 });
+      selfieSeg.onResults(onSegmentationResults);
+      segLoaded = true;
+      setHint('Difuminado IA activo · Listo para grabar');
+      return true;
+    } catch (err) {
+      console.warn(err);
+      segLoaded = false;
+      setHint('Filtro IA sin conexión · Usando cámara directa');
+      return false;
+    }
+  }
+
+  function onSegmentationResults(results) {
+    segBusy = false;
+    if (!isStudioMode || !camEnabled || !results || !results.image) return;
+
+    const w = camCanvas.width;
+    const h = camCanvas.height;
+    const srcW = results.image.width || camVideo.videoWidth || 640;
+    const srcH = results.image.height || camVideo.videoHeight || 360;
+    const { sx, sy, sw, sh } = computeCoverCrop(srcW, srcH, w, h);
+
+    // 1. Isolate sharp foreground (presenters)
+    fgCtx.clearRect(0, 0, w, h);
+    fgCtx.globalCompositeOperation = 'source-over';
+    fgCtx.filter = 'blur(2px)';
+    fgCtx.drawImage(results.segmentationMask, sx, sy, sw, sh, 0, 0, w, h);
+    fgCtx.filter = 'none';
+    fgCtx.globalCompositeOperation = 'source-in';
+    fgCtx.drawImage(results.image, sx, sy, sw, sh, 0, 0, w, h);
+    fgCtx.globalCompositeOperation = 'source-over';
+
+    // 2. Render background + foreground onto visible camCanvas
+    camCtx.save();
+    camCtx.clearRect(0, 0, w, h);
+    if (mirrorCam) {
+      camCtx.translate(w, 0);
+      camCtx.scale(-1, 1);
+    }
+
+    if (activeFilter === 'blur-soft') {
+      camCtx.filter = 'blur(10px)';
+      camCtx.drawImage(results.image, sx, sy, sw, sh, 0, 0, w, h);
+      camCtx.filter = 'none';
+    } else if (activeFilter === 'blur-strong') {
+      camCtx.filter = 'blur(22px)';
+      camCtx.drawImage(results.image, sx, sy, sw, sh, 0, 0, w, h);
+      camCtx.filter = 'none';
+    } else if (activeFilter === 'studio-bg') {
+      const grad = camCtx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#0F1D36');
+      grad.addColorStop(0.55, '#1B365D');
+      grad.addColorStop(1, '#122645');
+      camCtx.fillStyle = grad;
+      camCtx.fillRect(0, 0, w, h);
+
+      const rad = camCtx.createRadialGradient(w * 0.25, h * 0.22, 10, w * 0.25, h * 0.22, w * 0.72);
+      rad.addColorStop(0, 'rgba(217, 119, 36, 0.20)');
+      rad.addColorStop(1, 'rgba(15, 29, 54, 0)');
+      camCtx.fillStyle = rad;
+      camCtx.fillRect(0, 0, w, h);
+    } else {
+      camCtx.drawImage(results.image, sx, sy, sw, sh, 0, 0, w, h);
+    }
+
+    if (activeFilter !== 'none') {
+      camCtx.drawImage(fgCanvas, 0, 0, w, h);
+    }
+    camCtx.restore();
+  }
+
+  function drawRawCamera() {
+    if (!camVideo.videoWidth || !camVideo.videoHeight) return;
+    const w = camCanvas.width;
+    const h = camCanvas.height;
+    const { sx, sy, sw, sh } = computeCoverCrop(camVideo.videoWidth, camVideo.videoHeight, w, h);
+    camCtx.save();
+    camCtx.clearRect(0, 0, w, h);
+    if (mirrorCam) {
+      camCtx.translate(w, 0);
+      camCtx.scale(-1, 1);
+    }
+    camCtx.drawImage(camVideo, sx, sy, sw, sh, 0, 0, w, h);
+    camCtx.restore();
+  }
+
+  function cameraLoop() {
+    if (!isStudioMode) return;
+    if (camEnabled && camVideo.readyState >= 2) {
+      if (activeFilter !== 'none' && segLoaded && selfieSeg) {
+        if (!segBusy) {
+          segBusy = true;
+          selfieSeg.send({ image: camVideo }).catch(() => {
+            segBusy = false;
+            drawRawCamera();
+          });
+        }
+      } else {
+        drawRawCamera();
+      }
+    }
+    rafId = requestAnimationFrame(cameraLoop);
+  }
+
+  function startAudioMeter(stream) {
+    stopAudioMeter();
+    try {
+      const audioTracks = stream.getAudioTracks();
+      if (!audioTracks.length) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const source = audioCtx.createMediaStreamSource(stream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const bar = document.getElementById('micLevelBar');
+
+      function updateMeter() {
+        if (!isStudioMode || !analyser) return;
+        analyser.getByteFrequencyData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) sum += data[i];
+        const avg = sum / data.length;
+        const pct = micEnabled ? Math.min(100, Math.round((avg / 65) * 100)) : 0;
+        bar.style.width = `${pct}%`;
+        bar.style.background = pct > 82 ? '#F59E0B' : '#22C55E';
+        audioMeterRaf = requestAnimationFrame(updateMeter);
+      }
+      updateMeter();
+    } catch (e) {
+      console.warn('Audio meter unavailable:', e);
+    }
+  }
+
+  function stopAudioMeter() {
+    if (audioMeterRaf) cancelAnimationFrame(audioMeterRaf);
+    audioMeterRaf = null;
+    if (audioCtx) {
+      audioCtx.close().catch(() => {});
+      audioCtx = null;
+    }
+    analyser = null;
+    const bar = document.getElementById('micLevelBar');
+    if (bar) bar.style.width = '0%';
+  }
+
+  async function startCameraAndMic() {
+    camPlaceholder.classList.remove('hidden');
+    camPlaceholderText.textContent = 'Solicitando permiso de cámara y micrófono...';
+    try {
+      userMediaStream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+      camVideo.srcObject = userMediaStream;
+      await camVideo.play();
+      camEnabled = true;
+      micEnabled = true;
+      camPlaceholder.classList.add('hidden');
+      updateMediaButtons();
+      startAudioMeter(userMediaStream);
+
+      // Start rendering loop immediately, and load AI blur right away
+      if (rafId) cancelAnimationFrame(rafId);
+      cameraLoop();
+      await initSegmentation();
+    } catch (err) {
+      console.error(err);
+      camEnabled = false;
+      updateMediaButtons();
+      camPlaceholder.classList.remove('hidden');
+      camPlaceholderText.textContent = 'Permiso de cámara denegado o no disponible. Revísalo en el candado del navegador.';
+      setHint('Activa cámara y micrófono en los permisos del navegador');
+    }
+  }
+
+  function stopCameraAndMic() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    stopAudioMeter();
+    if (userMediaStream) {
+      userMediaStream.getTracks().forEach(t => t.stop());
+      userMediaStream = null;
+    }
+    camVideo.srcObject = null;
+    camCtx.clearRect(0, 0, camCanvas.width, camCanvas.height);
+  }
+
+  function updateMediaButtons() {
+    const bCam = document.getElementById('btnToggleCam');
+    const bMic = document.getElementById('btnToggleMic');
+    const bMir = document.getElementById('btnMirror');
+
+    bCam.classList.toggle('active-on', camEnabled);
+    bCam.classList.toggle('muted-off', !camEnabled);
+    bCam.textContent = camEnabled ? '📹 Cámara' : '🚫 Cámara';
+
+    bMic.classList.toggle('active-on', micEnabled);
+    bMic.classList.toggle('muted-off', !micEnabled);
+    bMic.textContent = micEnabled ? '🎤 Mic' : '🔇 Silencio';
+
+    bMir.classList.toggle('active-on', mirrorCam);
+  }
+
+  function toggleCamera() {
+    if (!userMediaStream) {
+      startCameraAndMic();
+      return;
+    }
+    camEnabled = !camEnabled;
+    userMediaStream.getVideoTracks().forEach(t => t.enabled = camEnabled);
+    if (!camEnabled) {
+      camPlaceholder.classList.remove('hidden');
+      camPlaceholderText.textContent = 'Cámara pausada';
+    } else {
+      camPlaceholder.classList.add('hidden');
+    }
+    updateMediaButtons();
+  }
+
+  function toggleMic() {
+    if (!userMediaStream) return;
+    micEnabled = !micEnabled;
+    userMediaStream.getAudioTracks().forEach(t => t.enabled = micEnabled);
+    updateMediaButtons();
+  }
+
+  function toggleMirror() {
+    mirrorCam = !mirrorCam;
+    updateMediaButtons();
+  }
+
+  async function setBgFilter(val) {
+    activeFilter = val;
+    if (val !== 'none' && !segLoaded) {
+      await initSegmentation();
+    } else if (val === 'none') {
+      setHint('Cámara sin filtro (máxima fluidez)');
+    } else {
+      const names = {
+        'blur-soft': 'Difuminado suave activo',
+        'blur-strong': 'Difuminado fuerte activo',
+        'studio-bg': 'Fondo Estudio Azul activo'
+      };
+      setHint(names[val] || 'Filtro activo');
+    }
+  }
+
+  async function enterStudioMode() {
+    isStudioMode = true;
+    document.body.classList.add('studio-mode');
+    fitDeck();
+    renderSlide();
+    await startCameraAndMic();
+  }
+
+  function exitStudioMode() {
+    if (isRecording) {
+      const ok = confirm('Hay una grabación en curso. ¿Deseas detenerla y descargar el video antes de salir?');
+      if (!ok) return;
+      stopStudioRecording();
+    }
+    stopCameraAndMic();
+    isStudioMode = false;
+    document.body.classList.remove('studio-mode');
+    fitDeck();
+  }
+
+  // ---------------- RECORDING (CROPPED STRICTLY TO #studioStage) ----------------
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function pickSupportedMime() {
+    const candidates = [
+      { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+      { mime: 'video/mp4', ext: 'mp4' },
+      { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+      { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+      { mime: 'video/webm', ext: 'webm' }
+    ];
+    for (const c of candidates) {
+      if (window.MediaRecorder && MediaRecorder.isTypeSupported(c.mime)) {
+        return c;
+      }
+    }
+    return { mime: '', ext: 'webm' };
+  }
+
+  async function startStudioRecording() {
+    if (isRecording) return;
+    try {
+      setHint('Selecciona "Permitir" para capturar esta pestaña...');
+      displayStream = await navigator.mediaDevices.getDisplayMedia({
+        video: {
+          displaySurface: 'browser',
+          frameRate: { ideal: 30, max: 30 }
+        },
+        audio: false,
+        preferCurrentTab: true,
+        selfBrowserSurface: 'include',
+        surfaceSwitching: 'exclude'
+      });
+
+      const [videoTrack] = displayStream.getVideoTracks();
+
+      // Crop strictly to #studioStage so the bottom control dock is 100% invisible!
+      let cropped = false;
+      if (window.CropTarget && typeof videoTrack.cropTo === 'function') {
+        try {
+          const cropTarget = await CropTarget.fromElement(studioStage);
+          await videoTrack.cropTo(cropTarget);
+          cropped = true;
+        } catch (cropErr) {
+          console.warn('Region Capture crop fallback:', cropErr);
+        }
+      }
+
+      // Combine cropped video + live microphone audio
+      const tracks = [videoTrack];
+      if (userMediaStream && userMediaStream.getAudioTracks().length > 0) {
+        tracks.push(...userMediaStream.getAudioTracks());
+      }
+      const combinedStream = new MediaStream(tracks);
+
+      const { mime, ext } = pickSupportedMime();
+      recordedChunks = [];
+      mediaRecorder = mime
+        ? new MediaRecorder(combinedStream, { mimeType: mime, videoBitsPerSecond: 5000000 })
+        : new MediaRecorder(combinedStream);
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: mime || 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+        a.href = url;
+        a.download = `Stock_Seguro_Presentacion_${stamp}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        setHint(`Video descargado (.${ext}) · Revisa tu carpeta Descargas`);
+      };
+
+      // If user clicks browser's native "Stop sharing" button, finish cleanly
+      videoTrack.onended = () => {
+        if (isRecording) stopStudioRecording();
+      };
+
+      mediaRecorder.start(1000);
+      isRecording = true;
+      isPaused = false;
+      recSeconds = 0;
+      document.getElementById('recTimer').textContent = '00:00';
+      document.getElementById('recDot').className = 'rec-dot live';
+      document.getElementById('btnRecStart').disabled = true;
+      document.getElementById('btnRecPause').disabled = false;
+      document.getElementById('btnRecPause').textContent = '⏸ Pausar';
+      document.getElementById('btnRecStop').disabled = false;
+
+      recTimerInterval = setInterval(() => {
+        if (!isPaused) {
+          recSeconds++;
+          document.getElementById('recTimer').textContent = formatTime(recSeconds);
+        }
+      }, 1000);
+
+      setHint(cropped
+        ? 'Grabando solo escenario 16:9 (barra privada oculta)'
+        : 'Grabando (usa Chrome/Edge para ocultar barra automáticamente)');
+    } catch (err) {
+      console.warn('Grabación cancelada:', err);
+      setHint('Grabación cancelada · Listo para intentar nuevamente');
+    }
+  }
+
+  function togglePauseRecording() {
+    if (!isRecording || !mediaRecorder) return;
+    if (!isPaused) {
+      mediaRecorder.pause();
+      isPaused = true;
+      document.getElementById('recDot').className = 'rec-dot paused';
+      document.getElementById('btnRecPause').textContent = '▶ Reanudar';
+      setHint('Grabación en pausa (presiona P para reanudar)');
+    } else {
+      mediaRecorder.resume();
+      isPaused = false;
+      document.getElementById('recDot').className = 'rec-dot live';
+      document.getElementById('btnRecPause').textContent = '⏸ Pausar';
+      setHint('Grabación reanudada · Escenario 16:9 activo');
+    }
+  }
+
+  function stopStudioRecording() {
+    if (!isRecording) return;
+    isRecording = false;
+    isPaused = false;
+    if (recTimerInterval) clearInterval(recTimerInterval);
+    recTimerInterval = null;
+
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+    }
+    if (displayStream) {
+      displayStream.getTracks().forEach(t => t.stop());
+      displayStream = null;
+    }
+
+    document.getElementById('recDot').className = 'rec-dot';
+    document.getElementById('btnRecStart').disabled = false;
+    document.getElementById('btnRecPause').disabled = true;
+    document.getElementById('btnRecPause').textContent = '⏸ Pausar';
+    document.getElementById('btnRecStop').disabled = true;
+  }
+
   // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
     if (document.getElementById('appOverlay').classList.contains('open')) {
@@ -1901,6 +2930,9 @@
       goToSlide(slides.length - 1);
     } else if (e.key.toLowerCase() === 'f') {
       toggleFullscreen();
+    } else if (e.key.toLowerCase() === 'p' && isRecording) {
+      e.preventDefault();
+      togglePauseRecording();
     }
   });
 
