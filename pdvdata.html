@@ -1476,7 +1476,7 @@
                 return stk > 0 ? Math.max(1, Math.ceil(stk)) : 1;
             },
 
-            buildHubRecord(r, idx, alm, useHist) {
+buildHubRecord(r, idx, alm, useHist) {
                 const cod = String(r.codigo || '').trim();
                 const stk = ProdView.getActiveStock(r, useHist);
                 return {
@@ -1488,6 +1488,8 @@
                     desc: String(r.descripcion || '').trim(),
                     descAlt: '',
                     stock: stk,
+                    precio: Number(r.pventa) || 0,
+                    mayoreo: Number(r.mayoreo) || 0,
                     fisico: null
                 };
             },
@@ -1500,11 +1502,11 @@
                     ubicacion: this.getLocation(r),
                     bodega: alm,
                     stock: stk,
+                    precio: Number(r.pventa) || 0,
                     cantidad: this.getLabelQty(stk),
                     oc: ''
                 };
             },
-
             writeMaster(rows) {
                 const alm = document.getElementById('exp-almacen').value.trim() || 'PLANETA';
                 const useHist = document.getElementById('prod-use-hist').checked;
