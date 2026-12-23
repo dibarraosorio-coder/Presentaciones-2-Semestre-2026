@@ -217,7 +217,7 @@
             padding: 10px 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
             border-bottom: 2px solid var(--border); box-shadow: var(--header-shadow);
         }
-        .header-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .header-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
         .header h1 { font-size: 17px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; display: flex; align-items: center; gap: 6px; }
         .header h1 .dot { color: var(--accent); }
         .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -313,14 +313,14 @@
         .app-layout { display: flex; flex: 1; width: 100%; overflow: hidden; }
 
         .sidebar {
-            flex: 0 0 295px; background: var(--surface); backdrop-filter: blur(var(--glass-blur));
+            flex: 0 0 305px; background: var(--surface); backdrop-filter: blur(var(--glass-blur));
             border-right: 1px solid var(--border); padding: 14px 16px; display: flex; flex-direction: column;
             gap: 10px; overflow-y: auto; box-shadow: var(--card-shadow);
         }
         .sidebar > * { flex-shrink: 0; }
         .field-group { display: flex; flex-direction: column; gap: 4px; }
         .field-group label { font-size: 10.5px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px; }
-        .sidebar hr { border: 0; border-top: 1px solid var(--border-light); margin: 4px 0; }
+        .sidebar hr { border: 0; border-top: 1px solid var(--border-light); margin: 2px 0; }
 
         .toggle-wrap {
             display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -343,9 +343,27 @@
             background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-md);
             padding: 10px; display: flex; flex-direction: column; gap: 7px;
         }
-        .export-box h4 { font-size: 10.5px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px; }
+        .hub-box {
+            background: var(--surface2); border: 1.5px solid var(--accent); border-radius: var(--radius-md);
+            padding: 10px; display: flex; flex-direction: column; gap: 7px;
+            box-shadow: 0 3px 12px var(--accent-glow);
+        }
+        .export-box h4, .hub-box h4 {
+            font-size: 10.5px; font-weight: 800; color: var(--accent);
+            text-transform: uppercase; letter-spacing: 0.4px; display: flex; align-items: center; gap: 6px;
+        }
         .export-row { display: flex; gap: 6px; }
         .export-row > * { flex: 1; }
+        .hub-check {
+            display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700;
+            color: var(--text-muted); cursor: pointer; user-select: none;
+        }
+        .hub-check input { width: 13px; height: 13px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+        .staged-bar {
+            display: none; flex-direction: column; gap: 6px; padding-top: 7px;
+            border-top: 1px dashed var(--border);
+        }
+        .staged-bar.show { display: flex; }
 
         /* Tabla principal */
         .main-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
@@ -390,11 +408,16 @@
         }
         .cell-edit:hover { border-color: var(--border); background: var(--surface2); }
         .cell-edit:focus { border-color: var(--accent); background: var(--solid-surface); box-shadow: 0 0 0 2px var(--accent-glow); }
-        .cell-edit.num { text-align: right; font-family: 'Consolas', 'Courier New', monospace; font-weight: 700; min-width: 72px; }
-        .cell-edit.sku { font-family: 'Consolas', 'Courier New', monospace; font-weight: 800; color: var(--accent); min-width: 120px; }
+        .cell-edit.num { text-align: right; font-family: 'Consolas', 'Courier New', monospace; font-weight: 700; min-width: 68px; }
         .cell-edit.desc { min-width: 220px; }
         .cell-edit.loc { min-width: 90px; }
         .cell-edit.is-dirty { border-color: var(--sys-yellow); background: rgba(217, 119, 6, 0.12); }
+
+        .stock-wrap { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; }
+        .stk-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .stk-dot.pos { background: var(--sys-green); }
+        .stk-dot.zero { background: var(--sys-red); }
+        .stk-dot.neg { background: var(--sys-yellow); }
 
         .code-copy {
             display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
@@ -405,8 +428,6 @@
 
         .badge-stk { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 800; font-family: 'Consolas', monospace; }
         .badge-pos { background: rgba(22, 163, 74, 0.14); color: var(--sys-green); border: 1px solid rgba(22, 163, 74, 0.35); }
-        .badge-zero { background: rgba(220, 38, 38, 0.13); color: var(--sys-red); border: 1px solid rgba(220, 38, 38, 0.35); }
-        .badge-neg { background: rgba(217, 119, 6, 0.15); color: var(--sys-yellow); border: 1px solid rgba(217, 119, 6, 0.4); }
         .badge-del { background: rgba(220, 38, 38, 0.14); color: var(--sys-red); border: 1px solid var(--sys-red); font-size: 9px; padding: 1px 5px; border-radius: 4px; font-weight: 800; }
 
         .icon-btn {
@@ -415,6 +436,7 @@
             display: inline-flex; align-items: center; justify-content: center; font-size: 11px; transition: all 0.15s;
         }
         .icon-btn:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+        .icon-btn.is-staged { background: var(--sys-green); color: #ffffff; border-color: var(--sys-green); }
         .icon-btn.danger:hover { background: var(--sys-red); color: #fff; border-color: var(--sys-red); }
 
         .table-list { display: flex; flex-direction: column; gap: 4px; }
@@ -486,7 +508,7 @@
 
         @media (max-width: 900px) {
             .app-layout { flex-direction: column; overflow-y: auto; }
-            .sidebar { flex: none; width: 100%; border-right: none; border-bottom: 1px solid var(--border); max-height: 46vh; }
+            .sidebar { flex: none; width: 100%; border-right: none; border-bottom: 1px solid var(--border); max-height: 50vh; }
             .form-grid { grid-template-columns: 1fr; }
         }
     </style>
@@ -496,38 +518,41 @@
     <!-- CABECERA -->
     <header class="header">
         <div class="header-left">
-            <a href="index.html" class="link-back" title="Volver al Hub de Inventario y Etiquetas">
-                <i class="fa-solid fa-arrow-left"></i> Etiquetas
+            <a href="index.html" target="hub_logistico_main" class="link-back" title="Abrir Hub de Inventario y Etiquetas">
+                <i class="fa-solid fa-arrow-left"></i> Hub
             </a>
+            <button class="btn btn-primary btn-sm" id="btn-hdr-labels" style="display:none;" onclick="HubBridge.sendStagedToLabels()" title="Enviar productos seleccionados a Impresión Etiquetas">
+                <i class="fa-solid fa-tags"></i> Ir a Etiquetas (<span id="hdr-staged-cnt">0</span>)
+            </button>
             <h1>Lector FDB <span class="dot">·</span> <span style="color: var(--text-muted); font-weight: 600;">pdvdata.fdb</span></h1>
         </div>
         <div class="header-right">
             <select id="theme-selector" class="pl-select" style="width: auto; font-weight: 700;" onchange="ThemeManager.setTheme(this.value)">
                 <optgroup label="Base Pastel">
-                    <option value="pastel-blue" selected>🟦 Azul Pastel</option>
-                    <option value="pastel-green">🍵 Verde Pastel</option>
+                    <option value="pastel-blue" selected>Azul Pastel</option>
+                    <option value="pastel-green">Verde Pastel</option>
                 </optgroup>
                 <optgroup label="Claras Clásicas">
-                    <option value="peach-graphite">🍑 Durazno &amp; Grafito</option>
+                    <option value="peach-graphite">Durazno &amp; Grafito</option>
                 </optgroup>
                 <optgroup label="Claras: Vidrio, Textura y Relieve">
-                    <option value="arctic-glass">❄️ Cristal Ártico</option>
-                    <option value="blueprint-industrial">📐 Blueprint Industrial</option>
-                    <option value="matte-ceramic">🪨 Cerámica Mate</option>
-                    <option value="living-solstice">🌅 Solsticio Vivo</option>
-                    <option value="matcha-washi">🍃 Matcha &amp; Papel Washi</option>
+                    <option value="arctic-glass">Cristal Ártico</option>
+                    <option value="blueprint-industrial">Blueprint Industrial</option>
+                    <option value="matte-ceramic">Cerámica Mate</option>
+                    <option value="living-solstice">Solsticio Vivo</option>
+                    <option value="matcha-washi">Matcha &amp; Papel Washi</option>
                 </optgroup>
                 <optgroup label="Oscuras Clásicas">
-                    <option value="obsidian-amber">✨ Obsidiana &amp; Ámbar</option>
-                    <option value="plum-rosegold">🔮 Ciruela &amp; Oro Rosa</option>
-                    <option value="indigo-coral">🌃 Índigo Tokio &amp; Coral</option>
+                    <option value="obsidian-amber">Obsidiana &amp; Ámbar</option>
+                    <option value="plum-rosegold">Ciruela &amp; Oro Rosa</option>
+                    <option value="indigo-coral">Índigo Tokio &amp; Coral</option>
                 </optgroup>
                 <optgroup label="Oscuras: Atmosféricas y Dinámicas">
-                    <option value="aurora-boreal">🌌 Aurora Boreal</option>
-                    <option value="carbon-lime">⚡ Fibra de Carbono &amp; Lima</option>
-                    <option value="cyber-holo">💎 Cyber-Vidrio Holográfico</option>
-                    <option value="logistics-radar">📡 Radar Logístico</option>
-                    <option value="volcano-embers">🌋 Volcán &amp; Brasas</option>
+                    <option value="aurora-boreal">Aurora Boreal</option>
+                    <option value="carbon-lime">Fibra de Carbono &amp; Lima</option>
+                    <option value="cyber-holo">Cyber-Vidrio Holográfico</option>
+                    <option value="logistics-radar">Radar Logístico</option>
+                    <option value="volcano-embers">Volcán &amp; Brasas</option>
                 </optgroup>
             </select>
 
@@ -569,26 +594,26 @@
     <div class="diag-bar" id="diag-bar">
         <div class="diag-chips" id="diag-chips"></div>
         <div style="font-size:10.5px; color:var(--text-muted); font-weight:700;">
-            <i class="fa-solid fa-shield-halved" style="color:var(--accent);"></i> Lectura 100 % local en tu navegador
+            <i class="fa-solid fa-shield-halved" style="color:var(--accent);"></i> Lectura local en tu navegador
         </div>
     </div>
 
-    <!-- PANTALLA INICIAL (ANTES DE CARGAR .FDB) -->
+    <!-- PANTALLA INICIAL -->
     <div class="hero-empty" id="hero-empty">
         <div class="hero-card" id="dz-hero" onclick="document.getElementById('file-fdb').click()">
             <i class="fa-solid fa-database"></i>
             <h2>Arrastra tu archivo <code>pdvdata.fdb</code> aquí</h2>
             <p>
-                Decodifica la base Firebird 1.5 (ODS 10) directamente en tu navegador, une automáticamente
-                <b>PRODUCTOS</b> con <b>DEPARTAMENTOS</b> y reconstruye el <b>último stock real</b> desde
-                <b>HISTORIAL_INVENTARIO</b>.
+                Decodifica la base Firebird 1.5 (ODS 10) en tu navegador, une
+                <b>PRODUCTOS</b> con <b>DEPARTAMENTOS</b>, reconstruye el <b>último stock real</b> desde
+                <b>HISTORIAL_INVENTARIO</b> y te deja enviarlo directo a <b>Toma de Inventario</b> e <b>Impresión Etiquetas</b>.
             </p>
             <p class="hint"><i class="fa-solid fa-hand-pointer"></i> Haz clic para seleccionar o suelta el archivo .fdb</p>
         </div>
     </div>
 
     <!-- =========================================================
-         TAB 1: PRODUCTOS (VISTA DE TRABAJO, EDICIÓN Y EXPORTACIÓN)
+         TAB 1: PRODUCTOS (VISTA DE TRABAJO, CONEXIÓN Y EDICIÓN)
          ========================================================= -->
     <div id="tab-prod" class="tab-content" style="display:none;">
         <div class="app-layout">
@@ -636,8 +661,9 @@
 
                 <hr>
 
-                <div class="export-box">
-                    <h4><i class="fa-solid fa-file-excel"></i> Exportar para index.html</h4>
+                <!-- CONEXIÓN DIRECTA CON index.html (SIN PASAR POR EXCEL) -->
+                <div class="hub-box">
+                    <h4><i class="fa-solid fa-link"></i> Conectar con Hub (index.html)</h4>
                     <div class="export-row">
                         <div class="field-group" style="gap:2px;">
                             <label style="font-size:9px;">Cód. Almacén</label>
@@ -652,8 +678,52 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn btn-primary" onclick="ProdView.exportHubExcel()">
-                        <i class="fa-solid fa-download"></i> Excel Hub Etiquetas (.xlsx)
+
+                    <div class="export-row">
+                        <div class="field-group" style="gap:2px;">
+                            <label style="font-size:9px;">Alcance</label>
+                            <select id="hub-scope" class="pl-select" style="height:28px; font-size:11px;" onchange="HubBridge.updateCounts()">
+                                <option value="filtered">Filtrados actuales</option>
+                                <option value="all">Todos los activos</option>
+                            </select>
+                        </div>
+                        <div class="field-group" style="gap:2px;">
+                            <label style="font-size:9px;">Cant. Etiquetas</label>
+                            <select id="hub-qty-mode" class="pl-select" style="height:28px; font-size:11px;">
+                                <option value="one">1 por registro</option>
+                                <option value="stock">Según Stock</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="HubBridge.sendToInventory()">
+                        <i class="fa-solid fa-boxes-stacked"></i> Enviar a Inventario (<span id="hub-send-inv-cnt">0</span>)
+                    </button>
+
+                    <button class="btn btn-outline" onclick="HubBridge.sendScopeToLabels()">
+                        <i class="fa-solid fa-tags"></i> Enviar a Etiquetas (<span id="hub-send-lbl-cnt">0</span>)
+                    </button>
+
+                    <label class="hub-check" title="Si lo marcas, al enviar a Etiquetas también reemplaza el maestro en Toma de Inventario">
+                        <input type="checkbox" id="hub-also-master">
+                        <span>Al enviar etiquetas, actualizar maestro</span>
+                    </label>
+
+                    <div class="staged-bar" id="hub-staged-bar">
+                        <button class="btn btn-primary btn-sm" onclick="HubBridge.sendStagedToLabels()">
+                            <i class="fa-solid fa-paper-plane"></i> Enviar marcados a Etiquetas (<span id="hub-staged-cnt">0</span>)
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="HubBridge.clearStaged()">
+                            <i class="fa-solid fa-xmark"></i> Limpiar marcados
+                        </button>
+                    </div>
+                </div>
+
+                <!-- EXPORTAR ARCHIVOS -->
+                <div class="export-box">
+                    <h4><i class="fa-solid fa-file-export"></i> Respaldo / Archivos</h4>
+                    <button class="btn btn-outline btn-sm" onclick="ProdView.exportHubExcel()">
+                        <i class="fa-solid fa-file-excel"></i> Descargar Excel (.xlsx)
                     </button>
                     <div class="export-row">
                         <button class="btn btn-outline btn-sm" onclick="ProdView.exportCsv()"><i class="fa-solid fa-file-csv"></i> CSV</button>
@@ -699,7 +769,7 @@
                                 <th class="num" onclick="ProdView.sortBy('stockActive')">Stock <i class="fa-solid fa-sort"></i></th>
                                 <th class="num" onclick="ProdView.sortBy('dinvminimo')">Mín. <i class="fa-solid fa-sort"></i></th>
                                 <th onclick="ProdView.sortBy('lastMoveDate')">Últ. Mov. <i class="fa-solid fa-sort"></i></th>
-                                <th class="ctr no-sort" style="width:76px;">Acc.</th>
+                                <th class="ctr no-sort" style="width:104px;">Acc.</th>
                             </tr>
                         </thead>
                         <tbody id="prod-tbody"></tbody>
@@ -721,7 +791,7 @@
     <div id="tab-raw" class="tab-content" style="display:none;">
         <div class="app-layout">
             <aside class="sidebar">
-                <label class="toggle-wrap" onclick="document.getElementById('raw-include-chain').click()" title="Muestra versiones anteriores/eliminadas guardadas en rhd_chain (ej. tickets y clientes borrados en tx 1567771)">
+                <label class="toggle-wrap" onclick="document.getElementById('raw-include-chain').click()" title="Muestra versiones anteriores/eliminadas guardadas en rhd_chain">
                     <span>Incluir eliminados (rhd_chain)</span>
                     <input type="checkbox" id="raw-include-chain" class="ios-switch" onclick="event.stopPropagation()" onchange="App.reparseWithChain(this.checked)">
                 </label>
@@ -896,7 +966,7 @@
                 document.getElementById('toast-text').textContent = msg;
                 el.classList.add('show');
                 clearTimeout(this.toastTimer);
-                this.toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+                this.toastTimer = setTimeout(() => el.classList.remove('show'), 3400);
             },
             esc(s) {
                 return String(s === null || s === undefined ? '' : s)
@@ -963,7 +1033,7 @@
         };
 
         /* ==============================================================
-           2. MOTOR LECTOR FIREBIRD ODS 10 (100% EN JAVASCRIPT)
+           2. MOTOR LECTOR FIREBIRD ODS 10 (EN NAVEGADOR)
            ============================================================== */
         const FirebirdReader = {
             MJD_EPOCH_MS: Date.UTC(1858, 10, 17),
@@ -1011,7 +1081,7 @@
                     throw new Error(`Tamaño de página no soportado: ${pageSize} bytes.`);
                 }
                 if (odsMajor < 10 || odsMajor > 11) {
-                    throw new Error(`Versión ODS ${odsMajor}.${odsMinor} no soportada directamente (este lector está optimizado para ODS 10.x / Firebird 1.5).`);
+                    throw new Error(`Versión ODS ${odsMajor}.${odsMinor} no soportada directamente (este lector está pensado para ODS 10.x / Firebird 1.5).`);
                 }
 
                 const totalPages = Math.floor(bytes.length / pageSize);
@@ -1105,7 +1175,6 @@
                     return out;
                 };
 
-                // 1. Leer RDB$PAGES (rel 0)
                 const relPtrPages = new Map();
                 const tipPages = new Map();
                 for (const rec of readRecords(getPtrPages(pagesPtr), false)) {
@@ -1202,7 +1271,6 @@
                     return null;
                 };
 
-                // 2. Cargar RDB$FORMATS (rel 8)
                 const formats = new Map();
                 for (const rec of readRecords(relDpgs.get(8) || [], false)) {
                     if (rec.raw.length < 16) continue;
@@ -1236,65 +1304,55 @@
                     const len = desc.length;
                     if (off + len > raw.length) return null;
                     switch (desc.dtype) {
-                        case 1: // CHAR
+                        case 1:
                             return this.decoder.decode(raw.subarray(off, off + len)).replace(/[\s\0]+$/g, '');
-                        case 2: { // CSTRING
+                        case 2: {
                             let end = off;
                             while (end < off + len && raw[end] !== 0) end++;
                             return this.decoder.decode(raw.subarray(off, end));
                         }
-                        case 3: { // VARCHAR
+                        case 3: {
                             const vlen = Math.min(rdv.getUint16(off, true), len - 2);
                             return this.decoder.decode(raw.subarray(off + 2, off + 2 + vlen));
                         }
-                        case 8: { // SHORT
+                        case 8: {
                             const v = rdv.getInt16(off, true);
                             return desc.scale < 0 ? Number((v * Math.pow(10, desc.scale)).toFixed(-desc.scale)) : v;
                         }
-                        case 9: { // LONG
+                        case 9: {
                             const v = rdv.getInt32(off, true);
                             return desc.scale < 0 ? Number((v * Math.pow(10, desc.scale)).toFixed(-desc.scale)) : v;
                         }
-                        case 10: // QUAD
-                        case 19: { // INT64
+                        case 10:
+                        case 19: {
                             let v;
-                            if (typeof rdv.getBigInt64 === 'function') {
-                                v = Number(rdv.getBigInt64(off, true));
-                            } else {
-                                v = rdv.getUint32(off, true) + rdv.getInt32(off + 4, true) * 4294967296;
-                            }
+                            if (typeof rdv.getBigInt64 === 'function') v = Number(rdv.getBigInt64(off, true));
+                            else v = rdv.getUint32(off, true) + rdv.getInt32(off + 4, true) * 4294967296;
                             return desc.scale < 0 ? Number((v * Math.pow(10, desc.scale)).toFixed(-desc.scale)) : v;
                         }
-                        case 11: { // FLOAT
-                            const v = rdv.getFloat32(off, true);
-                            return Math.round(v * 10000) / 10000;
-                        }
-                        case 12: { // DOUBLE
-                            const v = rdv.getFloat64(off, true);
-                            return Math.round(v * 10000) / 10000;
-                        }
-                        case 14: { // SQL_DATE
+                        case 11:
+                            return Math.round(rdv.getFloat32(off, true) * 10000) / 10000;
+                        case 12:
+                            return Math.round(rdv.getFloat64(off, true) * 10000) / 10000;
+                        case 14: {
                             const days = rdv.getInt32(off, true);
                             const dt = new Date(this.MJD_EPOCH_MS + days * 86400000);
                             if (isNaN(dt.getTime())) return String(days);
                             return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
                         }
-                        case 15: { // SQL_TIME
+                        case 15: {
                             const secs = Math.floor(rdv.getUint32(off, true) / 10000);
                             return `${String(Math.floor(secs / 3600)).padStart(2, '0')}:${String(Math.floor((secs % 3600) / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
                         }
-                        case 16: { // TIMESTAMP
+                        case 16: {
                             const days = rdv.getInt32(off, true);
                             const secs = Math.floor(rdv.getUint32(off + 4, true) / 10000);
                             const dt = new Date(this.MJD_EPOCH_MS + days * 86400000 + secs * 1000);
                             if (isNaN(dt.getTime())) return `${days}`;
                             return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')} ${String(dt.getUTCHours()).padStart(2, '0')}:${String(dt.getUTCMinutes()).padStart(2, '0')}:${String(dt.getUTCSeconds()).padStart(2, '0')}`;
                         }
-                        case 17: { // BLOB
-                            const bh = rdv.getUint32(off, true);
-                            const bl = rdv.getUint32(off + 4, true);
-                            return `<BLOB:${bh},${bl}>`;
-                        }
+                        case 17:
+                            return `<BLOB:${rdv.getUint32(off, true)},${rdv.getUint32(off + 4, true)}>`;
                         default:
                             return '';
                     }
@@ -1306,7 +1364,7 @@
                         if (!d || d.dtype === 0) continue;
                         const byteI = i >> 3;
                         if (byteI >= raw.length) return false;
-                        if (raw[byteI] & (1 << (i & 7))) continue; // NULL
+                        if (raw[byteI] & (1 << (i & 7))) continue;
                         if (d.dtype === 3) {
                             if (d.offset + 2 > raw.length) return false;
                             const vlen = rdv.getUint16(d.offset, true);
@@ -1318,7 +1376,6 @@
                     return true;
                 };
 
-                // 3. Cargar RDB$RELATIONS (rel 6)
                 const relNames = new Map();
                 for (const rec of readRecords(relDpgs.get(6) || [], false)) {
                     if (rec.raw.length < 69) continue;
@@ -1329,7 +1386,6 @@
                     if (rname) relNames.set(rid, { name: rname, sysFlag });
                 }
 
-                // 4. Cargar RDB$RELATION_FIELDS (rel 5)
                 const d5 = formats.get('5:1') || [];
                 const fdFname = d5[0] || { dtype: 1, scale: 0, length: 31, offset: 4 };
                 const fdRname = d5[1] || { dtype: 1, scale: 0, length: 31, offset: 35 };
@@ -1348,7 +1404,6 @@
                     }
                 }
 
-                // 5. Decodificar todas las tablas de usuario
                 const tables = {};
                 const metaTables = [];
                 const userRels = [...relNames.entries()]
@@ -1367,7 +1422,6 @@
                         const descs = formats.get(`${rid}:${rec.fmt}`);
                         if (!descs) continue;
                         const rdv = new DataView(rec.raw.buffer, rec.raw.byteOffset, rec.raw.byteLength);
-                        // Filtrar fragmentos delta de 11 bytes cuando includeChain está activo
                         if (rec.isChain && !isFullRecordForFormat(rec.raw, rdv, descs)) continue;
                         if (rec.isChain) chainCount++;
                         const obj = { __deletedFdb: rec.isChain, __tx: rec.tx };
@@ -1383,25 +1437,230 @@
 
                 return {
                     meta: {
-                        pageSize,
-                        totalPages,
-                        ods: `${odsMajor}.${odsMinor}`,
-                        oit,
-                        oat,
-                        nextTx,
-                        nextTxState: getTxState(nextTx),
-                        fileSize: bytes.length,
-                        formatsLoaded: formats.size,
-                        includeChain
+                        pageSize, totalPages, ods: `${odsMajor}.${odsMinor}`, oit, oat, nextTx,
+                        nextTxState: getTxState(nextTx), fileSize: bytes.length,
+                        formatsLoaded: formats.size, includeChain
                     },
-                    tables,
-                    metaTables
+                    tables, metaTables
                 };
             }
         };
 
         /* ==============================================================
-           3. ESTADO GLOBAL Y GESTIÓN DE EDICIONES EN localStorage
+           3. PUENTE DIRECTO CON index.html (localStorage + storage event)
+           ============================================================== */
+        const HubBridge = {
+            stagedMap: new Map(),
+            hubWin: null,
+
+            isStaged(key) {
+                return this.stagedMap.has(key);
+            },
+
+            getScopeRows() {
+                const scope = document.getElementById('hub-scope').value;
+                const src = scope === 'all' ? ProdView.rows : ProdView.filtered;
+                return src.filter(r => !r.__deleted);
+            },
+
+            getLocation(r) {
+                const ubiMode = document.getElementById('exp-ubi-mode').value;
+                if (ubiMode === 'dept') return r.dept || 'S/U';
+                if (ubiMode === 'ubic_only') return r.ubicacion || 'S/U';
+                return r.ubicacion || r.dept || 'S/U';
+            },
+
+            getLabelQty(stk) {
+                const mode = document.getElementById('hub-qty-mode').value;
+                if (mode === 'one') return 1;
+                return stk > 0 ? Math.max(1, Math.ceil(stk)) : 1;
+            },
+
+            buildHubRecord(r, idx, alm, useHist) {
+                const cod = String(r.codigo || '').trim();
+                const stk = ProdView.getActiveStock(r, useHist);
+                return {
+                    id: `item_${idx}`,
+                    bodega: alm,
+                    ubicacion: this.getLocation(r),
+                    codigo: cod,
+                    familia: cod.length >= 3 ? cod.substring(0, 3).toUpperCase() : 'OTRO',
+                    desc: String(r.descripcion || '').trim(),
+                    descAlt: '',
+                    stock: stk,
+                    fisico: null
+                };
+            },
+
+            buildLabelRecord(r, alm, useHist) {
+                const stk = ProdView.getActiveStock(r, useHist);
+                return {
+                    codigo: String(r.codigo || '').trim(),
+                    desc: String(r.descripcion || '').trim(),
+                    ubicacion: this.getLocation(r),
+                    bodega: alm,
+                    stock: stk,
+                    cantidad: this.getLabelQty(stk),
+                    oc: ''
+                };
+            },
+
+            writeMaster(rows) {
+                const alm = document.getElementById('exp-almacen').value.trim() || 'PLANETA';
+                const useHist = document.getElementById('prod-use-hist').checked;
+                const payload = rows.map((r, i) => this.buildHubRecord(r, i, alm, useHist));
+                const srcLabel = `FDB: ${App.fileName || 'pdvdata.fdb'} (${payload.length} reg)`;
+                localStorage.setItem('hub_logistico_excel_base', JSON.stringify(payload));
+                localStorage.setItem('hub_logistico_excel_source', srcLabel);
+                return payload.length;
+            },
+
+            notifyHub(target, reloadBase) {
+                localStorage.setItem('hub_logistico_bridge_event', JSON.stringify({
+                    target,
+                    reloadBase: !!reloadBase,
+                    ts: Date.now()
+                }));
+            },
+
+            focusOrOpenHub(target) {
+                const url = `index.html?go=${target}`;
+                if (this.hubWin && !this.hubWin.closed) {
+                    this.hubWin.focus();
+                    return true;
+                }
+                const win = window.open(url, 'hub_logistico_main');
+                if (win) {
+                    this.hubWin = win;
+                    win.focus();
+                    return true;
+                }
+                Util.toast('Datos guardados. Abre la pestaña Hub (index.html) para verlos.', true);
+                return false;
+            },
+
+            sendToInventory() {
+                const rows = this.getScopeRows();
+                if (!rows.length) { Util.toast('No hay productos para enviar', true); return; }
+
+                const existingRaw = localStorage.getItem('hub_logistico_excel_base');
+                if (existingRaw) {
+                    let existingLen = 0;
+                    try { existingLen = JSON.parse(existingRaw).length || 0; } catch (e) {}
+                    if (existingLen > 0) {
+                        const prevSrc = localStorage.getItem('hub_logistico_excel_source') || 'otro archivo';
+                        const ok = confirm(`Toma de Inventario ya tiene ${existingLen} registros (${prevSrc}).\n\n¿Reemplazarlos por ${rows.length} producto(s) de ${App.fileName}?`);
+                        if (!ok) return;
+                    }
+                }
+
+                try {
+                    const count = this.writeMaster(rows);
+                    this.notifyHub('inv', true);
+                    Util.toast(`${count} producto(s) enviados a Toma de Inventario`);
+                    this.focusOrOpenHub('inv');
+                } catch (e) {
+                    console.error(e);
+                    Util.toast('No se pudo guardar en memoria local (límite alcanzado). Usa Exportar Excel.', true);
+                }
+            },
+
+            sendScopeToLabels() {
+                const rows = this.getScopeRows();
+                if (!rows.length) { Util.toast('No hay productos para enviar', true); return; }
+
+                const alm = document.getElementById('exp-almacen').value.trim() || 'PLANETA';
+                const useHist = document.getElementById('prod-use-hist').checked;
+                const labelItems = rows.map(r => this.buildLabelRecord(r, alm, useHist));
+                const totalEti = labelItems.reduce((sum, it) => sum + it.cantidad, 0);
+
+                if (rows.length > 300 || totalEti > 600) {
+                    const pages = Math.ceil(totalEti / 30);
+                    const ok = confirm(`Vas a enviar ${rows.length} producto(s) (${totalEti} etiquetas, ~${pages} hojas A4).\n\n¿Continuar? (Puedes cancelar y filtrar por Departamento o Stock > 0 primero.)`);
+                    if (!ok) return;
+                }
+
+                const wantMaster = document.getElementById('hub-also-master').checked;
+                const noMasterYet = !localStorage.getItem('hub_logistico_excel_base');
+                let reloadBase = false;
+
+                try {
+                    if (wantMaster || noMasterYet) {
+                        this.writeMaster(rows);
+                        reloadBase = true;
+                    }
+                    localStorage.setItem('hub_logistico_pending_labels', JSON.stringify(labelItems));
+                    this.notifyHub('lbl', reloadBase);
+                    Util.toast(`${labelItems.length} producto(s) (${totalEti} etiq.) enviados a Etiquetas`);
+                    this.focusOrOpenHub('lbl');
+                } catch (e) {
+                    console.error(e);
+                    Util.toast('Error guardando en memoria local. Prueba con menos filas o usa Excel.', true);
+                }
+            },
+
+            toggleStageRow(key, btnEl) {
+                const r = ProdView.rows.find(x => x.__key === key);
+                if (!r || r.__deleted) return;
+                if (this.stagedMap.has(key)) {
+                    this.stagedMap.delete(key);
+                    if (btnEl) { btnEl.classList.remove('is-staged'); btnEl.title = 'Marcar para enviar a Etiquetas'; }
+                    Util.toast(`${r.codigo} quitado de la selección de etiquetas`);
+                } else {
+                    const alm = document.getElementById('exp-almacen').value.trim() || 'PLANETA';
+                    const useHist = document.getElementById('prod-use-hist').checked;
+                    this.stagedMap.set(key, this.buildLabelRecord(r, alm, useHist));
+                    if (btnEl) { btnEl.classList.add('is-staged'); btnEl.title = 'Marcado para Etiquetas (clic para quitar)'; }
+                    Util.toast(`${r.codigo} marcado para Etiquetas (${this.stagedMap.size} en espera)`);
+                }
+                this.updateCounts();
+            },
+
+            sendStagedToLabels() {
+                if (!this.stagedMap.size) return;
+                const items = [...this.stagedMap.values()];
+                const totalEti = items.reduce((s, it) => s + it.cantidad, 0);
+                try {
+                    localStorage.setItem('hub_logistico_pending_labels', JSON.stringify(items));
+                    this.notifyHub('lbl', false);
+                    this.stagedMap.clear();
+                    this.updateCounts();
+                    ProdView.render();
+                    Util.toast(`${items.length} producto(s) (${totalEti} etiq.) enviados a Impresión Etiquetas`);
+                    this.focusOrOpenHub('lbl');
+                } catch (e) {
+                    console.error(e);
+                    Util.toast('Error enviando marcados a Etiquetas', true);
+                }
+            },
+
+            clearStaged() {
+                this.stagedMap.clear();
+                this.updateCounts();
+                ProdView.render();
+            },
+
+            updateCounts() {
+                const scopeCount = App.parsed ? this.getScopeRows().length : 0;
+                const invEl = document.getElementById('hub-send-inv-cnt');
+                const lblEl = document.getElementById('hub-send-lbl-cnt');
+                if (invEl) invEl.textContent = scopeCount.toLocaleString('es-CL');
+                if (lblEl) lblEl.textContent = scopeCount.toLocaleString('es-CL');
+
+                const stagedCount = this.stagedMap.size;
+                const bar = document.getElementById('hub-staged-bar');
+                const hdrBtn = document.getElementById('btn-hdr-labels');
+                const barCnt = document.getElementById('hub-staged-cnt');
+                const hdrCnt = document.getElementById('hdr-staged-cnt');
+                if (barCnt) barCnt.textContent = stagedCount;
+                if (hdrCnt) hdrCnt.textContent = stagedCount;
+                if (bar) bar.classList.toggle('show', stagedCount > 0);
+                if (hdrBtn) hdrBtn.style.display = stagedCount > 0 ? 'inline-flex' : 'none';
+            }
+        };
+
+        /* ==============================================================
+           4. ESTADO GLOBAL Y GESTIÓN DE EDICIONES EN localStorage
            ============================================================== */
         const App = {
             rawBuffer: null,
@@ -1425,6 +1684,7 @@
                         this.fileSize = file.size;
                         this.parsed = parsed;
                         this.editsKey = `hub_fdb_edits::${file.name}::${file.size}`;
+                        HubBridge.stagedMap.clear();
                         this.loadEdits();
                         this.onParsedReady();
                         document.getElementById('txt-fdb-status').innerHTML = `<span style="color:var(--sys-green); font-weight:800;">Cargado (${parsed.metaTables.length} tablas)</span>`;
@@ -1541,6 +1801,8 @@
                 if (!confirm('¿Cerrar este archivo FDB? (Tus ediciones quedan guardadas si lo vuelves a abrir.)')) return;
                 this.rawBuffer = null;
                 this.parsed = null;
+                HubBridge.stagedMap.clear();
+                HubBridge.updateCounts();
                 document.getElementById('file-fdb').value = '';
                 document.getElementById('txt-fdb-status').textContent = 'Firebird ODS 10 (local)';
                 document.getElementById('btn-reset-all').disabled = true;
@@ -1555,7 +1817,7 @@
         };
 
         /* ==============================================================
-           4. VISTA DE TRABAJO: PRODUCTOS (STOCK REAL + EDICIÓN + PUENTE)
+           5. VISTA DE TRABAJO: PRODUCTOS (STOCK REAL + EDICIÓN + HUB)
            ============================================================== */
         const ProdView = {
             deptMap: new Map(),
@@ -1589,7 +1851,7 @@
                     if (!this.histBySku.has(cod)) this.histBySku.set(cod, []);
                     this.histBySku.get(cod).push(h);
                 }
-                for (const [cod, arr] of this.histBySku.entries()) {
+                for (const arr of this.histBySku.values()) {
                     arr.sort((a, b) => {
                         const ca = String(a.CUANDO_FUE || '');
                         const cb = String(b.CUANDO_FUE || '');
@@ -1739,6 +2001,7 @@
                 document.getElementById('prod-m-pos').textContent = pos.toLocaleString('es-CL');
                 document.getElementById('prod-m-units').textContent = Util.fmtNum(units);
                 document.getElementById('prod-m-val').textContent = Util.fmtMoney(totalVal);
+                HubBridge.updateCounts();
             },
 
             sortBy(col) {
@@ -1780,7 +2043,8 @@
                     row.deptId = parseInt(rawVal, 10) || 0;
                     row.dept = this.deptMap.get(row.deptId) || `Depto ${row.deptId}`;
                 }
-                row.stockActive = this.getActiveStock(row, document.getElementById('prod-use-hist').checked);
+                const useHist = document.getElementById('prod-use-hist').checked;
+                row.stockActive = this.getActiveStock(row, useHist);
                 row.margen = (Number(row.pventa) || 0) - (Number(row.pcosto) || 0);
                 row.__dirty = true;
 
@@ -1790,6 +2054,10 @@
                 } else {
                     if (!App.edits.prodUpdates[key]) App.edits.prodUpdates[key] = {};
                     App.edits.prodUpdates[key][field] = row[field];
+                }
+                if (HubBridge.stagedMap.has(key)) {
+                    const alm = document.getElementById('exp-almacen').value.trim() || 'PLANETA';
+                    HubBridge.stagedMap.set(key, HubBridge.buildLabelRecord(row, alm, useHist));
                 }
                 App.saveEdits();
                 this.updateMetrics();
@@ -1801,22 +2069,22 @@
                 if (!row) return;
                 if (row.__added) {
                     App.edits.prodAdded = App.edits.prodAdded.filter(x => x.__key !== key);
+                    HubBridge.stagedMap.delete(key);
                     App.saveEdits();
                     this.buildRows();
                     this.applyFilters();
-                    Util.toast(`Producto nuevo eliminado`);
+                    Util.toast('Producto nuevo eliminado');
                     return;
                 }
                 const set = new Set(App.edits.prodDeleted);
-                if (set.has(key)) set.delete(key); else set.add(key);
+                if (set.has(key)) set.delete(key); else { set.add(key); HubBridge.stagedMap.delete(key); }
                 App.edits.prodDeleted = [...set];
                 row.__deleted = set.has(key);
                 row.__dirty = row.__deleted || !!App.edits.prodUpdates[key];
                 App.saveEdits();
                 this.updateMetrics();
                 this.render();
-                const badge = document.getElementById('badge-prod');
-                badge.textContent = this.rows.filter(r => !r.__deleted).length.toLocaleString('es-CL');
+                document.getElementById('badge-prod').textContent = this.rows.filter(r => !r.__deleted).length.toLocaleString('es-CL');
             },
 
             openAddModal() {
@@ -1904,43 +2172,47 @@
 
                 tbody.innerHTML = slice.map(r => {
                     const rowCls = r.__deleted ? 'row-deleted' : r.__added ? 'row-added' : r.__dirty ? 'row-edited' : '';
-                    const stCls = r.stockActive > 0 ? 'badge-pos' : r.stockActive < 0 ? 'badge-neg' : 'badge-zero';
+                    const dotCls = r.stockActive > 0 ? 'pos' : r.stockActive < 0 ? 'neg' : 'zero';
                     const pct = r.pcosto > 0 ? Math.round(((r.pventa - r.pcosto) / r.pcosto) * 100) + '%' : '-';
                     const upd = App.edits.prodUpdates[r.__key] || {};
                     const deptOpts = deptEntries.map(([id, nm]) =>
                         `<option value="${id}" ${Number(r.deptId) === Number(id) ? 'selected' : ''}>${Util.esc(nm)}</option>`
                     ).join('');
+                    const stagedCls = HubBridge.isStaged(r.__key) ? 'is-staged' : '';
                     const kAttr = Util.esc(r.__key);
                     const safeCod = Util.esc(r.codigo);
 
-                    return `<tr class="${rowCls}">
+                    return `<tr class="${rowCls}" data-key="${kAttr}" data-sku="${safeCod}">
                         <td>
-                            <span class="code-copy" onclick="Util.copyText('${safeCod.replace(/'/g, "\\'")}')" title="Clic para copiar SKU">
+                            <span class="code-copy" onclick="Util.copyText(this.closest('tr').dataset.sku)" title="Clic para copiar SKU">
                                 ${safeCod} <i class="fa-regular fa-copy" style="font-size:10px; opacity:0.6;"></i>
                             </span>
                         </td>
-                        <td><input class="cell-edit desc ${upd.descripcion !== undefined ? 'is-dirty' : ''}" value="${Util.esc(r.descripcion)}" onchange="ProdView.editCell('${kAttr}', 'descripcion', this.value)"></td>
-                        <td><select class="cell-edit ${upd.deptId !== undefined ? 'is-dirty' : ''}" style="min-width:130px;" onchange="ProdView.editCell('${kAttr}', 'deptId', this.value)">${deptOpts}</select></td>
-                        <td><input class="cell-edit loc ${upd.ubicacion !== undefined ? 'is-dirty' : ''}" placeholder="Sin ubic." value="${Util.esc(r.ubicacion)}" onchange="ProdView.editCell('${kAttr}', 'ubicacion', this.value)"></td>
+                        <td><input class="cell-edit desc ${upd.descripcion !== undefined ? 'is-dirty' : ''}" value="${Util.esc(r.descripcion)}" onchange="ProdView.editCell(this.closest('tr').dataset.key, 'descripcion', this.value)"></td>
+                        <td><select class="cell-edit ${upd.deptId !== undefined ? 'is-dirty' : ''}" style="min-width:130px;" onchange="ProdView.editCell(this.closest('tr').dataset.key, 'deptId', this.value)">${deptOpts}</select></td>
+                        <td><input class="cell-edit loc ${upd.ubicacion !== undefined ? 'is-dirty' : ''}" placeholder="Sin ubic." value="${Util.esc(r.ubicacion)}" onchange="ProdView.editCell(this.closest('tr').dataset.key, 'ubicacion', this.value)"></td>
                         <td class="ctr">
-                            <select class="cell-edit" style="min-width:48px; text-align:center;" onchange="ProdView.editCell('${kAttr}', 'tventa', this.value)">
+                            <select class="cell-edit" style="min-width:48px; text-align:center;" onchange="ProdView.editCell(this.closest('tr').dataset.key, 'tventa', this.value)">
                                 <option value="U" ${r.tventa === 'U' ? 'selected' : ''}>U</option>
                                 <option value="D" ${r.tventa === 'D' ? 'selected' : ''}>D</option>
                             </select>
                         </td>
-                        <td class="num"><input type="number" step="0.01" class="cell-edit num ${upd.pcosto !== undefined ? 'is-dirty' : ''}" value="${r.pcosto}" onchange="ProdView.editCell('${kAttr}', 'pcosto', this.value)"></td>
-                        <td class="num"><input type="number" step="0.01" class="cell-edit num ${upd.pventa !== undefined ? 'is-dirty' : ''}" value="${r.pventa}" onchange="ProdView.editCell('${kAttr}', 'pventa', this.value)"></td>
-                        <td class="num"><input type="number" step="0.01" class="cell-edit num ${upd.mayoreo !== undefined ? 'is-dirty' : ''}" value="${r.mayoreo}" onchange="ProdView.editCell('${kAttr}', 'mayoreo', this.value)"></td>
+                        <td class="num"><input type="number" step="0.01" class="cell-edit num ${upd.pcosto !== undefined ? 'is-dirty' : ''}" value="${r.pcosto}" onchange="ProdView.editCell(this.closest('tr').dataset.key, 'pcosto', this.value)"></td>
+                        <td class="num"><input type="number" step="0.01" class="cell-edit num ${upd.pventa !== undefined ? 'is-dirty' : ''}" value="${r.pventa}" onchange="ProdView.editCell(this.closest('tr').dataset.key, 'pventa', this.value)"></td>
+                        <td class="num"><input type="number" step="0.01" class="cell-edit num ${upd.mayoreo !== undefined ? 'is-dirty' : ''}" value="${r.mayoreo}" onchange="ProdView.editCell(this.closest('tr').dataset.key, 'mayoreo', this.value)"></td>
                         <td class="num" style="white-space:nowrap; font-size:11px; color:${r.margen < 0 ? 'var(--sys-red)' : 'var(--text-muted)'};">${Util.fmtMoney(r.margen)} <small>(${pct})</small></td>
                         <td class="num">
-                            <input type="number" step="0.01" class="cell-edit num ${upd.stockEdit !== undefined ? 'is-dirty' : ''}" style="width:74px;" value="${r.stockActive}" onchange="ProdView.editCell('${kAttr}', 'stockEdit', this.value)" title="Doble verificación con botón de historial">
-                            <span class="badge-stk ${stCls}" style="display:none;">${r.stockActive}</span>
+                            <div class="stock-wrap">
+                                <span class="stk-dot ${dotCls}" title="${r.stockActive > 0 ? 'Con stock' : r.stockActive < 0 ? 'Stock negativo' : 'Stock 0'}"></span>
+                                <input type="number" step="0.01" class="cell-edit num ${upd.stockEdit !== undefined ? 'is-dirty' : ''}" style="width:68px;" value="${r.stockActive}" onchange="ProdView.editCell(this.closest('tr').dataset.key, 'stockEdit', this.value)">
+                            </div>
                         </td>
-                        <td class="num"><input type="number" step="0.01" class="cell-edit num ${upd.dinvminimo !== undefined ? 'is-dirty' : ''}" style="width:60px;" value="${r.dinvminimo}" onchange="ProdView.editCell('${kAttr}', 'dinvminimo', this.value)"></td>
+                        <td class="num"><input type="number" step="0.01" class="cell-edit num ${upd.dinvminimo !== undefined ? 'is-dirty' : ''}" style="width:58px;" value="${r.dinvminimo}" onchange="ProdView.editCell(this.closest('tr').dataset.key, 'dinvminimo', this.value)"></td>
                         <td style="font-family:monospace; font-size:10.5px; color:var(--text-muted); white-space:nowrap;">${r.lastMoveDate ? Util.esc(r.lastMoveDate.slice(0, 10)) : '-'}</td>
                         <td class="ctr" style="white-space:nowrap;">
-                            <button class="icon-btn" onclick="ProdView.openHistory('${safeCod.replace(/'/g, "\\'")}')" title="Ver ${r.movCount} movimientos de historial"><i class="fa-solid fa-clock-rotate-left"></i></button>
-                            <button class="icon-btn danger" onclick="ProdView.toggleDelete('${kAttr}')" title="${r.__deleted ? 'Restaurar' : 'Marcar para eliminar'}"><i class="fa-solid ${r.__deleted ? 'fa-rotate-left' : 'fa-trash'}"></i></button>
+                            <button class="icon-btn ${stagedCls}" onclick="HubBridge.toggleStageRow(this.closest('tr').dataset.key, this)" title="${HubBridge.isStaged(r.__key) ? 'Marcado para Etiquetas (clic para quitar)' : 'Marcar para enviar a Etiquetas'}"><i class="fa-solid fa-tag"></i></button>
+                            <button class="icon-btn" onclick="ProdView.openHistory(this.closest('tr').dataset.sku)" title="Ver ${r.movCount} movimientos de historial"><i class="fa-solid fa-clock-rotate-left"></i></button>
+                            <button class="icon-btn danger" onclick="ProdView.toggleDelete(this.closest('tr').dataset.key)" title="${r.__deleted ? 'Restaurar' : 'Marcar para eliminar'}"><i class="fa-solid ${r.__deleted ? 'fa-rotate-left' : 'fa-trash'}"></i></button>
                         </td>
                     </tr>`;
                 }).join('');
@@ -1948,19 +2220,16 @@
 
             buildExportRows() {
                 const alm = document.getElementById('exp-almacen').value.trim() || 'PLANETA';
-                const ubiMode = document.getElementById('exp-ubi-mode').value;
-                return this.filtered.filter(r => !r.__deleted).map(r => {
-                    let ubi = '';
-                    if (ubiMode === 'dept') ubi = r.dept;
-                    else if (ubiMode === 'ubic_only') ubi = r.ubicacion || 'S/U';
-                    else ubi = r.ubicacion || r.dept || 'S/U';
+                const useHist = document.getElementById('prod-use-hist').checked;
+                return HubBridge.getScopeRows().map(r => {
+                    const stk = this.getActiveStock(r, useHist);
                     return {
                         'Cod. almacén': alm,
                         'Nº producto': r.codigo,
                         'Descripción producto': r.descripcion,
                         'ItemDescription': r.descripcion,
-                        'Cantidad': r.stockActive,
-                        'Cód. ubicación': ubi,
+                        'Cantidad': stk,
+                        'Cód. ubicación': HubBridge.getLocation(r),
                         'Departamento': r.dept,
                         'Precio costo': r.pcosto,
                         'Precio venta': r.pventa,
@@ -1981,7 +2250,7 @@
                 XLSX.utils.book_append_sheet(wb, ws, 'Maestro_Inventario');
                 const fecha = new Date().toISOString().slice(0, 10);
                 XLSX.writeFile(wb, `Maestro_pdvdata_Hub_${fecha}.xlsx`);
-                Util.toast(`Exportados ${data.length} productos listos para index.html`);
+                Util.toast(`Exportados ${data.length} productos en Excel`);
             },
 
             exportCsv() {
@@ -2051,7 +2320,7 @@
         };
 
         /* ==============================================================
-           5. EXPLORADOR COMPLETO DE TODAS LAS TABLAS DEL .FDB
+           6. EXPLORADOR COMPLETO DE TODAS LAS TABLAS DEL .FDB
            ============================================================== */
         const RawView = {
             activeTable: '',
@@ -2082,7 +2351,7 @@
                     if (t.name === this.activeTable) cls.push('active');
                     if (t.count === 0) cls.push('is-empty');
                     const delTag = t.chainCount > 0 ? ` <small title="${t.chainCount} eliminados">(+${t.chainCount} elim.)</small>` : '';
-                    return `<button class="${cls.join(' ')}" onclick="RawView.selectTable('${Util.esc(t.name)}')">
+                    return `<button class="${cls.join(' ')}" data-table="${Util.esc(t.name)}" onclick="RawView.selectTable(this.dataset.table)">
                         <span>${Util.esc(t.name)}${delTag}</span>
                         <span class="cnt">${t.count.toLocaleString('es-CL')}</span>
                     </button>`;
@@ -2128,9 +2397,7 @@
             doSort() {
                 this.filtered.sort((a, b) => {
                     const va = a[this.sortCol], vb = b[this.sortCol];
-                    let cmp;
-                    if (typeof va === 'number' && typeof vb === 'number') cmp = va - vb;
-                    else cmp = Util.natCmp(va, vb);
+                    const cmp = (typeof va === 'number' && typeof vb === 'number') ? (va - vb) : Util.natCmp(va, vb);
                     return this.sortAsc ? cmp : -cmp;
                 });
             },
@@ -2151,7 +2418,7 @@
 
                 thead.innerHTML = `<tr>` +
                     (showState ? `<th class="ctr no-sort">Estado</th>` : '') +
-                    t.cols.map(c => `<th onclick="RawView.sortBy('${Util.esc(c)}')">${Util.esc(c)} <i class="fa-solid fa-sort" style="opacity:0.45;"></i></th>`).join('') +
+                    t.cols.map(c => `<th data-col="${Util.esc(c)}" onclick="RawView.sortBy(this.dataset.col)">${Util.esc(c)} <i class="fa-solid fa-sort" style="opacity:0.45;"></i></th>`).join('') +
                     `</tr>`;
 
                 if (!this.filtered.length) {
@@ -2240,7 +2507,7 @@
         };
 
         /* ==============================================================
-           6. INICIALIZACIÓN Y DRAG & DROP
+           7. INICIALIZACIÓN Y DRAG & DROP
            ============================================================== */
         document.addEventListener('DOMContentLoaded', () => {
             ThemeManager.restore();
