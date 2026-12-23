@@ -3269,7 +3269,7 @@ processPdfOC(file) {
                 reader.readAsArrayBuffer(file);
             },
 
-            generarVistaPrevia() {
+generarVistaPrevia() {
                 let flattened = [];
                 this.queue.forEach(item => {
                     for (let i = 0; i < item.cantidad; i++) flattened.push({...item});
@@ -3283,6 +3283,7 @@ processPdfOC(file) {
 
                 const cfg = this.labelConfig || this.defaultLabelConfig;
                 const todayStr = this.getTodayLabelDate();
+                const hasLogo = !!(cfg.showLogo && this.logoUrl);
                 const svgCache = {};
 
                 document.getElementById('lbl-msg-area').style.display = 'none';
@@ -3296,11 +3297,11 @@ processPdfOC(file) {
                 for (let h = 0; h < pages; h++) {
                     const page = document.createElement('div'); page.className = 'page';
                     const grid = document.createElement('div'); grid.className = 'label-grid';
-                    
+
                     for (let e = 0; e < perPage; e++) {
                         const slot = document.createElement('div'); slot.className = 'label-slot';
                         LblApp.makeDroppable(slot);
-                        
+
                         if (idx < flattened.length) {
                             const item = flattened[idx];
                             const content = document.createElement('div');
@@ -3323,11 +3324,18 @@ processPdfOC(file) {
                                 leftFields.push(`<div class="data-group"><div class="t-title">FECHA</div><div class="t-value">${todayStr}</div></div>`);
                             }
 
-                            const hasLeft = leftFields.length > 0;
-                            const isDense = leftFields.length >= 4;
+                            const logoHtml = hasLogo
+                                ? `<div class="lbl-logo-wrap"><img class="lbl-logo-img" src="${GlobalApp.escapeHtml(this.logoUrl)}" alt="Logo"></div>`
+                                : '';
+                            const hasLeft = hasLogo || leftFields.length > 0;
+                            const logoOnly = hasLogo && leftFields.length === 0;
+                            const isDense = leftFields.length >= 4 || (hasLogo && leftFields.length >= 3);
+
+                            const priceText = cfg.showPrecio ? this.formatPrice(item.precio) : '';
                             const classes = ['label-content', `mode-${cfg.codeType}`];
                             if (!hasLeft) classes.push('no-left');
                             if (isDense) classes.push('dense-left');
+                            if (priceText) classes.push('has-price');
                             content.className = classes.join(' ');
 
                             const cleanSku = String(item.codigo || '').trim();
@@ -3343,7 +3351,7 @@ processPdfOC(file) {
                             }
 
                             const leftHtml = hasLeft
-                                ? `<div class="left-col">${leftFields.join('')}</div><div class="divider-print"></div>`
+                                ? `<div class="left-col${logoOnly ? ' logo-only' : ''}">${logoHtml}${leftFields.join('')}</div><div class="divider-print"></div>`
                                 : '';
 
                             let infoInnerHtml = `<div class="t-desc" title="${GlobalApp.escapeHtml(item.desc)}">${GlobalApp.escapeHtml(item.desc)}</div>`;
@@ -3351,6 +3359,9 @@ processPdfOC(file) {
                                 infoInnerHtml += `<div class="barcode-wrap">${codeSvg}</div>`;
                             }
                             infoInnerHtml += `<div class="t-code">${GlobalApp.escapeHtml(cleanSku)}</div>`;
+                            if (priceText) {
+                                infoInnerHtml += `<div class="t-price">${priceText}</div>`;
+                            }
 
                             const qrColHtml = (cfg.codeType === 'qr' && codeSvg)
                                 ? `<div class="qr-col">${codeSvg}</div>`
@@ -3381,7 +3392,7 @@ processPdfOC(file) {
             },
 
             // Impresión aislada multi-hoja (misma geometría y tipografía que vista previa)
-            imprimir() {
+imprimir() {
                 if (this.queue.length === 0) return;
                 const cont = document.getElementById('lbl-print-container');
                 if (cont.children.length === 0) this.generarVistaPrevia();
@@ -3401,10 +3412,12 @@ processPdfOC(file) {
                 iframe.style.border = '0';
                 document.body.appendChild(iframe);
 
+                const baseHref = GlobalApp.escapeHtml(window.location.href);
                 const printHtml = `<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<base href="${baseHref}">
 <title>Impresión de Etiquetas</title>
 <style>
     @page { size: A4 portrait; margin: 0; }
@@ -3431,10 +3444,7 @@ processPdfOC(file) {
         page-break-inside: avoid;
         break-inside: avoid;
     }
-    .page:last-child {
-        page-break-after: auto;
-        break-after: auto;
-    }
+    .page:last-child { page-break-after: auto; break-after: auto; }
     .label-grid {
         display: grid;
         grid-template-columns: repeat(3, ${cfg.labelWidth}mm);
@@ -3447,15 +3457,8 @@ processPdfOC(file) {
     }
     .label-slot { width: ${cfg.labelWidth}mm; height: 100%; border: none; position: relative; }
     .label-content {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        padding: 1.2mm 1.6mm;
-        background: #ffffff;
-        color: #000000;
-        overflow: hidden;
+        width: 100%; height: 100%; display: flex; flex-direction: row; align-items: center;
+        padding: 1.2mm 1.6mm; background: #ffffff; color: #000000; overflow: hidden;
     }
     .label-slot:nth-child(3n) .label-content {
         padding-left: calc(1.6mm + ${cfg.col3X}mm);
@@ -3463,68 +3466,55 @@ processPdfOC(file) {
     }
     .label-actions { display: none !important; }
     .left-col {
-        width: 17.5mm;
-        flex-shrink: 0;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        padding-right: 0.6mm;
-        text-align: left;
-        overflow: hidden;
+        width: 17.5mm; flex-shrink: 0; height: 100%; display: flex; flex-direction: column;
+        justify-content: center; align-items: flex-start; padding-right: 0.6mm; text-align: left; overflow: hidden;
     }
-    .divider-print {
-        width: 0;
-        height: 82%;
-        border-left: 1.4px solid #000000;
-        margin: 0 1mm;
-        flex-shrink: 0;
-    }
-    .info-col {
-        flex: 1;
-        min-width: 0;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
-        overflow: hidden;
-    }
-    .qr-col {
-        width: 14.5mm;
-        flex-shrink: 0;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-left: 0.8mm;
-    }
+    .left-col.logo-only { align-items: center; padding-right: 0; }
+    .lbl-logo-wrap { width: 100%; display: flex; align-items: center; justify-content: center; margin-bottom: 0.9mm; flex-shrink: 0; }
+    .left-col.logo-only .lbl-logo-wrap { margin-bottom: 0; }
+    .lbl-logo-img { max-width: 100%; max-height: 8.5mm; width: auto; height: auto; object-fit: contain; display: block; }
+    .left-col.logo-only .lbl-logo-img { max-height: 17mm; }
+    .label-content.dense-left .lbl-logo-wrap { margin-bottom: 0.45mm; }
+    .label-content.dense-left .lbl-logo-img { max-height: 5.8mm; }
+    .divider-print { width: 0; height: 82%; border-left: 1.4px solid #000000; margin: 0 1mm; flex-shrink: 0; }
+    .info-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; overflow: hidden; }
+    .qr-col { width: 14.5mm; flex-shrink: 0; height: 100%; display: flex; align-items: center; justify-content: center; margin-left: 0.8mm; }
     .qr-svg { width: 14mm; height: 14mm; display: block; shape-rendering: crispEdges; }
-    .barcode-wrap { width: 100%; display: flex; align-items: center; justify-content: center; margin: 0.5mm 0 0.4mm 0; }
+    .barcode-wrap { width: 100%; display: flex; align-items: center; justify-content: center; margin: 0.4mm 0 0.35mm 0; }
     .barcode-svg { width: 100%; max-width: 100%; height: 9mm; display: block; }
-    .data-group { margin-bottom: 1.2mm; line-height: 1.06; }
+    .label-content.mode-barcode.has-price .barcode-svg { height: 7.2mm; }
+    .label-content.mode-barcode.has-price .barcode-wrap { margin: 0.3mm 0 0.25mm 0; }
+    .data-group { margin-bottom: 1.1mm; line-height: 1.05; width: 100%; }
     .data-group:last-child { margin-bottom: 0; }
-    .t-title { font-size: 5.5pt; font-weight: 700; color: #000000; text-transform: uppercase; letter-spacing: 0.1px; line-height: 1.02; margin-bottom: 0.25mm; }
-    .t-value { font-size: 7pt; font-weight: 800; color: #000000; text-transform: uppercase; line-height: 1.06; letter-spacing: -0.15px; overflow-wrap: break-word; word-break: normal; }
-    .label-content.dense-left .data-group { margin-bottom: 0.7mm; }
-    .label-content.dense-left .t-title { font-size: 5pt; }
-    .label-content.dense-left .t-value { font-size: 6.4pt; }
+    .t-title { font-size: 5.5pt; font-weight: 700; color: #000000; text-transform: uppercase; letter-spacing: 0.1px; line-height: 1.02; margin-bottom: 0.2mm; }
+    .t-value { font-size: 7pt; font-weight: 800; color: #000000; text-transform: uppercase; line-height: 1.05; letter-spacing: -0.15px; overflow-wrap: break-word; word-break: normal; }
+    .label-content.dense-left .data-group { margin-bottom: 0.45mm; }
+    .label-content.dense-left .t-title { font-size: 4.6pt; }
+    .label-content.dense-left .t-value { font-size: 5.9pt; }
     .val-blue { color: #0284c7 !important; }
-    .t-desc { font-size: 9.5pt; font-weight: 700; color: #000000; text-transform: uppercase; margin-bottom: 1.5mm; line-height: 1.06; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; overflow-wrap: break-word; width: 100%; }
+    .t-desc { font-size: 9.5pt; font-weight: 700; color: #000000; text-transform: uppercase; margin-bottom: 1.3mm; line-height: 1.06; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; overflow-wrap: break-word; width: 100%; }
     .t-code { font-family: 'Consolas', 'Courier New', monospace; font-size: 9.5pt; font-weight: 900; color: #000000; letter-spacing: 0.15px; line-height: 1.02; white-space: nowrap; }
-    .label-content.mode-qr .t-desc { font-size: 8.5pt; margin-bottom: 1.4mm; }
+    .t-price { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; font-weight: 900; color: #000000; letter-spacing: -0.2px; line-height: 1.04; margin-top: 0.45mm; white-space: nowrap; }
+    .label-content.mode-qr .t-desc { font-size: 8.5pt; margin-bottom: 1.2mm; }
     .label-content.mode-qr .t-code { font-size: 9pt; }
-    .label-content.mode-qr.no-left .t-desc { font-size: 10pt; margin-bottom: 1.8mm; }
+    .label-content.mode-qr.has-price .t-desc { font-size: 7.9pt; -webkit-line-clamp: 3; margin-bottom: 0.8mm; }
+    .label-content.mode-qr.has-price .t-code { font-size: 8.2pt; }
+    .label-content.mode-qr.has-price .t-price { font-size: 9.8pt; }
+    .label-content.mode-qr.no-left .t-desc { font-size: 10pt; margin-bottom: 1.6mm; }
     .label-content.mode-qr.no-left .t-code { font-size: 10.5pt; }
     .label-content.mode-qr.no-left .qr-col { width: 19.5mm; margin-left: 1.4mm; }
     .label-content.mode-qr.no-left .qr-svg { width: 19mm; height: 19mm; }
-    .label-content.mode-barcode .t-desc { font-size: 8.5pt; -webkit-line-clamp: 2; margin-bottom: 0.6mm; }
+    .label-content.mode-barcode .t-desc { font-size: 8.5pt; -webkit-line-clamp: 2; margin-bottom: 0.5mm; }
     .label-content.mode-barcode .t-code { font-size: 9pt; }
+    .label-content.mode-barcode.has-price .t-desc { font-size: 7.8pt; -webkit-line-clamp: 2; margin-bottom: 0.4mm; }
+    .label-content.mode-barcode.has-price .t-code { font-size: 8pt; }
+    .label-content.mode-barcode.has-price .t-price { font-size: 9.5pt; margin-top: 0.25mm; }
     .label-content.mode-barcode.no-left .t-desc { font-size: 9.5pt; }
     .label-content.mode-barcode.no-left .t-code { font-size: 10pt; }
-    .label-content.mode-none .t-desc { font-size: 10pt; margin-bottom: 2mm; }
+    .label-content.mode-none .t-desc { font-size: 10pt; margin-bottom: 1.8mm; }
     .label-content.mode-none .t-code { font-size: 9.5pt; }
+    .label-content.mode-none.has-price .t-desc { font-size: 9.2pt; -webkit-line-clamp: 3; margin-bottom: 1mm; }
+    .label-content.mode-none.has-price .t-price { font-size: 11.5pt; }
     .label-content.mode-none.no-left .t-desc { font-size: 11.5pt; }
     .label-content.mode-none.no-left .t-code { font-size: 11pt; }
 </style>
@@ -3537,10 +3527,26 @@ processPdfOC(file) {
                 doc.write(printHtml);
                 doc.close();
 
-                setTimeout(() => {
+                const imgs = Array.from(doc.querySelectorAll('img'));
+                let printed = false;
+                const doPrint = () => {
+                    if (printed) return;
+                    printed = true;
                     iframe.contentWindow.focus();
                     iframe.contentWindow.print();
-                }, 200);
+                };
+
+                if (imgs.length === 0) {
+                    setTimeout(doPrint, 200);
+                } else {
+                    let pending = imgs.length;
+                    const done = () => { pending--; if (pending <= 0) setTimeout(doPrint, 120); };
+                    imgs.forEach(img => {
+                        if (img.complete) done();
+                        else { img.onload = done; img.onerror = done; }
+                    });
+                    setTimeout(doPrint, 1200);
+                }
             },
 
             draggedEl: null,
