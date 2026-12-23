@@ -1525,46 +1525,31 @@ buildHubRecord(r, idx, alm, useHist) {
                 }));
             },
 
-            focusOrOpenHub(target) {
+focusOrOpenHub(target) {
                 const url = `index.html?go=${target}`;
                 if (this.hubWin && !this.hubWin.closed) {
                     this.hubWin.focus();
                     return true;
                 }
-                const win = window.open(url, 'hub_logistico_main');
+                const win = window.open('', 'hub_logistico_main');
                 if (win) {
                     this.hubWin = win;
+                    try {
+                        const href = win.location.href || '';
+                        const path = win.location.pathname || '';
+                        const isHub = href !== '' && href !== 'about:blank' &&
+                            (path.endsWith('index.html') || path.endsWith('/'));
+                        if (!isHub) {
+                            win.location.href = url;
+                        }
+                    } catch (e) {
+                        win.location.href = url;
+                    }
                     win.focus();
                     return true;
                 }
-                Util.toast('Datos guardados. Abre la pestaña Hub (index.html) para verlos.', true);
+                Util.toast('Datos guardados. Cambia a la pestaña de index.html para verlos.', true);
                 return false;
-            },
-
-            sendToInventory() {
-                const rows = this.getScopeRows();
-                if (!rows.length) { Util.toast('No hay productos para enviar', true); return; }
-
-                const existingRaw = localStorage.getItem('hub_logistico_excel_base');
-                if (existingRaw) {
-                    let existingLen = 0;
-                    try { existingLen = JSON.parse(existingRaw).length || 0; } catch (e) {}
-                    if (existingLen > 0) {
-                        const prevSrc = localStorage.getItem('hub_logistico_excel_source') || 'otro archivo';
-                        const ok = confirm(`Toma de Inventario ya tiene ${existingLen} registros (${prevSrc}).\n\n¿Reemplazarlos por ${rows.length} producto(s) de ${App.fileName}?`);
-                        if (!ok) return;
-                    }
-                }
-
-                try {
-                    const count = this.writeMaster(rows);
-                    this.notifyHub('inv', true);
-                    Util.toast(`${count} producto(s) enviados a Toma de Inventario`);
-                    this.focusOrOpenHub('inv');
-                } catch (e) {
-                    console.error(e);
-                    Util.toast('No se pudo guardar en memoria local (límite alcanzado). Usa Exportar Excel.', true);
-                }
             },
 
             sendScopeToLabels() {
