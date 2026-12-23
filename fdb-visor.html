@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hub Logístico | Visor y Editor FDB (Firebird)</title>
+    <title>Hub Logístico · Lector y Editor FDB (pdvdata.fdb)</title>
 
-    <!-- Librerías externas (mismas versiones del repo) -->
+    <!-- Librería SheetJS para exportar a Excel (.xlsx) -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet">
 
     <style>
         /* ==============================================================
-           1. SISTEMA MULTI-TEMA (16 PALETAS SINCRONIZADAS CON index.html)
+           1. SISTEMA MULTI-TEMA (16 PALETAS, MISMA CLAVE QUE index.html)
            ============================================================== */
         :root {
-            --font-main: 'Calibri', 'Segoe UI', Arial, sans-serif;
-            --font-mono: 'Consolas', 'Courier New', monospace;
+            --font-main: 'Nunito', -apple-system, sans-serif;
             --radius-sm: 6px;
             --radius-md: 8px;
             --radius-lg: 12px;
@@ -38,24 +38,20 @@
             --bg: #F2FBF5; --surface: #FFFFFF; --solid-surface: #FFFFFF; --surface2: #E6F4EA; --border: #CDE2D4; --border-light: #E1EFE6;
             --text: #2D4035; --text-muted: #60796B; --text-tertiary: #8AA497;
             --accent: #50A775; --accent-hover: #3D8C5F; --accent-glow: rgba(80, 167, 117, 0.2); --on-accent: #FFFFFF;
-            --sys-green: #10b981; --sys-yellow: #d97706; --sys-red: #ef4444;
+            --sys-green: #10b981; --sys-yellow: #d97706; --sys-red: #dc2626;
         }
-
-        /* --- CLARAS CLÁSICAS --- */
         body[data-theme="peach-graphite"] {
             --bg: #FFF6F0; --surface: #FFFFFF; --solid-surface: #FFFFFF; --surface2: #FDEAE0; --border: #F6D2C1; --border-light: #FCE3D6;
             --text: #2B2D42; --text-muted: #5C6078; --text-tertiary: #8D92A8;
             --accent: #DF6449; --accent-hover: #C54E34; --accent-glow: rgba(223, 100, 73, 0.2); --on-accent: #FFFFFF;
-            --sys-green: #16a34a; --sys-yellow: #ea580c; --sys-red: #dc2626;
+            --sys-green: #16a34a; --sys-yellow: #d97706; --sys-red: #dc2626;
         }
-
-        /* --- CLARAS: VIDRIO, TEXTURA Y RELIEVE --- */
         body[data-theme="arctic-glass"] {
             --bg: #E8F2FF; --surface: rgba(255, 255, 255, 0.68); --solid-surface: #FFFFFF; --surface2: rgba(225, 239, 255, 0.72);
             --border: rgba(255, 255, 255, 0.85); --border-light: rgba(148, 190, 235, 0.28);
             --text: #0F172A; --text-muted: #475569; --text-tertiary: #7B8FA6;
             --accent: #007AFF; --accent-hover: #0062CC; --accent-glow: rgba(0, 122, 255, 0.24); --on-accent: #FFFFFF;
-            --sys-green: #16a34a; --sys-yellow: #d97706; --sys-red: #ef4444;
+            --sys-green: #16a34a; --sys-yellow: #d97706; --sys-red: #dc2626;
             --glass-blur: 16px;
             --card-shadow: 0 12px 32px rgba(15, 60, 120, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
             --header-shadow: 0 8px 24px rgba(15, 60, 120, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.8);
@@ -69,10 +65,8 @@
             --bg: #F7F8FA; --surface: #FFFFFF; --solid-surface: #FFFFFF; --surface2: #EEF1F6; --border: #1F2937; --border-light: #CBD5E1;
             --text: #111827; --text-muted: #4B5563; --text-tertiary: #6B7280;
             --accent: #FF5A1F; --accent-hover: #E04810; --accent-glow: rgba(255, 90, 31, 0.25); --on-accent: #FFFFFF;
-            --sys-green: #15803d; --sys-yellow: #d97706; --sys-red: #dc2626;
-            --card-shadow: 3px 3px 0 #1F2937;
-            --header-shadow: 0 3px 0 #1F2937;
-            --row-hover: #FFF3ED;
+            --sys-green: #15803d; --sys-yellow: #b45309; --sys-red: #dc2626;
+            --card-shadow: 3px 3px 0 #1F2937; --header-shadow: 0 3px 0 #1F2937; --row-hover: #FFF3ED;
             background-color: #F7F8FA;
             background-image: radial-gradient(#B8C4D4 1.1px, transparent 1.1px);
             background-size: 20px 20px;
@@ -81,7 +75,7 @@
             --bg: #ECEEF2; --surface: #ECEEF2; --solid-surface: #ECEEF2; --surface2: #E2E5EC; --border: #D5D9E2; --border-light: #DDE0E8;
             --text: #27303F; --text-muted: #5C677A; --text-tertiary: #8490A3;
             --accent: #0D9488; --accent-hover: #0F766E; --accent-glow: rgba(13, 148, 136, 0.2); --on-accent: #FFFFFF;
-            --sys-green: #15803d; --sys-yellow: #d97706; --sys-red: #dc2626;
+            --sys-green: #15803d; --sys-yellow: #b45309; --sys-red: #dc2626;
             --card-shadow: 6px 6px 14px #d1d5de, -6px -6px 14px #ffffff;
             --header-shadow: 0 6px 14px #d4d8e2;
             --input-shadow: inset 2px 2px 5px #d1d5de, inset -2px -2px 5px #ffffff;
@@ -94,8 +88,7 @@
             --accent: #6366F1; --accent-hover: #4F46E5; --accent-glow: rgba(99, 102, 241, 0.24); --on-accent: #FFFFFF;
             --sys-green: #10b981; --sys-yellow: #d97706; --sys-red: #e11d48;
             --glass-blur: 12px;
-            --card-shadow: 0 10px 28px rgba(99, 102, 241, 0.08);
-            --row-hover: rgba(99, 102, 241, 0.07);
+            --card-shadow: 0 10px 28px rgba(99, 102, 241, 0.08); --row-hover: rgba(99, 102, 241, 0.07);
             background: linear-gradient(-45deg, #FFF4EC, #F3ECFF, #EBF8FF, #FEF3F6);
             background-size: 300% 300%;
             animation: solsticeFlow 18s ease infinite;
@@ -104,16 +97,13 @@
             --bg: #F4F3EE; --surface: rgba(255, 255, 255, 0.86); --solid-surface: #FFFFFF; --surface2: #EAE8DF; --border: #D8D4C5; --border-light: #E8E5DA;
             --text: #2B3328; --text-muted: #616B5D; --text-tertiary: #8F998B;
             --accent: #4A7C59; --accent-hover: #3A6447; --accent-glow: rgba(74, 124, 89, 0.2); --on-accent: #FFFFFF;
-            --sys-green: #2d8a68; --sys-yellow: #c58b2a; --sys-red: #c94a4a;
-            --card-shadow: 0 8px 24px rgba(82, 74, 54, 0.07);
-            --row-hover: #EFECE2;
+            --sys-green: #2d8a68; --sys-yellow: #b45309; --sys-red: #c94a4a;
+            --card-shadow: 0 8px 24px rgba(82, 74, 54, 0.07); --row-hover: #EFECE2;
         }
         body[data-theme="matcha-washi"]::before {
             content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
         }
-
-        /* --- OSCURAS CLÁSICAS --- */
         body[data-theme="obsidian-amber"] {
             --bg: #121214; --surface: #1C1C20; --solid-surface: #1C1C20; --surface2: #26262C; --border: #383842; --border-light: rgba(245, 158, 11, 0.16);
             --text: #F4F4F5; --text-muted: #A1A1AA; --text-tertiary: #71717A;
@@ -132,8 +122,6 @@
             --accent: #FF6B6B; --accent-hover: #F25252; --accent-glow: rgba(255, 107, 107, 0.24); --on-accent: #111322;
             --sys-green: #34d399; --sys-yellow: #fbbf24; --sys-red: #f87171;
         }
-
-        /* --- OSCURAS: ATMOSFÉRICAS Y DINÁMICAS --- */
         body[data-theme="aurora-boreal"] {
             --bg: #070B14; --surface: rgba(15, 23, 42, 0.72); --solid-surface: #0F172A; --surface2: rgba(30, 41, 59, 0.74);
             --border: rgba(148, 163, 184, 0.24); --border-light: rgba(56, 189, 248, 0.14);
@@ -150,18 +138,15 @@
         }
         body[data-theme="aurora-boreal"]::before { top: -18vmax; left: -12vmax; background: radial-gradient(circle, #10B981 0%, transparent 70%); animation: auroraDriftA 22s ease-in-out infinite alternate; }
         body[data-theme="aurora-boreal"]::after { bottom: -18vmax; right: -10vmax; background: radial-gradient(circle, #8B5CF6 0%, transparent 70%); animation: auroraDriftB 26s ease-in-out infinite alternate; }
-
         body[data-theme="carbon-lime"] {
             --bg: #0E1012; --surface: #171A1E; --solid-surface: #171A1E; --surface2: #20242A; --border: #2D333B; --border-light: rgba(163, 230, 53, 0.14);
             --text: #F3F4F6; --text-muted: #9CA3AF; --text-tertiary: #6B7280;
             --accent: #A3E635; --accent-hover: #84CC16; --accent-glow: rgba(163, 230, 53, 0.35); --on-accent: #0E1012;
             --sys-green: #4ade80; --sys-yellow: #facc15; --sys-red: #f87171;
-            --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-            --row-hover: rgba(163, 230, 53, 0.08);
+            --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); --row-hover: rgba(163, 230, 53, 0.08);
             background-color: #0E1012;
-            background-image:
-                repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0, rgba(255,255,255,0.025) 2px, transparent 2px, transparent 6px),
-                repeating-linear-gradient(-45deg, rgba(0,0,0,0.35) 0, rgba(0,0,0,0.35) 2px, transparent 2px, transparent 6px);
+            background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0, rgba(255,255,255,0.025) 2px, transparent 2px, transparent 6px),
+                              repeating-linear-gradient(-45deg, rgba(0,0,0,0.35) 0, rgba(0,0,0,0.35) 2px, transparent 2px, transparent 6px);
         }
         body[data-theme="cyber-holo"] {
             --bg: #0B0A16; --surface: rgba(22, 20, 42, 0.78); --solid-surface: #16142A; --surface2: rgba(36, 32, 68, 0.8);
@@ -180,10 +165,10 @@
             --text: #E6F0FF; --text-muted: #8CA5C9; --text-tertiary: #5C779E;
             --accent: #06B6D4; --accent-hover: #3B82F6; --accent-glow: rgba(6, 182, 212, 0.28); --on-accent: #06121E;
             --sys-green: #22c55e; --sys-yellow: #eab308; --sys-red: #f43f5e;
-            --card-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-            --row-hover: rgba(6, 182, 212, 0.1);
+            --card-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); --row-hover: rgba(6, 182, 212, 0.1);
             background-color: #090F1A;
-            background-image: linear-gradient(rgba(59, 130, 246, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(59, 130, 246, 0.08) 1px, transparent 1px);
+            background-image: linear-gradient(rgba(59, 130, 246, 0.08) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(59, 130, 246, 0.08) 1px, transparent 1px);
             background-size: 24px 24px;
         }
         body[data-theme="volcano-embers"] {
@@ -203,12 +188,10 @@
         @keyframes solsticeFlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
         @keyframes auroraDriftA { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(12vw, 8vh) scale(1.12); } }
         @keyframes auroraDriftB { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-10vw, -8vh) scale(1.1); } }
-        @media (prefers-reduced-motion: reduce) {
-            body, body::before, body::after, * { animation: none !important; transition: none !important; }
-        }
+        @media (prefers-reduced-motion: reduce) { body, body::before, body::after { animation: none !important; transition: none !important; } }
 
         /* ==============================================================
-           2. RESET Y ESTRUCTURA GLOBAL
+           2. LAYOUT BASE
            ============================================================== */
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html, body {
@@ -216,7 +199,7 @@
             background-color: var(--bg);
             color: var(--text);
             font-family: var(--font-main);
-            font-size: 13.5px;
+            font-size: 13px;
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -228,343 +211,283 @@
         ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
         select option, select optgroup { background-color: var(--solid-surface); color: var(--text); }
 
-        /* ==============================================================
-           3. CABECERA Y CONTROLES
-           ============================================================== */
         .header {
-            position: relative; z-index: 1000; flex-shrink: 0;
-            background: var(--surface);
-            backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
-            padding: 10px 20px; display: flex; align-items: center; justify-content: space-between;
-            gap: 12px; border-bottom: 2px solid var(--border); box-shadow: var(--header-shadow); flex-wrap: wrap;
+            position: relative; flex-shrink: 0; z-index: 100;
+            background: var(--surface); backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
+            padding: 10px 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+            border-bottom: 2px solid var(--border); box-shadow: var(--header-shadow);
         }
-        .header-left { display: flex; align-items: center; gap: 12px; }
-        .header h1 { font-size: 18px; font-weight: 800; color: var(--text); letter-spacing: -0.2px; display: flex; align-items: center; gap: 6px; }
+        .header-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .header h1 { font-size: 17px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; display: flex; align-items: center; gap: 6px; }
         .header h1 .dot { color: var(--accent); }
-        .header h1 .sub { color: var(--text-muted); font-weight: 600; font-size: 15px; }
-        .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-        .btn-back {
-            display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
-            border-radius: var(--radius-sm); border: 1px solid var(--border);
-            background: var(--surface2); color: var(--text); font-size: 12px; font-weight: 700;
-            text-decoration: none; transition: all 0.15s;
+        .link-back {
+            display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+            color: var(--accent); border: 1.5px solid var(--border); background: var(--surface2);
+            padding: 6px 11px; border-radius: var(--radius-sm); font-size: 11px; font-weight: 800;
+            text-transform: uppercase; transition: all 0.2s; white-space: nowrap;
         }
-        .btn-back:hover { border-color: var(--accent); color: var(--accent); }
+        .link-back:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
         .drop-zone {
             background: var(--surface2); border: 1.5px dashed var(--accent); border-radius: var(--radius-md);
-            padding: 5px 12px; display: flex; align-items: center; gap: 9px; cursor: pointer;
-            transition: all 0.18s ease;
+            padding: 6px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: all 0.2s;
         }
-        .drop-zone:hover, .drop-zone.dragover { background: var(--surface); transform: translateY(-1px); box-shadow: 0 4px 12px var(--accent-glow); }
+        .drop-zone:hover, .drop-zone.dragover { background: var(--surface); transform: scale(1.015); }
         .drop-zone i { font-size: 1.25rem; color: var(--accent); }
-        .drop-zone strong { display: block; font-size: 12px; color: var(--text); line-height: 1.15; }
-        .drop-zone span { display: block; font-size: 10.5px; color: var(--text-muted); line-height: 1.15; }
+        .drop-zone strong { font-size: 11px; color: var(--text); display: block; line-height: 1.15; }
+        .drop-zone p { font-size: 10.5px; color: var(--text-muted); line-height: 1.15; margin-top: 2px; }
         .drop-zone input[type="file"] { display: none; }
 
-        .pl-select, .pl-input, .pl-textarea {
+        .pl-select, .pl-input {
             background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
-            padding: 0 10px; height: 32px; font-family: var(--font-main); font-size: 12.5px;
-            color: var(--text); outline: none; transition: all 0.18s; box-shadow: var(--input-shadow);
+            padding: 0 10px; height: 32px; font-family: var(--font-main); font-size: 12px;
+            color: var(--text); font-weight: 600; outline: none; transition: all 0.2s; box-shadow: var(--input-shadow);
         }
-        .pl-textarea { height: 76px; padding: 8px 10px; resize: vertical; }
-        .pl-select:focus, .pl-input:focus, .pl-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
-        .pl-select:disabled, .pl-input:disabled { opacity: 0.55; cursor: not-allowed; }
+        .pl-select:focus, .pl-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
 
         .btn {
             display: inline-flex; align-items: center; justify-content: center; gap: 6px;
             height: 32px; padding: 0 12px; border-radius: var(--radius-sm);
-            font-family: var(--font-main); font-size: 11.5px; font-weight: 700;
-            cursor: pointer; transition: all 0.18s; border: 1px solid transparent; white-space: nowrap;
+            font-family: var(--font-main); font-size: 11px; font-weight: 800; text-transform: uppercase;
+            cursor: pointer; transition: all 0.18s; white-space: nowrap; border: 1.5px solid transparent;
         }
-        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-        .btn-primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 3px 10px var(--accent-glow); }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+        .btn-primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 4px 10px var(--accent-glow); }
         .btn-primary:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
         .btn-outline { background: transparent; color: var(--accent); border-color: var(--accent); }
         .btn-outline:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); }
-        .btn-soft { background: var(--surface2); color: var(--text); border-color: var(--border); }
-        .btn-soft:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-        .btn-warn { background: transparent; color: var(--sys-yellow); border-color: var(--sys-yellow); }
-        .btn-warn:hover:not(:disabled) { background: var(--sys-yellow); color: #111; }
+        .btn-dark { background: var(--text); color: var(--solid-surface); }
+        .btn-dark:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); }
         .btn-danger { background: transparent; color: var(--sys-red); border-color: var(--sys-red); }
         .btn-danger:hover:not(:disabled) { background: var(--sys-red); color: #fff; }
-        .btn-inverted { background: var(--text); color: var(--solid-surface); }
-        .btn-inverted:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); }
-        .btn-sm { height: 26px; padding: 0 8px; font-size: 11px; }
+        .btn-sm { height: 26px; padding: 0 8px; font-size: 10px; }
 
-        /* Dropdown de exportación */
-        .export-menu { position: relative; }
-        .export-dropdown {
-            position: absolute; top: calc(100% + 5px); right: 0; min-width: 245px;
-            background: var(--solid-surface); border: 1px solid var(--border); border-radius: var(--radius-md);
-            box-shadow: 0 12px 30px rgba(0,0,0,0.22); padding: 6px; display: none; flex-direction: column; gap: 3px; z-index: 1200;
+        /* Tabs */
+        .tabs-container {
+            position: relative; z-index: 90; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+            padding: 8px 22px 0; background: var(--surface); backdrop-filter: blur(var(--glass-blur));
+            border-bottom: 1px solid var(--border);
         }
-        .export-dropdown.show { display: flex; }
-        .export-item {
-            display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
-            padding: 8px 10px; border: none; border-radius: var(--radius-sm);
-            background: transparent; color: var(--text); font-family: var(--font-main); font-size: 12px; font-weight: 700; cursor: pointer;
+        .tabs-left { display: flex; gap: 6px; }
+        .tab-btn {
+            background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border);
+            border-bottom: none; padding: 8px 16px; border-radius: var(--radius-md) var(--radius-md) 0 0;
+            cursor: pointer; font-family: var(--font-main); font-weight: 800; font-size: 12.5px;
+            display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s;
         }
-        .export-item:hover:not(:disabled) { background: var(--surface2); color: var(--accent); }
-        .export-item:disabled { opacity: 0.45; cursor: not-allowed; }
-        .export-item small { display: block; font-size: 10.5px; color: var(--text-muted); font-weight: 400; }
-        .export-sep { height: 1px; background: var(--border-light); margin: 3px 4px; }
+        .tab-btn:hover { color: var(--text); background: var(--surface); }
+        .tab-btn.active { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+        .tab-badge { background: var(--accent); color: var(--on-accent); font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 10px; }
+        .tab-btn.active .tab-badge { background: var(--on-accent); color: var(--accent); }
 
-        /* ==============================================================
-           4. LAYOUT PRINCIPAL (SIDEBAR + ÁREA DE TRABAJO)
-           ============================================================== */
-        .app-layout { position: relative; z-index: 1; flex: 1; display: flex; overflow: hidden; }
+        .edits-pill {
+            display: none; align-items: center; gap: 8px; padding: 4px 10px; margin-bottom: 6px;
+            border-radius: 20px; background: rgba(217, 119, 6, 0.14); border: 1px solid var(--sys-yellow);
+            color: var(--sys-yellow); font-size: 11px; font-weight: 800;
+        }
+        .edits-pill.show { display: inline-flex; }
+
+        /* Barra de diagnóstico del FDB */
+        .diag-bar {
+            position: relative; z-index: 80; flex-shrink: 0; display: none;
+            padding: 8px 22px; background: var(--surface2); border-bottom: 1px solid var(--border);
+            align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        }
+        .diag-bar.show { display: flex; }
+        .diag-chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .chip {
+            display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700;
+            padding: 3px 9px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text);
+        }
+        .chip b { color: var(--accent); font-weight: 800; }
+        .chip-warn { border-color: var(--sys-yellow); background: rgba(217, 119, 6, 0.1); color: var(--text); }
+        .chip-warn i { color: var(--sys-yellow); }
+        .chip-ok i { color: var(--sys-green); }
+
+        /* Main layout */
+        .tab-content { position: relative; z-index: 1; flex: 1; display: none; overflow: hidden; }
+        .tab-content.active { display: flex; }
+        .app-layout { display: flex; flex: 1; width: 100%; overflow: hidden; }
 
         .sidebar {
-            flex: 0 0 268px; background: var(--surface);
-            backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
-            border-right: 1px solid var(--border); padding: 14px 12px;
-            display: flex; flex-direction: column; overflow-y: auto; gap: 10px;
-            box-shadow: var(--card-shadow);
+            flex: 0 0 295px; background: var(--surface); backdrop-filter: blur(var(--glass-blur));
+            border-right: 1px solid var(--border); padding: 14px 16px; display: flex; flex-direction: column;
+            gap: 10px; overflow-y: auto; box-shadow: var(--card-shadow);
         }
-        .nav-group-title {
-            font-size: 10px; font-weight: 800; color: var(--text-tertiary);
-            text-transform: uppercase; letter-spacing: 0.7px; padding: 8px 8px 4px;
-        }
-        .nav-item {
+        .sidebar > * { flex-shrink: 0; }
+        .field-group { display: flex; flex-direction: column; gap: 4px; }
+        .field-group label { font-size: 10.5px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px; }
+        .sidebar hr { border: 0; border-top: 1px solid var(--border-light); margin: 4px 0; }
+
+        .toggle-wrap {
             display: flex; align-items: center; justify-content: space-between; gap: 8px;
-            width: 100%; text-align: left; padding: 7px 10px; border-radius: var(--radius-sm);
-            border: 1px solid transparent; background: transparent; color: var(--text);
-            font-family: var(--font-main); font-size: 12.5px; font-weight: 600; cursor: pointer;
-            transition: all 0.14s;
+            padding: 7px 10px; background: var(--surface2); border: 1px solid var(--border);
+            border-radius: var(--radius-sm); cursor: pointer; user-select: none;
         }
-        .nav-item:hover { background: var(--surface2); }
-        .nav-item.active { background: var(--accent); color: var(--on-accent); font-weight: 700; box-shadow: 0 3px 10px var(--accent-glow); }
-        .nav-item .nav-label { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .nav-item .nav-count {
-            font-family: var(--font-mono); font-size: 10px; font-weight: 700;
-            padding: 1px 6px; border-radius: 10px; background: var(--surface2); color: var(--text-muted); flex-shrink: 0;
+        .toggle-wrap span { font-size: 10.5px; font-weight: 800; color: var(--text); text-transform: uppercase; }
+        input[type="checkbox"].ios-switch {
+            appearance: none; width: 32px; height: 17px; background: var(--surface); border-radius: 20px;
+            position: relative; cursor: pointer; border: 1px solid var(--border); flex-shrink: 0; transition: background 0.25s;
         }
-        .nav-item.active .nav-count { background: rgba(255,255,255,0.22); color: var(--on-accent); }
-        .nav-item .nav-count.rec { background: rgba(217,119,6,0.16); color: var(--sys-yellow); }
-        .nav-item.active .nav-count.rec { background: rgba(255,255,255,0.25); color: var(--on-accent); }
-        .nav-item .nav-count.edited { background: rgba(22,163,74,0.16); color: var(--sys-green); }
+        input[type="checkbox"].ios-switch::after {
+            content: ''; position: absolute; top: 1.5px; left: 2px; width: 12px; height: 12px;
+            background: var(--text-muted); border-radius: 50%; transition: transform 0.25s, background 0.25s;
+        }
+        input[type="checkbox"].ios-switch:checked { background: var(--accent); border-color: var(--accent); }
+        input[type="checkbox"].ios-switch:checked::after { transform: translateX(14px); background: var(--on-accent); }
 
-        .sidebar-toggle {
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 7px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-            background: var(--surface2); font-size: 11px; font-weight: 700; color: var(--text-muted);
-            cursor: pointer; user-select: none; margin-top: 4px;
+        .export-box {
+            background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-md);
+            padding: 10px; display: flex; flex-direction: column; gap: 7px;
         }
-        .sidebar-toggle input { accent-color: var(--accent); }
+        .export-box h4 { font-size: 10.5px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px; }
+        .export-row { display: flex; gap: 6px; }
+        .export-row > * { flex: 1; }
 
-        .main-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+        /* Tabla principal */
+        .main-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .metrics-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+            padding: 9px 18px; background: var(--surface); backdrop-filter: blur(var(--glass-blur));
+            border-bottom: 1px solid var(--border);
+        }
+        .metrics-left, .metrics-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .tag { background: var(--surface2); color: var(--accent); padding: 3px 9px; border-radius: 12px; font-size: 11px; font-weight: 800; border: 1px solid var(--border); }
 
-        /* ==============================================================
-           5. PANTALLA INICIAL Y DASHBOARD DE RESUMEN
-           ============================================================== */
-        .welcome-wrap {
-            flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px; overflow-y: auto;
+        .table-wrap { flex: 1; overflow: auto; padding: 14px 18px; }
+        table.data-table {
+            width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface);
+            backdrop-filter: blur(var(--glass-blur)); border-radius: var(--radius-md);
+            border: 1px solid var(--border); box-shadow: var(--card-shadow);
         }
-        .welcome-card {
-            max-width: 600px; width: 100%; background: var(--surface);
-            backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
-            border: 2px dashed var(--accent); border-radius: var(--radius-lg);
-            padding: 40px 32px; text-align: center; box-shadow: var(--card-shadow); cursor: pointer;
-            transition: all 0.2s;
+        table.data-table th {
+            background: var(--surface2); color: var(--accent); font-size: 10px; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 0.4px; padding: 9px 10px;
+            position: sticky; top: 0; z-index: 10; border-bottom: 2px solid var(--border);
+            white-space: nowrap; cursor: pointer; user-select: none; text-align: left;
         }
-        .welcome-card:hover, .welcome-card.dragover { background: var(--surface2); transform: translateY(-2px); box-shadow: 0 12px 30px var(--accent-glow); }
-        .welcome-card i.big-ico { font-size: 3.4rem; color: var(--accent); margin-bottom: 14px; }
-        .welcome-card h2 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
-        .welcome-card p { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 18px; }
-        .welcome-pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-        .welcome-pill {
-            font-size: 11px; font-weight: 700; color: var(--accent); background: var(--surface2);
-            border: 1px solid var(--border); padding: 4px 10px; border-radius: 99px;
+        table.data-table th:hover { background: var(--border-light); }
+        table.data-table th.no-sort { cursor: default; }
+        table.data-table th.num, table.data-table td.num { text-align: right; }
+        table.data-table th.ctr, table.data-table td.ctr { text-align: center; }
+        table.data-table td {
+            padding: 6px 9px; border-bottom: 1px solid var(--border-light);
+            font-size: 11.5px; font-weight: 500; color: var(--text); vertical-align: middle;
         }
+        table.data-table tr:hover td { background: var(--row-hover); }
+        table.data-table tr.row-edited td { background: rgba(217, 119, 6, 0.08); }
+        table.data-table tr.row-added td { background: rgba(16, 185, 129, 0.1); }
+        table.data-table tr.row-deleted td { opacity: 0.45; text-decoration: line-through; background: rgba(220, 38, 38, 0.07); }
+        table.data-table tr.row-fdb-del td { background: rgba(220, 38, 38, 0.05); }
 
-        .summary-scroll { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
-        .alert-banner {
-            display: flex; align-items: flex-start; gap: 12px; padding: 13px 16px;
-            border-radius: var(--radius-md); border: 1px solid var(--sys-yellow);
-            border-left: 5px solid var(--sys-yellow); background: var(--surface);
-            box-shadow: var(--card-shadow); font-size: 13px; line-height: 1.45;
+        .cell-edit {
+            width: 100%; min-width: 68px; padding: 4px 6px; border: 1px solid transparent; border-radius: 4px;
+            background: transparent; color: var(--text); font-family: var(--font-main); font-size: 11.5px;
+            font-weight: 600; outline: none; transition: border-color 0.15s, background 0.15s;
         }
-        .alert-banner i { color: var(--sys-yellow); font-size: 18px; margin-top: 2px; }
-        .alert-banner .alert-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-
-        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
-        .kpi-card {
-            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
-            padding: 12px 15px; box-shadow: var(--card-shadow);
-            backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
-        }
-        .kpi-card .k-lbl { font-size: 10.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
-        .kpi-card .k-val { font-size: 20px; font-weight: 800; color: var(--text); margin-top: 3px; font-family: var(--font-mono); }
-        .kpi-card .k-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
-
-        .cards-table-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-        .tbl-card {
-            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
-            padding: 14px; box-shadow: var(--card-shadow); cursor: pointer; transition: all 0.16s;
-            display: flex; flex-direction: column; gap: 6px;
-        }
-        .tbl-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-        .tbl-card .tc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-        .tbl-card .tc-name { font-weight: 800; font-size: 14px; color: var(--accent); }
-        .tbl-card .tc-desc { font-size: 12px; color: var(--text-muted); line-height: 1.35; }
-        .tbl-card .tc-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; font-size: 11px; font-weight: 700; }
-
-        /* ==============================================================
-           6. BARRA DE TABLA, FILTROS STICKY Y GRILLA EDITABLE
-           ============================================================== */
-        .view-header {
-            background: var(--surface); border-bottom: 1px solid var(--border);
-            padding: 10px 20px; display: flex; align-items: center; justify-content: space-between;
-            gap: 12px; flex-wrap: wrap; flex-shrink: 0;
-            backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
-        }
-        .view-title-block h2 { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-        .view-title-block p { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
-        .subtabs { display: flex; gap: 4px; }
-        .subtab-btn {
-            height: 30px; padding: 0 12px; border-radius: var(--radius-sm);
-            border: 1px solid var(--border); background: var(--surface2); color: var(--text-muted);
-            font-family: var(--font-main); font-size: 12px; font-weight: 700; cursor: pointer;
-            display: inline-flex; align-items: center; gap: 6px;
-        }
-        .subtab-btn.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-
-        .filter-bar {
-            background: var(--surface); border-bottom: 1px solid var(--border);
-            padding: 9px 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
-        }
-        .filter-bar .search-wrap { position: relative; flex: 1 1 220px; max-width: 340px; }
-        .filter-bar .search-wrap i { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary); font-size: 12px; }
-        .filter-bar .search-wrap input { padding-left: 28px; width: 100%; }
-
-        .chip-row { display: flex; gap: 5px; flex-wrap: wrap; }
-        .chip {
-            height: 28px; padding: 0 10px; border-radius: 99px; border: 1px solid var(--border);
-            background: var(--surface2); color: var(--text-muted); font-family: var(--font-main);
-            font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.14s;
-        }
-        .chip:hover { border-color: var(--accent); color: var(--text); }
-        .chip.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-
-        .table-kpis {
-            padding: 7px 20px; background: var(--surface2); border-bottom: 1px solid var(--border);
-            display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 12px; flex-shrink: 0;
-        }
-        .table-kpis strong { font-family: var(--font-mono); color: var(--accent); font-weight: 800; }
-
-        .table-wrap { flex: 1; overflow: auto; padding: 14px 20px; }
-        table.data-grid {
-            width: 100%; border-collapse: collapse; text-align: left;
-            background: var(--surface); border-radius: var(--radius-md); overflow: hidden;
-            box-shadow: var(--card-shadow); border: 1px solid var(--border);
-        }
-        table.data-grid th {
-            position: sticky; top: 0; z-index: 10; background: var(--solid-surface);
-            color: var(--accent); font-size: 10.5px; font-weight: 800; text-transform: uppercase;
-            letter-spacing: 0.4px; padding: 10px 11px; border-bottom: 2px solid var(--border);
-            cursor: pointer; user-select: none; white-space: nowrap;
-        }
-        table.data-grid th:hover { background: var(--surface2); }
-        table.data-grid td {
-            padding: 7px 11px; border-bottom: 1px solid var(--border-light);
-            font-size: 12.5px; color: var(--text); vertical-align: middle; max-width: 300px;
-            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-        }
-        table.data-grid tr:hover td { background: var(--row-hover); }
-        table.data-grid tr.row-deleted td { opacity: 0.5; text-decoration: line-through; }
-        table.data-grid tr.row-new td { background: rgba(22,163,74,0.08); }
-        table.data-grid tr.row-edited td.cell-edited {
-            background: rgba(217,119,6,0.13); box-shadow: inset 3px 0 0 var(--sys-yellow); font-weight: 700;
-        }
-        table.data-grid td.num { text-align: right; font-family: var(--font-mono); }
-        table.data-grid td.mono { font-family: var(--font-mono); font-weight: 700; }
-        table.data-grid td.editable { cursor: text; }
-        table.data-grid td.editable:hover { outline: 1px dashed var(--accent); outline-offset: -2px; }
-        table.data-grid td.editing { padding: 2px 4px; overflow: visible; }
-        table.data-grid td.editing input {
-            width: 100%; min-width: 90px; height: 26px; padding: 0 6px;
-            border: 1.5px solid var(--accent); border-radius: 4px;
-            background: var(--solid-surface); color: var(--text); font-family: var(--font-main); font-size: 12px;
-        }
-
-        .badge {
-            display: inline-flex; align-items: center; gap: 4px;
-            padding: 2px 7px; border-radius: 99px; font-size: 10px; font-weight: 800; white-space: nowrap;
-        }
-        .badge-ok { background: rgba(22,163,74,0.14); color: var(--sys-green); border: 1px solid rgba(22,163,74,0.35); }
-        .badge-warn { background: rgba(217,119,6,0.15); color: var(--sys-yellow); border: 1px solid rgba(217,119,6,0.4); }
-        .badge-err { background: rgba(220,38,38,0.14); color: var(--sys-red); border: 1px solid rgba(220,38,38,0.35); }
-        .badge-info { background: var(--accent-glow); color: var(--accent); border: 1px solid var(--border); }
+        .cell-edit:hover { border-color: var(--border); background: var(--surface2); }
+        .cell-edit:focus { border-color: var(--accent); background: var(--solid-surface); box-shadow: 0 0 0 2px var(--accent-glow); }
+        .cell-edit.num { text-align: right; font-family: 'Consolas', 'Courier New', monospace; font-weight: 700; min-width: 72px; }
+        .cell-edit.sku { font-family: 'Consolas', 'Courier New', monospace; font-weight: 800; color: var(--accent); min-width: 120px; }
+        .cell-edit.desc { min-width: 220px; }
+        .cell-edit.loc { min-width: 90px; }
+        .cell-edit.is-dirty { border-color: var(--sys-yellow); background: rgba(217, 119, 6, 0.12); }
 
         .code-copy {
-            display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
-            font-family: var(--font-mono); font-weight: 700; color: var(--accent);
-            padding: 1px 5px; margin-left: -5px; border-radius: 4px;
+            display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+            font-family: 'Consolas', 'Courier New', monospace; font-weight: 800; color: var(--accent); font-size: 11.5px;
+            padding: 2px 5px; border-radius: 4px; white-space: nowrap;
         }
         .code-copy:hover { background: var(--surface2); }
-        .code-copy .ico { font-size: 10.5px; opacity: 0; }
-        .code-copy:hover .ico { opacity: 0.9; }
 
-        .row-actions { display: flex; gap: 4px; justify-content: center; }
-        .ico-btn {
-            width: 24px; height: 24px; border-radius: 5px; border: 1px solid var(--border);
-            background: transparent; color: var(--text-muted); cursor: pointer;
-            display: inline-flex; align-items: center; justify-content: center; font-size: 11px;
+        .badge-stk { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 800; font-family: 'Consolas', monospace; }
+        .badge-pos { background: rgba(22, 163, 74, 0.14); color: var(--sys-green); border: 1px solid rgba(22, 163, 74, 0.35); }
+        .badge-zero { background: rgba(220, 38, 38, 0.13); color: var(--sys-red); border: 1px solid rgba(220, 38, 38, 0.35); }
+        .badge-neg { background: rgba(217, 119, 6, 0.15); color: var(--sys-yellow); border: 1px solid rgba(217, 119, 6, 0.4); }
+        .badge-del { background: rgba(220, 38, 38, 0.14); color: var(--sys-red); border: 1px solid var(--sys-red); font-size: 9px; padding: 1px 5px; border-radius: 4px; font-weight: 800; }
+
+        .icon-btn {
+            width: 26px; height: 26px; border: 1px solid var(--border); background: transparent;
+            color: var(--text-muted); border-radius: 5px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; font-size: 11px; transition: all 0.15s;
         }
-        .ico-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--surface2); }
-        .ico-btn.danger:hover { border-color: var(--sys-red); color: var(--sys-red); }
+        .icon-btn:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+        .icon-btn.danger:hover { background: var(--sys-red); color: #fff; border-color: var(--sys-red); }
+
+        .table-list { display: flex; flex-direction: column; gap: 4px; }
+        .tbl-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            padding: 7px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+            background: var(--surface2); color: var(--text); cursor: pointer; font-size: 11px; font-weight: 700;
+            transition: all 0.15s; text-align: left; font-family: var(--font-main);
+        }
+        .tbl-item:hover { border-color: var(--accent); }
+        .tbl-item.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+        .tbl-item .cnt { font-size: 10px; font-family: monospace; opacity: 0.85; padding: 1px 6px; border-radius: 10px; background: rgba(0,0,0,0.08); }
+        .tbl-item.active .cnt { background: rgba(255,255,255,0.25); }
+        .tbl-item.is-empty { opacity: 0.55; }
 
         .pagination {
-            padding: 9px 20px; background: var(--surface); border-top: 1px solid var(--border);
-            display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; flex-wrap: wrap;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+            padding: 9px 18px; background: var(--surface); backdrop-filter: blur(var(--glass-blur));
+            border-top: 1px solid var(--border); flex-shrink: 0;
         }
-        .page-info { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+        .page-info { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
 
-        /* ==============================================================
-           7. MODAL DE EDICIÓN Y TOAST
-           ============================================================== */
+        /* Empty / Drop Hero */
+        .hero-empty {
+            flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 40px 24px; text-align: center; gap: 12px; color: var(--text-muted);
+        }
+        .hero-card {
+            max-width: 560px; width: 100%; background: var(--surface); backdrop-filter: blur(var(--glass-blur));
+            border: 2px dashed var(--accent); border-radius: var(--radius-lg); padding: 36px 28px;
+            box-shadow: var(--card-shadow); cursor: pointer; transition: transform 0.2s, background 0.2s;
+        }
+        .hero-card:hover, .hero-card.dragover { transform: translateY(-2px); background: var(--surface2); }
+        .hero-card i { font-size: 3rem; color: var(--accent); margin-bottom: 12px; }
+        .hero-card h2 { font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+        .hero-card p { font-size: 12.5px; line-height: 1.5; color: var(--text-muted); }
+        .hero-card .hint { margin-top: 12px; font-size: 11px; font-weight: 700; color: var(--accent); }
+
+        /* Modal */
         .modal-backdrop {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 2000;
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 2000;
             display: none; align-items: center; justify-content: center; padding: 20px;
         }
         .modal-backdrop.show { display: flex; }
-        .modal {
-            width: 100%; max-width: 680px; max-height: 88vh; display: flex; flex-direction: column;
-            background: var(--solid-surface); color: var(--text); border: 1px solid var(--border);
-            border-radius: var(--radius-lg); box-shadow: 0 20px 50px rgba(0,0,0,0.35); overflow: hidden;
+        .modal-card {
+            width: 100%; max-width: 720px; max-height: 85vh; display: flex; flex-direction: column;
+            background: var(--solid-surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); overflow: hidden;
         }
         .modal-head {
-            padding: 14px 18px; border-bottom: 1px solid var(--border);
-            display: flex; align-items: center; justify-content: space-between; background: var(--surface2);
+            padding: 13px 18px; background: var(--surface2); border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
         }
-        .modal-head h3 { font-size: 15px; font-weight: 800; }
-        .modal-body { padding: 16px 18px; overflow-y: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-        .modal-body .full { grid-column: 1 / -1; }
-        .form-field { display: flex; flex-direction: column; gap: 4px; }
-        .form-field label { font-size: 11px; font-weight: 800; color: var(--accent); text-transform: uppercase; display: flex; justify-content: space-between; gap: 6px; }
-        .form-field label span.ftype { font-size: 9.5px; color: var(--text-tertiary); font-weight: 600; text-transform: none; font-family: var(--font-mono); }
-        .form-field small { font-size: 10.5px; color: var(--text-muted); }
-        .modal-foot {
-            padding: 12px 18px; border-top: 1px solid var(--border);
-            display: flex; justify-content: flex-end; gap: 8px; background: var(--surface2);
-        }
+        .modal-head h3 { font-size: 14px; font-weight: 800; color: var(--text); }
+        .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+        .modal-foot { padding: 10px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: var(--surface2); }
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .form-grid .full { grid-column: 1 / -1; }
 
-        .toast {
-            position: fixed; bottom: 20px; right: 20px; z-index: 3000;
-            background: var(--solid-surface); color: var(--text); border: 1.5px solid var(--accent);
-            border-left: 5px solid var(--accent); padding: 10px 16px; border-radius: var(--radius-md);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.22); font-size: 12.5px; font-weight: 700;
-            display: flex; align-items: center; gap: 8px; opacity: 0; transform: translateY(10px);
-            pointer-events: none; transition: all 0.22s ease;
+        /* Toast */
+        .toast-notif {
+            position: fixed; bottom: 20px; right: 22px; background: var(--solid-surface); color: var(--text);
+            border: 1.5px solid var(--accent); border-left: 5px solid var(--accent);
+            padding: 10px 16px; border-radius: var(--radius-md); box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            font-size: 12px; font-weight: 700; z-index: 9999; display: flex; align-items: center; gap: 8px;
+            opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 0.25s, transform 0.25s;
         }
-        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast-notif.show { opacity: 1; transform: translateY(0); }
 
-        .hidden { display: none !important; }
-        @media (max-width: 860px) {
-            .sidebar { flex: 0 0 190px; }
-            .modal-body { grid-template-columns: 1fr; }
+        @media (max-width: 900px) {
+            .app-layout { flex-direction: column; overflow-y: auto; }
+            .sidebar { flex: none; width: 100%; border-right: none; border-bottom: 1px solid var(--border); max-height: 46vh; }
+            .form-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -573,565 +496,478 @@
     <!-- CABECERA -->
     <header class="header">
         <div class="header-left">
-            <a href="index.html" class="btn-back" title="Volver al Hub Logístico (Inventario y Etiquetas)">
-                <i class="fa-solid fa-arrow-left"></i> Hub Logístico
+            <a href="index.html" class="link-back" title="Volver al Hub de Inventario y Etiquetas">
+                <i class="fa-solid fa-arrow-left"></i> Etiquetas
             </a>
-            <h1>Visor FDB <span class="dot">·</span> <span class="sub">Firebird ODS 10</span></h1>
+            <h1>Lector FDB <span class="dot">·</span> <span style="color: var(--text-muted); font-weight: 600;">pdvdata.fdb</span></h1>
         </div>
-
         <div class="header-right">
-            <select id="theme-selector" class="pl-select" style="width: auto; font-weight: 700;" onchange="App.setTheme(this.value)" title="Cambiar paleta de colores">
+            <select id="theme-selector" class="pl-select" style="width: auto; font-weight: 700;" onchange="ThemeManager.setTheme(this.value)">
                 <optgroup label="Base Pastel">
-                    <option value="pastel-blue" selected>Azul Pastel</option>
-                    <option value="pastel-green">Verde Pastel</option>
+                    <option value="pastel-blue" selected>🟦 Azul Pastel</option>
+                    <option value="pastel-green">🍵 Verde Pastel</option>
                 </optgroup>
                 <optgroup label="Claras Clásicas">
-                    <option value="peach-graphite">Durazno &amp; Grafito</option>
+                    <option value="peach-graphite">🍑 Durazno &amp; Grafito</option>
                 </optgroup>
                 <optgroup label="Claras: Vidrio, Textura y Relieve">
-                    <option value="arctic-glass">Cristal Ártico</option>
-                    <option value="blueprint-industrial">Blueprint Industrial</option>
-                    <option value="matte-ceramic">Cerámica Mate</option>
-                    <option value="living-solstice">Solsticio Vivo</option>
-                    <option value="matcha-washi">Matcha &amp; Papel Washi</option>
+                    <option value="arctic-glass">❄️ Cristal Ártico</option>
+                    <option value="blueprint-industrial">📐 Blueprint Industrial</option>
+                    <option value="matte-ceramic">🪨 Cerámica Mate</option>
+                    <option value="living-solstice">🌅 Solsticio Vivo</option>
+                    <option value="matcha-washi">🍃 Matcha &amp; Papel Washi</option>
                 </optgroup>
                 <optgroup label="Oscuras Clásicas">
-                    <option value="obsidian-amber">Obsidiana &amp; Ámbar</option>
-                    <option value="plum-rosegold">Ciruela &amp; Oro Rosa</option>
-                    <option value="indigo-coral">Índigo Tokio &amp; Coral</option>
+                    <option value="obsidian-amber">✨ Obsidiana &amp; Ámbar</option>
+                    <option value="plum-rosegold">🔮 Ciruela &amp; Oro Rosa</option>
+                    <option value="indigo-coral">🌃 Índigo Tokio &amp; Coral</option>
                 </optgroup>
                 <optgroup label="Oscuras: Atmosféricas y Dinámicas">
-                    <option value="aurora-boreal">Aurora Boreal</option>
-                    <option value="carbon-lime">Fibra de Carbono &amp; Lima</option>
-                    <option value="cyber-holo">Cyber-Vidrio Holográfico</option>
-                    <option value="logistics-radar">Radar Logístico</option>
-                    <option value="volcano-embers">Volcán &amp; Brasas</option>
+                    <option value="aurora-boreal">🌌 Aurora Boreal</option>
+                    <option value="carbon-lime">⚡ Fibra de Carbono &amp; Lima</option>
+                    <option value="cyber-holo">💎 Cyber-Vidrio Holográfico</option>
+                    <option value="logistics-radar">📡 Radar Logístico</option>
+                    <option value="volcano-embers">🌋 Volcán &amp; Brasas</option>
                 </optgroup>
             </select>
 
-            <label class="drop-zone" id="dz-fdb-top">
+            <div class="drop-zone" id="dz-header" onclick="document.getElementById('file-fdb').click()">
                 <i class="fa-solid fa-database"></i>
                 <div>
-                    <strong>Abrir archivo .FDB</strong>
-                    <span id="fdb-status-txt">100% local en navegador</span>
+                    <strong>Cargar archivo .FDB</strong>
+                    <p id="txt-fdb-status">Firebird ODS 10 (local)</p>
                 </div>
-                <input type="file" id="file-fdb" accept=".fdb,.gdb,.FDB,.GDB">
-            </label>
-
-            <div class="export-menu">
-                <button class="btn btn-inverted" id="btn-export-menu" disabled onclick="App.toggleExportMenu(event)">
-                    <i class="fa-solid fa-download"></i> Exportar <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i>
-                </button>
-                <div class="export-dropdown" id="export-dropdown">
-                    <button class="export-item" id="exp-hub" onclick="App.openHubExportModal()">
-                        <i class="fa-solid fa-boxes-stacked" style="color:var(--accent);"></i>
-                        <div>Excel para Hub Logístico (.xlsx)<small>Listo para cargar en index.html</small></div>
-                    </button>
-                    <div class="export-sep"></div>
-                    <button class="export-item" onclick="App.exportTableXlsx()">
-                        <i class="fa-solid fa-file-excel" style="color:var(--sys-green);"></i>
-                        <div>Tabla actual a Excel (.xlsx)<small>Respeta filtros y ediciones</small></div>
-                    </button>
-                    <button class="export-item" onclick="App.exportTableCsv()">
-                        <i class="fa-solid fa-file-csv" style="color:var(--accent);"></i>
-                        <div>Tabla actual a CSV (.csv)<small>UTF-8 con tildes para Excel</small></div>
-                    </button>
-                    <button class="export-item" onclick="App.exportTableJson()">
-                        <i class="fa-solid fa-code" style="color:var(--text-muted);"></i>
-                        <div>Tabla actual a JSON (.json)<small>Respaldo estructurado</small></div>
-                    </button>
-                    <div class="export-sep"></div>
-                    <button class="export-item" id="exp-sql" onclick="App.exportSqlPatch()">
-                        <i class="fa-solid fa-file-code" style="color:var(--sys-yellow);"></i>
-                        <div>Exportar cambios SQL (.sql)<small id="exp-sql-sub">0 cambios pendientes</small></div>
-                    </button>
-                </div>
+                <input type="file" id="file-fdb" accept=".fdb,.gdb">
             </div>
+
+            <button class="btn btn-danger" id="btn-reset-all" onclick="App.clearFile()" disabled title="Cerrar archivo actual">
+                <i class="fa-solid fa-trash-can"></i> Cerrar
+            </button>
         </div>
     </header>
 
-    <!-- LAYOUT -->
-    <div class="app-layout">
-        <aside class="sidebar hidden" id="sidebar"></aside>
+    <!-- TABS -->
+    <div class="tabs-container">
+        <div class="tabs-left">
+            <button class="tab-btn active" id="btn-tab-prod" onclick="App.switchTab('prod')">
+                <i class="fa-solid fa-boxes-stacked"></i> Productos (Vista Trabajo)
+                <span class="tab-badge" id="badge-prod" style="display:none;">0</span>
+            </button>
+            <button class="tab-btn" id="btn-tab-raw" onclick="App.switchTab('raw')">
+                <i class="fa-solid fa-table"></i> Explorador Completo FDB
+                <span class="tab-badge" id="badge-tables" style="display:none;">0</span>
+            </button>
+        </div>
+        <div class="edits-pill" id="edits-pill">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span id="edits-pill-txt">0 cambios sin exportar</span>
+            <button class="btn btn-sm btn-outline" style="height:22px; padding:0 7px;" onclick="App.discardEdits()">Deshacer</button>
+        </div>
+    </div>
 
-        <main class="main-area" id="main-area">
-            <!-- Pantalla inicial -->
-            <div class="welcome-wrap" id="welcome-view">
-                <div class="welcome-card" id="dz-welcome" onclick="document.getElementById('file-fdb').click()">
-                    <i class="fa-solid fa-database big-ico"></i>
-                    <h2>Sube tu archivo <code style="color:var(--accent);">pdvdata.fdb</code></h2>
-                    <p>Lee, ordena, filtra, comprende la estructura y edita tablas de bases de datos <strong>Firebird ODS 10</strong> directamente en tu navegador, sin subir datos a ningún servidor.</p>
-                    <div class="welcome-pills">
-                        <span class="welcome-pill"><i class="fa-solid fa-shield-halved"></i> Recuperación MVCC</span>
-                        <span class="welcome-pill"><i class="fa-solid fa-pen-to-square"></i> Edición en línea</span>
-                        <span class="welcome-pill"><i class="fa-solid fa-file-excel"></i> Salida compatible Hub</span>
-                        <span class="welcome-pill"><i class="fa-solid fa-terminal"></i> Parche SQL seguro</span>
-                    </div>
+    <!-- BARRA DE DIAGNÓSTICO -->
+    <div class="diag-bar" id="diag-bar">
+        <div class="diag-chips" id="diag-chips"></div>
+        <div style="font-size:10.5px; color:var(--text-muted); font-weight:700;">
+            <i class="fa-solid fa-shield-halved" style="color:var(--accent);"></i> Lectura 100 % local en tu navegador
+        </div>
+    </div>
+
+    <!-- PANTALLA INICIAL (ANTES DE CARGAR .FDB) -->
+    <div class="hero-empty" id="hero-empty">
+        <div class="hero-card" id="dz-hero" onclick="document.getElementById('file-fdb').click()">
+            <i class="fa-solid fa-database"></i>
+            <h2>Arrastra tu archivo <code>pdvdata.fdb</code> aquí</h2>
+            <p>
+                Decodifica la base Firebird 1.5 (ODS 10) directamente en tu navegador, une automáticamente
+                <b>PRODUCTOS</b> con <b>DEPARTAMENTOS</b> y reconstruye el <b>último stock real</b> desde
+                <b>HISTORIAL_INVENTARIO</b>.
+            </p>
+            <p class="hint"><i class="fa-solid fa-hand-pointer"></i> Haz clic para seleccionar o suelta el archivo .fdb</p>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         TAB 1: PRODUCTOS (VISTA DE TRABAJO, EDICIÓN Y EXPORTACIÓN)
+         ========================================================= -->
+    <div id="tab-prod" class="tab-content" style="display:none;">
+        <div class="app-layout">
+            <aside class="sidebar">
+                <div class="field-group">
+                    <label>Buscador (Código / Desc / Depto / Ubic.)</label>
+                    <input type="text" id="prod-search" class="pl-input" placeholder="Ej: puzzle, lego, 6923..." oninput="ProdView.applyFilters()">
                 </div>
-            </div>
 
-            <!-- Vista Resumen -->
-            <div class="summary-scroll hidden" id="summary-view"></div>
-
-            <!-- Vista Tabla -->
-            <div class="hidden" id="table-view" style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
-                <div class="view-header">
-                    <div class="view-title-block">
-                        <h2 id="tv-title">-</h2>
-                        <p id="tv-desc">-</p>
-                    </div>
-                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                        <div class="subtabs">
-                            <button class="subtab-btn active" id="subtab-data" onclick="App.switchSubtab('data')">
-                                <i class="fa-solid fa-table"></i> Datos y Edición
-                            </button>
-                            <button class="subtab-btn" id="subtab-schema" onclick="App.switchSubtab('schema')">
-                                <i class="fa-solid fa-diagram-project"></i> Estructura y Columnas
-                            </button>
-                        </div>
-                        <button class="btn btn-primary" id="btn-add-row" onclick="App.openNewRowModal()">
-                            <i class="fa-solid fa-plus"></i> Nuevo registro
-                        </button>
-                    </div>
+                <div class="field-group">
+                    <label>Departamento</label>
+                    <select id="prod-dept" class="pl-select" onchange="ProdView.applyFilters()">
+                        <option value="__ALL__">Todos los departamentos</option>
+                    </select>
                 </div>
 
-                <!-- Subtab Datos -->
-                <div id="pane-data" style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
-                    <div class="filter-bar" id="filter-bar"></div>
-                    <div class="table-kpis" id="table-kpis"></div>
-                    <div class="table-wrap">
-                        <table class="data-grid" id="data-table">
-                            <thead id="data-thead"></thead>
-                            <tbody id="data-tbody"></tbody>
-                        </table>
-                    </div>
-                    <div class="pagination">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <button class="btn btn-outline btn-sm" id="btn-prev" onclick="App.changePage(-1)"><i class="fa-solid fa-chevron-left"></i> Anterior</button>
-                            <span class="page-info" id="page-info">Página 1 de 1</span>
-                            <button class="btn btn-outline btn-sm" id="btn-next" onclick="App.changePage(1)">Siguiente <i class="fa-solid fa-chevron-right"></i></button>
+                <div class="field-group">
+                    <label>Estado de Stock Real</label>
+                    <select id="prod-stock-filter" class="pl-select" onchange="ProdView.applyFilters()">
+                        <option value="all">Todos los productos</option>
+                        <option value="pos">Con Stock (&gt; 0)</option>
+                        <option value="zero">En cero (= 0)</option>
+                        <option value="neg">Negativo (&lt; 0)</option>
+                        <option value="edited">Solo editados / nuevos</option>
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label>Tipo de Venta</label>
+                    <select id="prod-tventa" class="pl-select" onchange="ProdView.applyFilters()">
+                        <option value="all">Todos (U / D)</option>
+                        <option value="U">Unitario (U)</option>
+                        <option value="D">Decimal (D)</option>
+                    </select>
+                </div>
+
+                <label class="toggle-wrap" onclick="document.getElementById('prod-use-hist').click()">
+                    <span>Usar Stock de Historial</span>
+                    <input type="checkbox" id="prod-use-hist" class="ios-switch" checked onclick="event.stopPropagation()" onchange="ProdView.applyFilters()">
+                </label>
+
+                <button class="btn btn-outline" onclick="ProdView.openAddModal()">
+                    <i class="fa-solid fa-plus"></i> Agregar Producto
+                </button>
+
+                <hr>
+
+                <div class="export-box">
+                    <h4><i class="fa-solid fa-file-excel"></i> Exportar para index.html</h4>
+                    <div class="export-row">
+                        <div class="field-group" style="gap:2px;">
+                            <label style="font-size:9px;">Cód. Almacén</label>
+                            <input type="text" id="exp-almacen" class="pl-input" style="height:28px; font-size:11px;" value="PLANETA">
                         </div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span class="page-info" id="edits-summary"></span>
-                            <button class="btn btn-danger btn-sm hidden" id="btn-revert-table" onclick="App.revertCurrentTable()">
-                                <i class="fa-solid fa-rotate-left"></i> Revertir tabla
-                            </button>
-                            <select id="page-size" class="pl-select" style="width:auto; height:26px; font-size:11px;" onchange="App.setPageSize(this.value)">
-                                <option value="50" selected>50 / pág</option>
-                                <option value="100">100 / pág</option>
-                                <option value="200">200 / pág</option>
+                        <div class="field-group" style="gap:2px;">
+                            <label style="font-size:9px;">Cód. Ubicación</label>
+                            <select id="exp-ubi-mode" class="pl-select" style="height:28px; font-size:11px;">
+                                <option value="ubic_or_dept">Ubic. o Depto.</option>
+                                <option value="dept">Departamento</option>
+                                <option value="ubic_only">Solo Ubicación</option>
                             </select>
                         </div>
                     </div>
+                    <button class="btn btn-primary" onclick="ProdView.exportHubExcel()">
+                        <i class="fa-solid fa-download"></i> Excel Hub Etiquetas (.xlsx)
+                    </button>
+                    <div class="export-row">
+                        <button class="btn btn-outline btn-sm" onclick="ProdView.exportCsv()"><i class="fa-solid fa-file-csv"></i> CSV</button>
+                        <button class="btn btn-outline btn-sm" onclick="ProdView.exportJson()"><i class="fa-solid fa-code"></i> JSON</button>
+                    </div>
+                    <button class="btn btn-dark btn-sm" onclick="ProdView.exportSql()" title="Descarga UPDATE / INSERT / DELETE para aplicar en Firebird">
+                        <i class="fa-solid fa-database"></i> SQL Firebird (cambios)
+                    </button>
+                </div>
+            </aside>
+
+            <main class="main-area">
+                <div class="metrics-bar">
+                    <div class="metrics-left">
+                        <span>Mostrando: <span class="tag" id="prod-m-count">0</span></span>
+                        <span>Con Stock &gt; 0: <span class="tag" id="prod-m-pos">0</span></span>
+                        <span>Unidades: <span class="tag" id="prod-m-units">0</span></span>
+                        <span>Valor Venta: <span class="tag" id="prod-m-val">$0</span></span>
+                    </div>
+                    <div class="metrics-right">
+                        <span style="font-size:11px; color:var(--text-muted); font-weight:700;">Filas/pág:</span>
+                        <select id="prod-page-size" class="pl-select" style="width:72px; height:28px; font-size:11px;" onchange="ProdView.changePageSize(this.value)">
+                            <option value="50" selected>50</option>
+                            <option value="100">100</option>
+                            <option value="200">200</option>
+                        </select>
+                    </div>
                 </div>
 
-                <!-- Subtab Estructura -->
-                <div id="pane-schema" class="hidden" style="flex:1; overflow-y:auto; padding:16px 20px;"></div>
-            </div>
-        </main>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th onclick="ProdView.sortBy('codigo')">Código <i class="fa-solid fa-sort"></i></th>
+                                <th onclick="ProdView.sortBy('descripcion')">Descripción <i class="fa-solid fa-sort"></i></th>
+                                <th onclick="ProdView.sortBy('dept')">Departamento <i class="fa-solid fa-sort"></i></th>
+                                <th onclick="ProdView.sortBy('ubicacion')">Ubicación <i class="fa-solid fa-sort"></i></th>
+                                <th class="ctr" onclick="ProdView.sortBy('tventa')">Tipo <i class="fa-solid fa-sort"></i></th>
+                                <th class="num" onclick="ProdView.sortBy('pcosto')">Costo <i class="fa-solid fa-sort"></i></th>
+                                <th class="num" onclick="ProdView.sortBy('pventa')">P. Venta <i class="fa-solid fa-sort"></i></th>
+                                <th class="num" onclick="ProdView.sortBy('mayoreo')">Mayoreo <i class="fa-solid fa-sort"></i></th>
+                                <th class="num" onclick="ProdView.sortBy('margen')">Margen <i class="fa-solid fa-sort"></i></th>
+                                <th class="num" onclick="ProdView.sortBy('stockActive')">Stock <i class="fa-solid fa-sort"></i></th>
+                                <th class="num" onclick="ProdView.sortBy('dinvminimo')">Mín. <i class="fa-solid fa-sort"></i></th>
+                                <th onclick="ProdView.sortBy('lastMoveDate')">Últ. Mov. <i class="fa-solid fa-sort"></i></th>
+                                <th class="ctr no-sort" style="width:76px;">Acc.</th>
+                            </tr>
+                        </thead>
+                        <tbody id="prod-tbody"></tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    <button class="btn btn-outline btn-sm" id="prod-prev" onclick="ProdView.changePage(-1)">Anterior</button>
+                    <span class="page-info" id="prod-page-info">Página 1 de 1</span>
+                    <button class="btn btn-outline btn-sm" id="prod-next" onclick="ProdView.changePage(1)">Siguiente</button>
+                </div>
+            </main>
+        </div>
     </div>
 
-    <!-- MODAL EDICIÓN DE FILA -->
-    <div class="modal-backdrop" id="row-modal">
-        <div class="modal">
+    <!-- =========================================================
+         TAB 2: EXPLORADOR COMPLETO DE TABLAS DEL .FDB
+         ========================================================= -->
+    <div id="tab-raw" class="tab-content" style="display:none;">
+        <div class="app-layout">
+            <aside class="sidebar">
+                <label class="toggle-wrap" onclick="document.getElementById('raw-include-chain').click()" title="Muestra versiones anteriores/eliminadas guardadas en rhd_chain (ej. tickets y clientes borrados en tx 1567771)">
+                    <span>Incluir eliminados (rhd_chain)</span>
+                    <input type="checkbox" id="raw-include-chain" class="ios-switch" onclick="event.stopPropagation()" onchange="App.reparseWithChain(this.checked)">
+                </label>
+
+                <label class="toggle-wrap" onclick="document.getElementById('raw-mask-pass').click()" title="Oculta columnas sensibles como CLAVE en la tabla USUARIOS">
+                    <span>Ocultar claves</span>
+                    <input type="checkbox" id="raw-mask-pass" class="ios-switch" checked onclick="event.stopPropagation()" onchange="RawView.render()">
+                </label>
+
+                <div class="field-group">
+                    <label>Tablas del archivo FDB</label>
+                    <div class="table-list" id="raw-table-list"></div>
+                </div>
+            </aside>
+
+            <main class="main-area">
+                <div class="metrics-bar">
+                    <div class="metrics-left">
+                        <span style="font-weight:800; color:var(--accent);" id="raw-table-title">-</span>
+                        <span>Filas: <span class="tag" id="raw-row-count">0</span></span>
+                        <input type="text" id="raw-search" class="pl-input" style="width:240px; height:28px; font-size:11.5px;" placeholder="Buscar en cualquier columna..." oninput="RawView.applyFilters()">
+                    </div>
+                    <div class="metrics-right">
+                        <button class="btn btn-outline btn-sm" onclick="RawView.exportCurrentExcel()"><i class="fa-solid fa-file-excel"></i> XLSX</button>
+                        <button class="btn btn-outline btn-sm" onclick="RawView.exportCurrentCsv()"><i class="fa-solid fa-file-csv"></i> CSV</button>
+                        <button class="btn btn-outline btn-sm" onclick="RawView.exportCurrentJson()"><i class="fa-solid fa-code"></i> JSON</button>
+                        <button class="btn btn-dark btn-sm" onclick="RawView.exportCurrentSql()"><i class="fa-solid fa-database"></i> SQL</button>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead id="raw-thead"></thead>
+                        <tbody id="raw-tbody"></tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    <button class="btn btn-outline btn-sm" id="raw-prev" onclick="RawView.changePage(-1)">Anterior</button>
+                    <span class="page-info" id="raw-page-info">Página 1 de 1</span>
+                    <button class="btn btn-outline btn-sm" id="raw-next" onclick="RawView.changePage(1)">Siguiente</button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL HISTORIAL DE INVENTARIO -->
+    <div class="modal-backdrop" id="modal-hist" onclick="if(event.target===this) Modal.close('modal-hist')">
+        <div class="modal-card">
             <div class="modal-head">
-                <h3 id="row-modal-title">Editar registro</h3>
-                <button class="ico-btn" onclick="App.closeModal('row-modal')"><i class="fa-solid fa-xmark"></i></button>
+                <h3 id="modal-hist-title">Historial de Movimientos</h3>
+                <button class="icon-btn danger" onclick="Modal.close('modal-hist')"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="modal-body" id="row-modal-body"></div>
+            <div class="modal-body">
+                <div id="modal-hist-summary" style="margin-bottom:10px; font-size:12px; color:var(--text-muted);"></div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha / Hora</th>
+                            <th class="ctr">Tipo</th>
+                            <th class="num">Había</th>
+                            <th class="num">Cant.</th>
+                            <th class="num">Result.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modal-hist-tbody"></tbody>
+                </table>
+            </div>
             <div class="modal-foot">
-                <button class="btn btn-soft" onclick="App.closeModal('row-modal')">Cancelar</button>
-                <button class="btn btn-primary" onclick="App.saveRowModal()"><i class="fa-solid fa-check"></i> Aplicar cambio</button>
+                <button class="btn btn-primary btn-sm" onclick="Modal.close('modal-hist')">Cerrar</button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL EXPORTAR PARA HUB LOGÍSTICO -->
-    <div class="modal-backdrop" id="hub-modal">
-        <div class="modal" style="max-width:480px;">
+    <!-- MODAL AGREGAR PRODUCTO -->
+    <div class="modal-backdrop" id="modal-add" onclick="if(event.target===this) Modal.close('modal-add')">
+        <div class="modal-card" style="max-width: 540px;">
             <div class="modal-head">
-                <h3>Exportar Excel para Hub Logístico</h3>
-                <button class="ico-btn" onclick="App.closeModal('hub-modal')"><i class="fa-solid fa-xmark"></i></button>
+                <h3>Agregar Nuevo Producto</h3>
+                <button class="icon-btn danger" onclick="Modal.close('modal-add')"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="modal-body" style="grid-template-columns:1fr;">
-                <p style="font-size:12.5px; color:var(--text-muted); line-height:1.45;">
-                    Genera un archivo <code>.xlsx</code> desde la tabla <strong>PRODUCTOS</strong> con las columnas exactas que lee tu <code>index.html</code> (<code>Cod. almacén</code>, <code>Cód. ubicación</code>, <code>Nº producto</code>, <code>Descripción producto</code>, <code>ItemDescription</code> y <code>Cantidad</code>).
-                </p>
-                <div class="form-field">
-                    <label>Nombre de Bodega (Cod. almacén)</label>
-                    <input type="text" id="hub-bodega" class="pl-input" value="TIENDA">
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="field-group">
+                        <label>Código SKU *</label>
+                        <input type="text" id="add-cod" class="pl-input" placeholder="Ej: 7801234567890">
+                    </div>
+                    <div class="field-group">
+                        <label>Tipo de Venta</label>
+                        <select id="add-tventa" class="pl-select">
+                            <option value="U">Unitario (U)</option>
+                            <option value="D">Decimal (D)</option>
+                        </select>
+                    </div>
+                    <div class="field-group full">
+                        <label>Descripción *</label>
+                        <input type="text" id="add-desc" class="pl-input" placeholder="Nombre del producto">
+                    </div>
+                    <div class="field-group">
+                        <label>Departamento</label>
+                        <select id="add-dept" class="pl-select"></select>
+                    </div>
+                    <div class="field-group">
+                        <label>Ubicación (opcional)</label>
+                        <input type="text" id="add-ubic" class="pl-input" placeholder="Ej: PAS-A01">
+                    </div>
+                    <div class="field-group">
+                        <label>Precio Costo</label>
+                        <input type="number" step="0.01" id="add-pcosto" class="pl-input" value="0">
+                    </div>
+                    <div class="field-group">
+                        <label>Precio Venta</label>
+                        <input type="number" step="0.01" id="add-pventa" class="pl-input" value="0">
+                    </div>
+                    <div class="field-group">
+                        <label>Mayoreo</label>
+                        <input type="number" step="0.01" id="add-mayoreo" class="pl-input" value="0">
+                    </div>
+                    <div class="field-group">
+                        <label>Stock Inicial</label>
+                        <input type="number" step="1" id="add-stock" class="pl-input" value="0">
+                    </div>
                 </div>
-                <div class="form-field">
-                    <label>Ubicación por defecto (si no aplica)</label>
-                    <input type="text" id="hub-ubi" class="pl-input" value="SALA" placeholder="Ej: SALA o dejar vacío">
-                </div>
-                <label class="sidebar-toggle" style="margin-top:2px;">
-                    <span>Usar <strong>STOCK_PREVIO_MVCC</strong> si DINVENTARIO es -1</span>
-                    <input type="checkbox" id="hub-use-prev" checked>
-                </label>
-                <label class="sidebar-toggle" style="margin-top:0;">
-                    <span>Omitir productos con cantidad final en 0</span>
-                    <input type="checkbox" id="hub-hide-zero">
-                </label>
             </div>
             <div class="modal-foot">
-                <button class="btn btn-soft" onclick="App.closeModal('hub-modal')">Cancelar</button>
-                <button class="btn btn-primary" onclick="App.confirmHubExport()"><i class="fa-solid fa-file-excel"></i> Descargar .xlsx</button>
+                <button class="btn btn-outline btn-sm" onclick="Modal.close('modal-add')">Cancelar</button>
+                <button class="btn btn-primary btn-sm" onclick="ProdView.confirmAdd()">Agregar</button>
             </div>
         </div>
     </div>
 
     <!-- TOAST -->
-    <div class="toast" id="toast"><i class="fa-solid fa-circle-check" style="color:var(--sys-green);"></i><span id="toast-txt"></span></div>
+    <div id="toast-notif" class="toast-notif">
+        <i class="fa-solid fa-circle-check" style="color:var(--sys-green);"></i>
+        <span id="toast-text"></span>
+    </div>
 
     <script>
         /* ==============================================================
-           DICCIONARIO DE DOMINIO (eleventa / Abarrotes Punto de Venta)
+           1. TEMA, UTILIDADES Y MODAL
            ============================================================== */
-        const TABLE_META = {
-            PRODUCTOS: { group: 'cat', label: 'Catálogo de productos, precios, costo, departamento e inventario actual.', icon: 'fa-box-open' },
-            DEPARTAMENTOS: { group: 'cat', label: 'Categorías o familias activas asociadas a PRODUCTOS.DEPT.', icon: 'fa-folder-tree' },
-            HISTORIAL_INVENTARIO: { group: 'cat', label: 'Kardex histórico de entradas (e), salidas (s), ajustes (a) y devoluciones (d).', icon: 'fa-clock-rotate-left' },
-            PRODUCTOS_BASE: { group: 'cat', label: 'Catálogo base interno del sistema (viene ofuscado por el proveedor del POS).', icon: 'fa-book' },
-            DEPTS: { group: 'cat', label: 'Tabla legada de departamentos (viene ofuscada por el proveedor del POS).', icon: 'fa-tags' },
-            MEDIDAS: { group: 'cat', label: 'Unidades de medida personalizadas.', icon: 'fa-ruler' },
-            PROV: { group: 'cat', label: 'Proveedores registrados (tabla legada).', icon: 'fa-truck' },
-            PROMOCIONES_POR_CANTIDAD: { group: 'cat', label: 'Reglas de precios promocionales por volumen.', icon: 'fa-percent' },
-
-            VENTATICKETS: { group: 'sales', label: 'Cabeceras de ventas/tickets (totales, folio, caja, pago y estado).', icon: 'fa-receipt' },
-            VENTATICKETS_ARTICULOS: { group: 'sales', label: 'Detalle línea por línea de productos vendidos en cada ticket.', icon: 'fa-list-check' },
-            OPERACIONES: { group: 'sales', label: 'Turnos y cortes de caja diarios (ventas, salidas, entradas, efectivo/tarjeta).', icon: 'fa-cash-register' },
-            MOVIMIENTOS: { group: 'sales', label: 'Entradas, salidas y pagos registrados en caja.', icon: 'fa-right-left' },
-            CLIENTES: { group: 'sales', label: 'Clientes con cuenta corriente / crédito.', icon: 'fa-users' },
-            ABONOS: { group: 'sales', label: 'Pagos o abonos realizados a cuentas de clientes.', icon: 'fa-hand-holding-dollar' },
-            VENTAS: { group: 'sales', label: 'Tabla legada de ventas.', icon: 'fa-chart-line' },
-            VENTAS_SEMANALES: { group: 'sales', label: 'Vista SQL de ventas agrupadas por semana.', icon: 'fa-calendar-week' },
-
-            CAJAS: { group: 'sys', label: 'Equipos/cajas conectadas, IP y último ingreso.', icon: 'fa-desktop' },
-            USUARIOS: { group: 'sys', label: 'Usuarios y permisos del POS (la columna CLAVE se enmascara por seguridad).', icon: 'fa-user-shield' },
-            CONFIGURACION: { group: 'sys', label: 'Parámetros globales y por caja (ganancia, impuestos, versión).', icon: 'fa-sliders' },
-            FACTURACION_CLIENTES: { group: 'sys', label: 'Datos fiscales de clientes para facturación.', icon: 'fa-file-invoice' },
-            FACTURAS: { group: 'sys', label: 'Documentos tributarios/facturas emitidas.', icon: 'fa-file-invoice-dollar' },
-            FACTURACION_EMISORES: { group: 'sys', label: 'Emisores fiscales configurados.', icon: 'fa-building' },
-            FACTURACION_FOLIOS: { group: 'sys', label: 'Rangos de folios autorizados.', icon: 'fa-hashtag' },
-            FACTURACION_CERTIFICADOS: { group: 'sys', label: 'Certificados digitales de facturación.', icon: 'fa-certificate' },
-            FACTURACION_INFORMES: { group: 'sys', label: 'Informes fiscales mensuales generados.', icon: 'fa-file-lines' },
-            IMPUESTOS: { group: 'sys', label: 'Tasas de impuesto configuradas.', icon: 'fa-scale-balanced' },
-            HISTORIAL_USUARIOS: { group: 'sys', label: 'Auditoría de eventos de usuario.', icon: 'fa-user-clock' },
-            SCHEMA_INFO: { group: 'sys', label: 'Versión interna del esquema de la base de datos.', icon: 'fa-circle-info' }
+        const ThemeManager = {
+            storageKey: 'hub_logistico_theme',
+            validThemes: [
+                'pastel-blue', 'pastel-green', 'peach-graphite',
+                'arctic-glass', 'blueprint-industrial', 'matte-ceramic', 'living-solstice', 'matcha-washi',
+                'obsidian-amber', 'plum-rosegold', 'indigo-coral',
+                'aurora-boreal', 'carbon-lime', 'cyber-holo', 'logistics-radar', 'volcano-embers'
+            ],
+            setTheme(t) {
+                const chosen = this.validThemes.includes(t) ? t : 'pastel-blue';
+                document.body.setAttribute('data-theme', chosen);
+                const sel = document.getElementById('theme-selector');
+                if (sel) sel.value = chosen;
+                try { localStorage.setItem(this.storageKey, chosen); } catch (e) {}
+            },
+            restore() {
+                try {
+                    const saved = localStorage.getItem(this.storageKey);
+                    this.setTheme(saved && this.validThemes.includes(saved) ? saved : 'pastel-blue');
+                } catch (e) {}
+            }
         };
 
-        const COL_HINTS = {
-            CODIGO: 'Código de barras o SKU único del producto.',
-            DESCRIPCION: 'Nombre comercial del producto.',
-            TVENTA: 'Tipo de venta: U = Unitario, D = Decimal (granel), R = Renta.',
-            PCOSTO: 'Precio de costo unitario.',
-            PVENTA: 'Precio de venta público unitario.',
-            MAYOREO: 'Precio al por mayor.',
-            DEPT: 'ID del departamento (vinculado a DEPARTAMENTOS.ID).',
-            PROVID: 'ID de proveedor (0 si no tiene asignado).',
-            UMEDIDA: 'ID interno de unidad de medida.',
-            IPRIORIDAD: 'Prioridad de ordenamiento en pantalla.',
-            DINVENTARIO: 'Stock actual (-1 indica inventario desactivado/reseteado).',
-            STOCK_PREVIO_MVCC: 'Stock real recuperado desde la versión anterior (MVCC) en este archivo.',
-            DINVMINIMO: 'Stock mínimo de alerta.',
-            DINVMAXIMO: 'Stock máximo objetivo.',
-            CHECADO_EN: 'Fecha de última revisión física de inventario.',
-            PORCENTAJE_GANANCIA: 'Margen de ganancia porcentual.',
-            COMPONENTES: 'Receta o componentes si es paquete/kit.',
-            IMPUESTOS: 'Impuestos asignados al producto.',
-            CUANDO_FUE: 'Fecha y hora exacta del movimiento.',
-            HABIA: 'Stock existente antes del movimiento.',
-            CANTIDAD: 'Cantidad movida, vendida o ingresada.',
-            TIPO: 'e = Entrada, s = Salida, a = Ajuste, d = Devolución, p = Pago.',
-            ESTA_CANCELADO: 't = Ticket cancelado, f = Vigente.',
-            ESTA_ABIERTO: 't = Abierto/pendiente, f = Cerrado.',
-            FORMA_PAGO: 'e = Efectivo, t = Tarjeta, c = Crédito, v = Vales.',
-            CLAVE: 'Contraseña del sistema (oculta por seguridad).',
-            PERMISOS: 'Lista de permisos separados por comas.'
+        const Util = {
+            toastTimer: null,
+            toast(msg, isError = false) {
+                const el = document.getElementById('toast-notif');
+                el.querySelector('i').className = isError ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-check';
+                el.querySelector('i').style.color = isError ? 'var(--sys-red)' : 'var(--sys-green)';
+                document.getElementById('toast-text').textContent = msg;
+                el.classList.add('show');
+                clearTimeout(this.toastTimer);
+                this.toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+            },
+            esc(s) {
+                return String(s === null || s === undefined ? '' : s)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            },
+            norm(s) {
+                return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            },
+            natCmp(a, b) {
+                return String(a === null || a === undefined ? '' : a)
+                    .localeCompare(String(b === null || b === undefined ? '' : b), undefined, { numeric: true, sensitivity: 'base' });
+            },
+            fmtNum(n) {
+                if (n === null || n === undefined || isNaN(n)) return '0';
+                return Number.isInteger(n) ? n.toLocaleString('es-CL') : Number(n.toFixed(2)).toLocaleString('es-CL');
+            },
+            fmtMoney(n) {
+                const v = Number(n) || 0;
+                return '$' + Math.round(v).toLocaleString('es-CL');
+            },
+            sqlLit(v) {
+                if (v === null || v === undefined || v === '') return 'NULL';
+                if (typeof v === 'number' && !isNaN(v)) return String(v);
+                return `'${String(v).replace(/'/g, "''")}'`;
+            },
+            downloadBlob(content, filename, mime) {
+                const blob = new Blob([content], { type: mime });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = filename;
+                document.body.appendChild(a); a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            },
+            copyText(txt) {
+                const ok = () => this.toast(`Copiado: ${txt}`);
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(txt).then(ok).catch(() => this.fallbackCopy(txt, ok));
+                } else {
+                    this.fallbackCopy(txt, ok);
+                }
+            },
+            fallbackCopy(txt, cb) {
+                const ta = document.createElement('textarea');
+                ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                document.execCommand('copy'); document.body.removeChild(ta);
+                if (cb) cb();
+            },
+            toCsv(headers, rows) {
+                const q = v => {
+                    const s = v === null || v === undefined ? '' : String(v);
+                    return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+                };
+                const lines = [headers.map(q).join(';')];
+                for (const r of rows) lines.push(r.map(q).join(';'));
+                return '\uFEFF' + lines.join('\r\n');
+            }
+        };
+
+        const Modal = {
+            open(id) { document.getElementById(id).classList.add('show'); },
+            close(id) { document.getElementById(id).classList.remove('show'); }
         };
 
         /* ==============================================================
-           MOTOR PARSER FIREBIRD ODS 10.x (100% CLIENT-SIDE EN JS)
+           2. MOTOR LECTOR FIREBIRD ODS 10 (100% EN JAVASCRIPT)
            ============================================================== */
-        class FirebirdODS10Parser {
-            constructor(arrayBuffer) {
-                this.buf = arrayBuffer;
-                this.bytes = new Uint8Array(arrayBuffer);
-                this.dv = new DataView(arrayBuffer);
-                this.decoder = new TextDecoder('windows-1252');
-                this.MJD_UTC = Date.UTC(1858, 10, 17);
-            }
-
-            parseMetadata() {
-                if (this.bytes.length < 1024) {
-                    throw new Error('El archivo es demasiado pequeño para ser una base Firebird.');
-                }
-                const pagType = this.dv.getUint8(0);
-                if (pagType !== 1) {
-                    throw new Error(`Página cabecera inválida (pag_type=${pagType}). ¿Es realmente un archivo .fdb Firebird?`);
-                }
-
-                this.pageSize = this.dv.getUint16(16, true);
-                const rawOds = this.dv.getUint16(18, true);
-                this.odsMajor = rawOds & 0x7FFF;
-                this.odsMinor = this.dv.getUint16(62, true);
-                this.pagesPtr = this.dv.getUint32(20, true);
-                this.nextPage = this.dv.getUint32(24, true);
-                this.oit = this.dv.getUint32(28, true);
-                this.oat = this.dv.getUint32(32, true);
-                this.nextTx = this.dv.getUint32(36, true);
-                this.totalPages = Math.floor(this.bytes.length / this.pageSize);
-                this.dpr = Math.floor((this.pageSize - 24) / 17);
-
-                if (this.pageSize < 1024 || this.pageSize > 32768 || (this.pageSize & (this.pageSize - 1)) !== 0) {
-                    throw new Error(`Tamaño de página inválido: ${this.pageSize}`);
-                }
-
-                // 1. Leer RDB$PAGES (rel 0)
-                this.relPtrPages = new Map();
-                this.tipPages = new Map();
-                const r0DataPages = this.getPointerPages(this.pagesPtr);
-                for (const p of r0DataPages) {
-                    const count = this.getDataPageCount(p);
-                    for (let l = 0; l < count; l++) {
-                        const r = this.readChainRecord(p, l);
-                        if (!r || (r.flags & (1 | 2 | 4 | 16)) || r.raw.length < 18) continue;
-                        const dv = new DataView(r.raw.buffer, r.raw.byteOffset, r.raw.byteLength);
-                        const pnum = dv.getInt32(4, true);
-                        const relId = dv.getUint16(8, true);
-                        const pseq = dv.getInt32(12, true);
-                        const ptype = dv.getUint16(16, true);
-                        if (ptype === 4) {
-                            if (!this.relPtrPages.has(relId)) this.relPtrPages.set(relId, []);
-                            this.relPtrPages.get(relId).push({ seq: pseq, page: pnum });
-                        } else if (ptype === 3) {
-                            this.tipPages.set(pseq, pnum);
-                        }
-                    }
-                }
-
-                // 2. Resolver páginas de datos por relación (manteniendo posiciones para BLOBs)
-                this.relDataPages = new Map();
-                for (const [relId, ptrs] of this.relPtrPages.entries()) {
-                    ptrs.sort((a, b) => a.seq - b.seq);
-                    const dpgs = [];
-                    for (const pt of ptrs) {
-                        const off = pt.page * this.pageSize;
-                        if (pt.page <= 0 || off + 32 > this.bytes.length || this.bytes[off] !== 4) continue;
-                        const cnt = this.dv.getUint16(off + 24, true);
-                        for (let i = 0; i < cnt; i++) {
-                            if (off + 32 + (i + 1) * 4 > this.bytes.length) break;
-                            dpgs.push(this.dv.getUint32(off + 32 + i * 4, true));
-                        }
-                    }
-                    this.relDataPages.set(relId, dpgs);
-                }
-
-                // 3. Cargar RDB$FORMATS (rel 8)
-                this.formats = new Map();
-                const fDpgs = this.relDataPages.get(8) || [];
-                for (const p of fDpgs) {
-                    const count = this.getDataPageCount(p);
-                    for (let l = 0; l < count; l++) {
-                        const r = this.readChainRecord(p, l);
-                        if (!r || (r.flags & (1 | 2 | 4 | 16)) || r.raw.length < 16) continue;
-                        const dv = new DataView(r.raw.buffer, r.raw.byteOffset, r.raw.byteLength);
-                        const rid = dv.getUint16(4, true);
-                        const rfmt = dv.getUint16(6, true);
-                        const bh = dv.getUint32(8, true);
-                        const bl = dv.getUint32(12, true);
-                        const blob = this.readBlobBytes(bh, bl);
-                        if (blob && blob.length % 12 === 0) {
-                            const bdv = new DataView(blob.buffer, blob.byteOffset, blob.byteLength);
-                            const descs = [];
-                            for (let i = 0; i < blob.length; i += 12) {
-                                descs.push({
-                                    dtype: bdv.getUint8(i),
-                                    scale: bdv.getInt8(i + 1),
-                                    length: bdv.getUint16(i + 2, true),
-                                    subType: bdv.getInt16(i + 4, true),
-                                    flags: bdv.getUint16(i + 6, true),
-                                    off: bdv.getUint32(i + 8, true)
-                                });
-                            }
-                            this.formats.set(`${rid}:${rfmt}`, descs);
-                        }
-                    }
-                }
-
-                // 4. Cargar RDB$RELATIONS (rel 6)
-                this.relations = new Map(); // name -> { id, sys, isView }
-                this.relById = new Map();
-                for (const p of (this.relDataPages.get(6) || [])) {
-                    const count = this.getDataPageCount(p);
-                    for (let l = 0; l < count; l++) {
-                        const r = this.readChainRecord(p, l);
-                        if (!r || (r.flags & (1 | 2 | 4 | 16))) continue;
-                        const descs = this.getFormat(6, r.fmt);
-                        if (!descs) continue;
-                        const v = this.decodeRowArray(r.raw, descs, false);
-                        const name = v[8];
-                        const id = v[3];
-                        if (!name || id === null || id === undefined) continue;
-                        const info = { name, id, sys: v[4] === 1, isView: v[0] !== null };
-                        this.relations.set(name, info);
-                        this.relById.set(id, info);
-                    }
-                }
-
-                // 5. Cargar RDB$RELATION_FIELDS (rel 5)
-                this.relFields = new Map(); // relName -> [{ fid, pos, name }]
-                for (const p of (this.relDataPages.get(5) || [])) {
-                    const count = this.getDataPageCount(p);
-                    for (let l = 0; l < count; l++) {
-                        const r = this.readChainRecord(p, l);
-                        if (!r || (r.flags & (1 | 2 | 4 | 16))) continue;
-                        const descs = this.getFormat(5, r.fmt);
-                        if (!descs) continue;
-                        const v = this.decodeRowArray(r.raw, descs, false);
-                        const fname = v[0], rname = v[1], pos = v[6], fid = v[9];
-                        if (!rname || !fname || fid === null || fid === undefined) continue;
-                        if (!this.relFields.has(rname)) this.relFields.set(rname, []);
-                        this.relFields.get(rname).push({ fid, pos: pos ?? fid, name: fname });
-                    }
-                }
-
-                // 6. Claves primarias vía RDB$RELATION_CONSTRAINTS y RDB$INDEX_SEGMENTS
-                this.primaryKeys = new Map();
-                const rcInfo = this.relations.get('RDB$RELATION_CONSTRAINTS');
-                const isegInfo = this.relations.get('RDB$INDEX_SEGMENTS');
-                if (rcInfo && isegInfo) {
-                    const pkIdxMap = new Map(); // indexName -> relName
-                    for (const p of (this.relDataPages.get(rcInfo.id) || [])) {
-                        const count = this.getDataPageCount(p);
-                        for (let l = 0; l < count; l++) {
-                            const r = this.readChainRecord(p, l);
-                            if (!r || (r.flags & (1 | 2 | 4 | 16))) continue;
-                            const descs = this.getFormat(rcInfo.id, r.fmt);
-                            if (!descs) continue;
-                            const v = this.decodeRowArray(r.raw, descs, false);
-                            if (v[1] === 'PRIMARY KEY' && v[5] && v[2]) {
-                                pkIdxMap.set(v[5], v[2]);
-                            }
-                        }
-                    }
-                    const pkCols = new Map();
-                    for (const p of (this.relDataPages.get(isegInfo.id) || [])) {
-                        const count = this.getDataPageCount(p);
-                        for (let l = 0; l < count; l++) {
-                            const r = this.readChainRecord(p, l);
-                            if (!r || (r.flags & (1 | 2 | 4 | 16))) continue;
-                            const descs = this.getFormat(isegInfo.id, r.fmt);
-                            if (!descs) continue;
-                            const v = this.decodeRowArray(r.raw, descs, false);
-                            const rname = pkIdxMap.get(v[0]);
-                            if (rname && v[1]) {
-                                if (!pkCols.has(rname)) pkCols.set(rname, []);
-                                pkCols.get(rname).push({ pos: v[2] ?? 0, name: v[1] });
-                            }
-                        }
-                    }
-                    for (const [rname, arr] of pkCols.entries()) {
-                        arr.sort((a, b) => a.pos - b.pos);
-                        this.primaryKeys.set(rname, arr.map(x => x.name));
-                    }
-                }
-
-                // 7. Conteo rápido (live / deleted_with_back / delta_back) por tabla
-                this.tableCounts = new Map();
-                this.lastTxHits = [];
-                for (const [name, info] of this.relations.entries()) {
-                    const stats = { live: 0, delWithBack: 0, deltaBack: 0, maxTx: 0 };
-                    const dpgs = this.relDataPages.get(info.id) || [];
-                    for (const p of dpgs) {
-                        if (p === 0) continue;
-                        const count = this.getDataPageCount(p);
-                        for (let l = 0; l < count; l++) {
-                            const sl = this.readRawSlot(p, l);
-                            if (!sl || sl.length < 13) continue;
-                            const sdv = new DataView(sl.buffer, sl.byteOffset, sl.byteLength);
-                            const tx = sdv.getUint32(0, true);
-                            const bp = sdv.getUint32(4, true);
-                            const fl = sdv.getUint16(10, true);
-                            if (fl & (4 | 16)) continue;
-                            if (tx > stats.maxTx) stats.maxTx = tx;
-                            if (fl & 1) {
-                                if (bp !== 0) stats.delWithBack++;
-                            } else if (!(fl & 2)) {
-                                stats.live++;
-                                if ((fl & 32) && bp !== 0) stats.deltaBack++;
-                            }
-                        }
-                    }
-                    this.tableCounts.set(name, stats);
-                    if (!info.sys && (stats.delWithBack > 0 || stats.deltaBack > 0) && stats.maxTx === this.nextTx) {
-                        this.lastTxHits.push({ name, ...stats });
-                    }
-                }
-
-                return {
-                    pageSize: this.pageSize,
-                    ods: `${this.odsMajor}.${this.odsMinor}`,
-                    totalPages: this.totalPages,
-                    byteSize: this.bytes.length,
-                    oit: this.oit,
-                    oat: this.oat,
-                    nextTx: this.nextTx,
-                    lastTxState: this.getTxState(this.nextTx),
-                    userTablesCount: [...this.relations.values()].filter(r => !r.sys).length,
-                    lastTxHits: this.lastTxHits
-                };
-            }
-
-            getTxState(txId) {
-                const txPerTip = (this.pageSize - 20) * 4;
-                const seq = Math.floor(txId / txPerTip);
-                const off = txId % txPerTip;
-                const tp = this.tipPages.get(seq);
-                if (!tp) return -1;
-                const base = tp * this.pageSize;
-                const idx = base + 20 + Math.floor(off / 4);
-                if (idx >= this.bytes.length) return -1;
-                return (this.bytes[idx] >> ((off % 4) * 2)) & 3;
-            }
-
-            getPointerPages(firstPpg) {
-                const pages = [];
-                const visited = new Set();
-                let ppg = firstPpg;
-                while (ppg !== 0 && !visited.has(ppg)) {
-                    visited.add(ppg);
-                    const off = ppg * this.pageSize;
-                    if (ppg <= 0 || off + 32 > this.bytes.length || this.bytes[off] !== 4) break;
-                    const nextPpg = this.dv.getUint32(off + 20, true);
-                    const count = this.dv.getUint16(off + 24, true);
-                    for (let i = 0; i < count; i++) {
-                        if (off + 32 + (i + 1) * 4 > this.bytes.length) break;
-                        const dp = this.dv.getUint32(off + 32 + i * 4, true);
-                        if (dp !== 0) pages.push(dp);
-                    }
-                    ppg = nextPpg;
-                }
-                return pages;
-            }
-
-            getDataPageCount(pageNum) {
-                const off = pageNum * this.pageSize;
-                if (pageNum <= 0 || off + 24 > this.bytes.length || this.bytes[off] !== 5) return 0;
-                return this.dv.getUint16(off + 22, true);
-            }
-
-            readRawSlot(pageNum, line) {
-                const base = pageNum * this.pageSize;
-                if (pageNum <= 0 || base + 24 > this.bytes.length || this.bytes[base] !== 5) return null;
-                const count = this.dv.getUint16(base + 22, true);
-                if (line >= count) return null;
-                const off = this.dv.getUint16(base + 24 + line * 4, true);
-                const len = this.dv.getUint16(base + 26 + line * 4, true);
-                if (off === 0 || len === 0 || off + len > this.pageSize) return null;
-                return this.bytes.subarray(base + off, base + off + len);
-            }
+        const FirebirdReader = {
+            MJD_EPOCH_MS: Date.UTC(1858, 10, 17),
+            decoder: new TextDecoder('windows-1252'),
 
             rleDecompress(buf) {
                 const out = [];
@@ -1141,28 +977,1289 @@
                     const c = buf[i++];
                     if (c === 0) continue;
                     if (c < 128) {
-                        const end = Math.min(n, i + c);
+                        const end = Math.min(i + c, n);
                         for (let j = i; j < end; j++) out.push(buf[j]);
                         i = end;
                     } else {
                         const run = 256 - c;
                         if (i < n) {
                             const val = buf[i++];
-                            for (let r = 0; r < run; r++) out.push(val);
+                            for (let j = 0; j < run; j++) out.push(val);
                         }
                     }
                 }
                 return new Uint8Array(out);
-            }
+            },
 
-            applyFbDiff(baseRec, diffRaw) {
-                const out = new Uint8Array(baseRec);
-                let i = 0, pos = 0;
-                const n = diffRaw.length;
-                const extra = [];
-                while (i < n) {
-                    const l = (diffRaw[i++] << 24) >> 24;
-                    if (l < 0) {
-                        pos += -l;
-                    } else if (l > 0) {
-                        for
+            parse(arrayBuffer, options = {}) {
+                const includeChain = !!options.includeChain;
+                const bytes = new Uint8Array(arrayBuffer);
+                const dv = new DataView(arrayBuffer);
+                if (bytes.length < 1024 || bytes[0] !== 1) {
+                    throw new Error('El archivo no tiene una cabecera válida de Firebird (.fdb).');
+                }
+
+                const pageSize = dv.getUint16(16, true);
+                const odsMajor = dv.getUint16(18, true) & 0x7FFF;
+                const pagesPtr = dv.getUint32(20, true);
+                const oit = dv.getUint32(28, true);
+                const oat = dv.getUint32(32, true);
+                const nextTx = dv.getUint32(36, true);
+                const odsMinor = dv.getUint16(62, true);
+
+                if (![4096, 8192, 16384, 32768].includes(pageSize)) {
+                    throw new Error(`Tamaño de página no soportado: ${pageSize} bytes.`);
+                }
+                if (odsMajor < 10 || odsMajor > 11) {
+                    throw new Error(`Versión ODS ${odsMajor}.${odsMinor} no soportada directamente (este lector está optimizado para ODS 10.x / Firebird 1.5).`);
+                }
+
+                const totalPages = Math.floor(bytes.length / pageSize);
+                const DPR = Math.floor((pageSize - 24) / 17);
+                const txPerTip = (pageSize - 20) * 4;
+
+                const pageOk = (p) => p > 0 && p < totalPages;
+                const getSlot = (p, line) => {
+                    if (!pageOk(p)) return null;
+                    const base = p * pageSize;
+                    if (bytes[base] !== 5) return null;
+                    const count = dv.getUint16(base + 22, true);
+                    if (line >= count) return null;
+                    const sPos = base + 24 + line * 4;
+                    const off = dv.getUint16(sPos, true);
+                    const len = dv.getUint16(sPos + 2, true);
+                    if (off === 0 || len < 13 || off + len > pageSize) return null;
+                    return { absOff: base + off, len };
+                };
+
+                const assemblePayload = (slot) => {
+                    const flags = dv.getUint16(slot.absOff + 10, true);
+                    if (flags & 8) {
+                        let fPage = dv.getUint32(slot.absOff + 16, true);
+                        let fLine = dv.getUint16(slot.absOff + 20, true);
+                        const chunks = [bytes.subarray(slot.absOff + 22, slot.absOff + slot.len)];
+                        let totalLen = chunks[0].length;
+                        let guard = 0;
+                        while (fPage !== 0 && guard < 250) {
+                            guard++;
+                            const fSlot = getSlot(fPage, fLine);
+                            if (!fSlot) break;
+                            const fFlags = dv.getUint16(fSlot.absOff + 10, true);
+                            if (fFlags & 8) {
+                                fPage = dv.getUint32(fSlot.absOff + 16, true);
+                                fLine = dv.getUint16(fSlot.absOff + 20, true);
+                                const ch = bytes.subarray(fSlot.absOff + 22, fSlot.absOff + fSlot.len);
+                                chunks.push(ch); totalLen += ch.length;
+                            } else {
+                                const ch = bytes.subarray(fSlot.absOff + 13, fSlot.absOff + fSlot.len);
+                                chunks.push(ch); totalLen += ch.length;
+                                break;
+                            }
+                        }
+                        const merged = new Uint8Array(totalLen);
+                        let pos = 0;
+                        for (const ch of chunks) { merged.set(ch, pos); pos += ch.length; }
+                        return this.rleDecompress(merged);
+                    }
+                    return this.rleDecompress(bytes.subarray(slot.absOff + 13, slot.absOff + slot.len));
+                };
+
+                const getPtrPages = (firstPpg) => {
+                    const pages = [];
+                    const visited = new Set();
+                    let ppg = firstPpg;
+                    while (ppg !== 0 && pageOk(ppg) && !visited.has(ppg)) {
+                        visited.add(ppg);
+                        const base = ppg * pageSize;
+                        if (bytes[base] !== 4) break;
+                        const nextPpg = dv.getUint32(base + 20, true);
+                        const count = dv.getUint16(base + 24, true);
+                        for (let i = 0; i < count; i++) {
+                            const dp = dv.getUint32(base + 32 + i * 4, true);
+                            if (dp !== 0) pages.push(dp);
+                        }
+                        ppg = nextPpg;
+                    }
+                    return pages;
+                };
+
+                const readRecords = (dpgs, allowChain = false) => {
+                    const out = [];
+                    for (const p of dpgs) {
+                        if (!pageOk(p)) continue;
+                        const base = p * pageSize;
+                        if (bytes[base] !== 5) continue;
+                        const count = dv.getUint16(base + 22, true);
+                        for (let line = 0; line < count; line++) {
+                            const slot = getSlot(p, line);
+                            if (!slot) continue;
+                            const tx = dv.getUint32(slot.absOff, true);
+                            const flags = dv.getUint16(slot.absOff + 10, true);
+                            const fmt = bytes[slot.absOff + 12];
+                            const skipMask = allowChain ? (1 | 4 | 16) : (1 | 2 | 4 | 16);
+                            if (flags & skipMask) continue;
+                            const raw = assemblePayload(slot);
+                            out.push({ fmt, flags, tx, isChain: (flags & 2) !== 0, raw });
+                        }
+                    }
+                    return out;
+                };
+
+                // 1. Leer RDB$PAGES (rel 0)
+                const relPtrPages = new Map();
+                const tipPages = new Map();
+                for (const rec of readRecords(getPtrPages(pagesPtr), false)) {
+                    if (rec.raw.length >= 18) {
+                        const rdv = new DataView(rec.raw.buffer, rec.raw.byteOffset, rec.raw.byteLength);
+                        const pnum = rdv.getInt32(4, true);
+                        const relid = rdv.getUint16(8, true);
+                        const pseq = rdv.getInt32(12, true);
+                        const ptype = rdv.getUint16(16, true);
+                        if (ptype === 4) {
+                            if (!relPtrPages.has(relid)) relPtrPages.set(relid, []);
+                            relPtrPages.get(relid).push({ seq: pseq, page: pnum });
+                        } else if (ptype === 3) {
+                            tipPages.set(pseq, pnum);
+                        }
+                    }
+                }
+
+                const getTxState = (txId) => {
+                    const seq = Math.floor(txId / txPerTip);
+                    const idx = txId % txPerTip;
+                    const p = tipPages.get(seq);
+                    if (p === undefined || !pageOk(p)) return 'UNKNOWN';
+                    const byteVal = bytes[p * pageSize + 20 + (idx >> 2)];
+                    const bits = (byteVal >> ((idx & 3) * 2)) & 3;
+                    return ['ACTIVE', 'LIMBO', 'DEAD', 'COMMITTED'][bits];
+                };
+
+                const relDpgs = new Map();
+                for (const [relid, ptrs] of relPtrPages.entries()) {
+                    ptrs.sort((a, b) => a.seq - b.seq);
+                    const dpgs = [];
+                    for (const pt of ptrs) {
+                        if (!pageOk(pt.page)) continue;
+                        const base = pt.page * pageSize;
+                        if (bytes[base] !== 4) continue;
+                        const count = dv.getUint16(base + 24, true);
+                        for (let i = 0; i < count; i++) {
+                            const dp = dv.getUint32(base + 32 + i * 4, true);
+                            if (dp !== 0) dpgs.push(dp);
+                        }
+                    }
+                    relDpgs.set(relid, dpgs);
+                }
+
+                const readBlob = (relId, bidLow) => {
+                    const dpgs = relDpgs.get(relId);
+                    if (!dpgs || !dpgs.length) return null;
+                    const dpgIdx = Math.floor(bidLow / DPR);
+                    const line = bidLow % DPR;
+                    if (dpgIdx >= dpgs.length) return null;
+                    const slot = getSlot(dpgs[dpgIdx], line);
+                    if (!slot || slot.len < 28) return null;
+                    const flags = dv.getUint16(slot.absOff + 10, true);
+                    if (!(flags & 16)) return null;
+                    const level = bytes[slot.absOff + 12];
+                    const totalLen = dv.getUint32(slot.absOff + 20, true);
+                    const out = new Uint8Array(totalLen);
+                    let wPos = 0;
+
+                    if (level === 0) {
+                        let pos = slot.absOff + 28;
+                        const end = slot.absOff + slot.len;
+                        while (pos + 2 <= end && wPos < totalLen) {
+                            const slen = dv.getUint16(pos, true); pos += 2;
+                            const copyLen = Math.min(slen, totalLen - wPos, end - pos);
+                            if (copyLen <= 0) break;
+                            out.set(bytes.subarray(pos, pos + copyLen), wPos);
+                            wPos += copyLen;
+                            pos += slen;
+                        }
+                        return out.subarray(0, wPos);
+                    } else if (level === 1) {
+                        const numPages = Math.floor((slot.len - 28) / 4);
+                        for (let i = 0; i < numPages && wPos < totalLen; i++) {
+                            const bp = dv.getUint32(slot.absOff + 28 + i * 4, true);
+                            if (!pageOk(bp)) continue;
+                            const bBase = bp * pageSize;
+                            if (bytes[bBase] !== 8) continue;
+                            const blpLen = dv.getUint16(bBase + 20, true);
+                            let pos = bBase + 24;
+                            const end = Math.min(bBase + pageSize, bBase + 24 + blpLen);
+                            while (pos + 2 <= end && wPos < totalLen) {
+                                const slen = dv.getUint16(pos, true); pos += 2;
+                                const copyLen = Math.min(slen, totalLen - wPos, end - pos);
+                                if (copyLen <= 0) break;
+                                out.set(bytes.subarray(pos, pos + copyLen), wPos);
+                                wPos += copyLen;
+                                pos += slen;
+                            }
+                        }
+                        return out.subarray(0, wPos);
+                    }
+                    return null;
+                };
+
+                // 2. Cargar RDB$FORMATS (rel 8)
+                const formats = new Map();
+                for (const rec of readRecords(relDpgs.get(8) || [], false)) {
+                    if (rec.raw.length < 16) continue;
+                    const rdv = new DataView(rec.raw.buffer, rec.raw.byteOffset, rec.raw.byteLength);
+                    const rid = rdv.getUint16(4, true);
+                    const rfmt = rdv.getUint16(6, true);
+                    const bl = rdv.getUint32(12, true);
+                    const blob = readBlob(8, bl);
+                    if (!blob || blob.length % 12 !== 0) continue;
+                    const bdv = new DataView(blob.buffer, blob.byteOffset, blob.byteLength);
+                    const descs = [];
+                    for (let i = 0; i < blob.length; i += 12) {
+                        descs.push({
+                            dtype: blob[i],
+                            scale: (blob[i + 1] << 24) >> 24,
+                            length: bdv.getUint16(i + 2, true),
+                            subType: bdv.getInt16(i + 4, true),
+                            dflags: bdv.getUint16(i + 6, true),
+                            offset: bdv.getUint32(i + 8, true)
+                        });
+                    }
+                    formats.set(`${rid}:${rfmt}`, descs);
+                }
+
+                const decodeField = (raw, rdv, fid, desc) => {
+                    if (!desc || desc.dtype === 0) return null;
+                    const byteI = fid >> 3;
+                    const bitI = fid & 7;
+                    if (byteI >= raw.length || (raw[byteI] & (1 << bitI))) return null;
+                    const off = desc.offset;
+                    const len = desc.length;
+                    if (off + len > raw.length) return null;
+                    switch (desc.dtype) {
+                        case 1: // CHAR
+                            return this.decoder.decode(raw.subarray(off, off + len)).replace(/[\s\0]+$/g, '');
+                        case 2: { // CSTRING
+                            let end = off;
+                            while (end < off + len && raw[end] !== 0) end++;
+                            return this.decoder.decode(raw.subarray(off, end));
+                        }
+                        case 3: { // VARCHAR
+                            const vlen = Math.min(rdv.getUint16(off, true), len - 2);
+                            return this.decoder.decode(raw.subarray(off + 2, off + 2 + vlen));
+                        }
+                        case 8: { // SHORT
+                            const v = rdv.getInt16(off, true);
+                            return desc.scale < 0 ? Number((v * Math.pow(10, desc.scale)).toFixed(-desc.scale)) : v;
+                        }
+                        case 9: { // LONG
+                            const v = rdv.getInt32(off, true);
+                            return desc.scale < 0 ? Number((v * Math.pow(10, desc.scale)).toFixed(-desc.scale)) : v;
+                        }
+                        case 10: // QUAD
+                        case 19: { // INT64
+                            let v;
+                            if (typeof rdv.getBigInt64 === 'function') {
+                                v = Number(rdv.getBigInt64(off, true));
+                            } else {
+                                v = rdv.getUint32(off, true) + rdv.getInt32(off + 4, true) * 4294967296;
+                            }
+                            return desc.scale < 0 ? Number((v * Math.pow(10, desc.scale)).toFixed(-desc.scale)) : v;
+                        }
+                        case 11: { // FLOAT
+                            const v = rdv.getFloat32(off, true);
+                            return Math.round(v * 10000) / 10000;
+                        }
+                        case 12: { // DOUBLE
+                            const v = rdv.getFloat64(off, true);
+                            return Math.round(v * 10000) / 10000;
+                        }
+                        case 14: { // SQL_DATE
+                            const days = rdv.getInt32(off, true);
+                            const dt = new Date(this.MJD_EPOCH_MS + days * 86400000);
+                            if (isNaN(dt.getTime())) return String(days);
+                            return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+                        }
+                        case 15: { // SQL_TIME
+                            const secs = Math.floor(rdv.getUint32(off, true) / 10000);
+                            return `${String(Math.floor(secs / 3600)).padStart(2, '0')}:${String(Math.floor((secs % 3600) / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+                        }
+                        case 16: { // TIMESTAMP
+                            const days = rdv.getInt32(off, true);
+                            const secs = Math.floor(rdv.getUint32(off + 4, true) / 10000);
+                            const dt = new Date(this.MJD_EPOCH_MS + days * 86400000 + secs * 1000);
+                            if (isNaN(dt.getTime())) return `${days}`;
+                            return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')} ${String(dt.getUTCHours()).padStart(2, '0')}:${String(dt.getUTCMinutes()).padStart(2, '0')}:${String(dt.getUTCSeconds()).padStart(2, '0')}`;
+                        }
+                        case 17: { // BLOB
+                            const bh = rdv.getUint32(off, true);
+                            const bl = rdv.getUint32(off + 4, true);
+                            return `<BLOB:${bh},${bl}>`;
+                        }
+                        default:
+                            return '';
+                    }
+                };
+
+                const isFullRecordForFormat = (raw, rdv, descs) => {
+                    for (let i = 0; i < descs.length; i++) {
+                        const d = descs[i];
+                        if (!d || d.dtype === 0) continue;
+                        const byteI = i >> 3;
+                        if (byteI >= raw.length) return false;
+                        if (raw[byteI] & (1 << (i & 7))) continue; // NULL
+                        if (d.dtype === 3) {
+                            if (d.offset + 2 > raw.length) return false;
+                            const vlen = rdv.getUint16(d.offset, true);
+                            if (vlen > d.length - 2 || d.offset + 2 + vlen > raw.length) return false;
+                        } else if (d.offset + d.length > raw.length) {
+                            return false;
+                        }
+                    }
+                    return true;
+                };
+
+                // 3. Cargar RDB$RELATIONS (rel 6)
+                const relNames = new Map();
+                for (const rec of readRecords(relDpgs.get(6) || [], false)) {
+                    if (rec.raw.length < 69) continue;
+                    const rdv = new DataView(rec.raw.buffer, rec.raw.byteOffset, rec.raw.byteLength);
+                    const rid = rdv.getUint16(28, true);
+                    const sysFlag = rdv.getUint16(30, true);
+                    const rname = this.decoder.decode(rec.raw.subarray(38, 69)).replace(/[\s\0]+$/g, '');
+                    if (rname) relNames.set(rid, { name: rname, sysFlag });
+                }
+
+                // 4. Cargar RDB$RELATION_FIELDS (rel 5)
+                const d5 = formats.get('5:1') || [];
+                const fdFname = d5[0] || { dtype: 1, scale: 0, length: 31, offset: 4 };
+                const fdRname = d5[1] || { dtype: 1, scale: 0, length: 31, offset: 35 };
+                const fdPos = d5[6] || { dtype: 8, scale: 0, length: 2, offset: 288 };
+                const fdFid = d5[9] || { dtype: 8, scale: 0, length: 2, offset: 302 };
+                const relFields = new Map();
+                for (const rec of readRecords(relDpgs.get(5) || [], false)) {
+                    const rdv = new DataView(rec.raw.buffer, rec.raw.byteOffset, rec.raw.byteLength);
+                    const fname = decodeField(rec.raw, rdv, 0, fdFname);
+                    const rname = decodeField(rec.raw, rdv, 1, fdRname);
+                    const pos = decodeField(rec.raw, rdv, 6, fdPos);
+                    const fid = decodeField(rec.raw, rdv, 9, fdFid);
+                    if (rname && fname && fid !== null) {
+                        if (!relFields.has(rname)) relFields.set(rname, []);
+                        relFields.get(rname).push({ fid, pos: pos !== null ? pos : fid, name: fname });
+                    }
+                }
+
+                // 5. Decodificar todas las tablas de usuario
+                const tables = {};
+                const metaTables = [];
+                const userRels = [...relNames.entries()]
+                    .filter(([rid, info]) => info.sysFlag === 0 && rid >= 128)
+                    .sort((a, b) => Util.natCmp(a[1].name, b[1].name));
+
+                for (const [rid, info] of userRels) {
+                    const dpgs = relDpgs.get(rid) || [];
+                    const fields = (relFields.get(info.name) || []).sort((a, b) => a.pos - b.pos);
+                    const cols = fields.map(f => f.name);
+                    const recs = dpgs.length ? readRecords(dpgs, includeChain) : [];
+                    const rows = [];
+                    let chainCount = 0;
+
+                    for (const rec of recs) {
+                        const descs = formats.get(`${rid}:${rec.fmt}`);
+                        if (!descs) continue;
+                        const rdv = new DataView(rec.raw.buffer, rec.raw.byteOffset, rec.raw.byteLength);
+                        // Filtrar fragmentos delta de 11 bytes cuando includeChain está activo
+                        if (rec.isChain && !isFullRecordForFormat(rec.raw, rdv, descs)) continue;
+                        if (rec.isChain) chainCount++;
+                        const obj = { __deletedFdb: rec.isChain, __tx: rec.tx };
+                        for (const f of fields) {
+                            obj[f.name] = f.fid < descs.length ? decodeField(rec.raw, rdv, f.fid, descs[f.fid]) : null;
+                        }
+                        rows.push(obj);
+                    }
+
+                    tables[info.name] = { relId: rid, cols, fields, rows, chainCount };
+                    metaTables.push({ name: info.name, relId: rid, count: rows.length, chainCount });
+                }
+
+                return {
+                    meta: {
+                        pageSize,
+                        totalPages,
+                        ods: `${odsMajor}.${odsMinor}`,
+                        oit,
+                        oat,
+                        nextTx,
+                        nextTxState: getTxState(nextTx),
+                        fileSize: bytes.length,
+                        formatsLoaded: formats.size,
+                        includeChain
+                    },
+                    tables,
+                    metaTables
+                };
+            }
+        };
+
+        /* ==============================================================
+           3. ESTADO GLOBAL Y GESTIÓN DE EDICIONES EN localStorage
+           ============================================================== */
+        const App = {
+            rawBuffer: null,
+            fileName: '',
+            fileSize: 0,
+            parsed: null,
+            editsKey: '',
+            edits: { prodUpdates: {}, prodAdded: [], prodDeleted: [] },
+
+            loadFile(file) {
+                if (!file) return;
+                document.getElementById('txt-fdb-status').textContent = 'Leyendo...';
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const buf = e.target.result;
+                        const includeChain = document.getElementById('raw-include-chain').checked;
+                        const parsed = FirebirdReader.parse(buf, { includeChain });
+                        this.rawBuffer = buf;
+                        this.fileName = file.name;
+                        this.fileSize = file.size;
+                        this.parsed = parsed;
+                        this.editsKey = `hub_fdb_edits::${file.name}::${file.size}`;
+                        this.loadEdits();
+                        this.onParsedReady();
+                        document.getElementById('txt-fdb-status').innerHTML = `<span style="color:var(--sys-green); font-weight:800;">Cargado (${parsed.metaTables.length} tablas)</span>`;
+                        document.getElementById('btn-reset-all').disabled = false;
+                        Util.toast(`Archivo ${file.name} decodificado (ODS ${parsed.meta.ods})`);
+                    } catch (err) {
+                        console.error(err);
+                        document.getElementById('txt-fdb-status').innerHTML = `<span style="color:var(--sys-red); font-weight:800;">Error al leer</span>`;
+                        Util.toast(err.message || 'Error leyendo el archivo .fdb', true);
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            },
+
+            reparseWithChain(checked) {
+                if (!this.rawBuffer) return;
+                try {
+                    const prevTable = RawView.activeTable;
+                    this.parsed = FirebirdReader.parse(this.rawBuffer, { includeChain: checked });
+                    this.renderDiag();
+                    RawView.buildTableList();
+                    if (prevTable && this.parsed.tables[prevTable]) {
+                        RawView.selectTable(prevTable);
+                    }
+                    Util.toast(checked ? 'Registros eliminados (rhd_chain) incluidos' : 'Solo registros activos confirmados');
+                } catch (err) {
+                    Util.toast(err.message, true);
+                }
+            },
+
+            loadEdits() {
+                this.edits = { prodUpdates: {}, prodAdded: [], prodDeleted: [] };
+                try {
+                    const saved = localStorage.getItem(this.editsKey);
+                    if (saved) {
+                        const obj = JSON.parse(saved);
+                        if (obj && typeof obj === 'object') {
+                            this.edits.prodUpdates = obj.prodUpdates || {};
+                            this.edits.prodAdded = Array.isArray(obj.prodAdded) ? obj.prodAdded : [];
+                            this.edits.prodDeleted = Array.isArray(obj.prodDeleted) ? obj.prodDeleted : [];
+                        }
+                    }
+                } catch (e) {}
+                this.updateEditsPill();
+            },
+
+            saveEdits() {
+                if (!this.editsKey) return;
+                try { localStorage.setItem(this.editsKey, JSON.stringify(this.edits)); } catch (e) {}
+                this.updateEditsPill();
+            },
+
+            discardEdits() {
+                if (!confirm('¿Deshacer todos los cambios guardados en memoria para este archivo?')) return;
+                this.edits = { prodUpdates: {}, prodAdded: [], prodDeleted: [] };
+                try { localStorage.removeItem(this.editsKey); } catch (e) {}
+                this.updateEditsPill();
+                ProdView.buildRows();
+                ProdView.applyFilters();
+                Util.toast('Cambios locales descartados');
+            },
+
+            updateEditsPill() {
+                const count = Object.keys(this.edits.prodUpdates).length + this.edits.prodAdded.length + this.edits.prodDeleted.length;
+                const pill = document.getElementById('edits-pill');
+                const txt = document.getElementById('edits-pill-txt');
+                if (count > 0) {
+                    pill.classList.add('show');
+                    txt.textContent = `${count} cambio(s) guardados`;
+                } else {
+                    pill.classList.remove('show');
+                }
+            },
+
+            onParsedReady() {
+                document.getElementById('hero-empty').style.display = 'none';
+                document.getElementById('diag-bar').classList.add('show');
+                this.renderDiag();
+                ProdView.init();
+                RawView.init();
+                const hasProds = this.parsed.tables.PRODUCTOS && this.parsed.tables.PRODUCTOS.rows.length > 0;
+                this.switchTab(hasProds ? 'prod' : 'raw');
+            },
+
+            renderDiag() {
+                const m = this.parsed.meta;
+                const prods = this.parsed.tables.PRODUCTOS?.rows || [];
+                const hist = this.parsed.tables.HISTORIAL_INVENTARIO?.rows || [];
+                const allNegOne = prods.length > 0 && prods.every(r => Number(r.DINVENTARIO) === -1);
+                const chips = [
+                    `<span class="chip chip-ok"><i class="fa-solid fa-file-code"></i> <b>${Util.esc(this.fileName)}</b> (${(m.fileSize / 1048576).toFixed(2)} MB)</span>`,
+                    `<span class="chip">ODS <b>${m.ods}</b> · Pág. ${m.pageSize / 1024} KB · ${m.totalPages} págs.</span>`,
+                    `<span class="chip">TX: <b>${m.nextTx}</b> (${m.nextTxState})</span>`,
+                    `<span class="chip">Productos: <b>${prods.length.toLocaleString('es-CL')}</b></span>`,
+                    `<span class="chip">Movs. Hist.: <b>${hist.length.toLocaleString('es-CL')}</b></span>`
+                ];
+                if (allNegOne && hist.length > 0) {
+                    chips.push(`<span class="chip chip-warn"><i class="fa-solid fa-triangle-exclamation"></i> DINVENTARIO = -1 · Stock reconstruido desde HISTORIAL_INVENTARIO</span>`);
+                }
+                document.getElementById('diag-chips').innerHTML = chips.join('');
+            },
+
+            switchTab(tabId) {
+                if (!this.parsed) return;
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => { c.classList.remove('active'); c.style.display = 'none'; });
+                document.getElementById('btn-tab-' + tabId).classList.add('active');
+                const panel = document.getElementById('tab-' + tabId);
+                panel.classList.add('active');
+                panel.style.display = 'flex';
+            },
+
+            clearFile() {
+                if (!confirm('¿Cerrar este archivo FDB? (Tus ediciones quedan guardadas si lo vuelves a abrir.)')) return;
+                this.rawBuffer = null;
+                this.parsed = null;
+                document.getElementById('file-fdb').value = '';
+                document.getElementById('txt-fdb-status').textContent = 'Firebird ODS 10 (local)';
+                document.getElementById('btn-reset-all').disabled = true;
+                document.getElementById('diag-bar').classList.remove('show');
+                document.getElementById('tab-prod').style.display = 'none';
+                document.getElementById('tab-raw').style.display = 'none';
+                document.getElementById('hero-empty').style.display = 'flex';
+                document.getElementById('badge-prod').style.display = 'none';
+                document.getElementById('badge-tables').style.display = 'none';
+                document.getElementById('edits-pill').classList.remove('show');
+            }
+        };
+
+        /* ==============================================================
+           4. VISTA DE TRABAJO: PRODUCTOS (STOCK REAL + EDICIÓN + PUENTE)
+           ============================================================== */
+        const ProdView = {
+            deptMap: new Map(),
+            histBySku: new Map(),
+            rows: [],
+            filtered: [],
+            page: 1,
+            pageSize: 50,
+            sortCol: 'codigo',
+            sortAsc: true,
+
+            init() {
+                this.buildLookups();
+                this.populateDeptSelects();
+                this.buildRows();
+                this.applyFilters();
+            },
+
+            buildLookups() {
+                this.deptMap.clear();
+                const depts = App.parsed.tables.DEPARTAMENTOS?.rows || [];
+                for (const d of depts) {
+                    this.deptMap.set(Number(d.ID), d.NOMBRE || `Depto ${d.ID}`);
+                }
+
+                this.histBySku.clear();
+                const hist = App.parsed.tables.HISTORIAL_INVENTARIO?.rows || [];
+                for (const h of hist) {
+                    const cod = String(h.CODIGO_PRODUCTO || '').trim();
+                    if (!cod) continue;
+                    if (!this.histBySku.has(cod)) this.histBySku.set(cod, []);
+                    this.histBySku.get(cod).push(h);
+                }
+                for (const [cod, arr] of this.histBySku.entries()) {
+                    arr.sort((a, b) => {
+                        const ca = String(a.CUANDO_FUE || '');
+                        const cb = String(b.CUANDO_FUE || '');
+                        if (ca !== cb) return ca < cb ? -1 : 1;
+                        return (Number(a.ID) || 0) - (Number(b.ID) || 0);
+                    });
+                }
+            },
+
+            calcStockFromEvent(ev) {
+                const t = String(ev.TIPO || '').toLowerCase();
+                const h = Number(ev.HABIA) || 0;
+                const c = Number(ev.CANTIDAD) || 0;
+                if (t === 'e' || t === 'd') return Math.round((h + c) * 1000) / 1000;
+                if (t === 's') return Math.round((h - c) * 1000) / 1000;
+                if (t === 'a') return Math.round(c * 1000) / 1000;
+                return h;
+            },
+
+            populateDeptSelects() {
+                const selFilter = document.getElementById('prod-dept');
+                const selAdd = document.getElementById('add-dept');
+                const entries = [...this.deptMap.entries()].sort((a, b) => Util.natCmp(a[1], b[1]));
+                selFilter.innerHTML = `<option value="__ALL__">Todos los departamentos</option>` +
+                    entries.map(([id, name]) => `<option value="${id}">${Util.esc(name)} (${id})</option>`).join('');
+                selAdd.innerHTML = entries.map(([id, name]) => `<option value="${id}">${Util.esc(name)}</option>`).join('');
+            },
+
+            buildRows() {
+                const rawProds = App.parsed.tables.PRODUCTOS?.rows || [];
+                const deletedSet = new Set(App.edits.prodDeleted);
+                const list = [];
+
+                for (const p of rawProds) {
+                    const origKey = String(p.CODIGO || '').trim();
+                    const evs = this.histBySku.get(origKey) || [];
+                    const lastEv = evs.length ? evs[evs.length - 1] : null;
+                    const histStock = lastEv ? this.calcStockFromEvent(lastEv) : null;
+                    const baseObj = {
+                        __key: origKey,
+                        __orig: { ...p },
+                        __added: false,
+                        __deleted: deletedSet.has(origKey),
+                        codigo: origKey,
+                        descripcion: p.DESCRIPCION || '',
+                        deptId: p.DEPT !== null && p.DEPT !== undefined ? Number(p.DEPT) : 0,
+                        ubicacion: '',
+                        tventa: p.TVENTA || 'U',
+                        pcosto: Number(p.PCOSTO) || 0,
+                        pventa: Number(p.PVENTA) || 0,
+                        mayoreo: Number(p.MAYOREO) || 0,
+                        dinvRaw: p.DINVENTARIO !== null && p.DINVENTARIO !== undefined ? Number(p.DINVENTARIO) : 0,
+                        stockHist: histStock,
+                        stockEdit: null,
+                        dinvminimo: p.DINVMINIMO !== null && p.DINVMINIMO !== undefined ? Number(p.DINVMINIMO) : 0,
+                        dinvmaximo: p.DINVMAXIMO !== null && p.DINVMAXIMO !== undefined ? Number(p.DINVMAXIMO) : null,
+                        lastMoveDate: lastEv ? String(lastEv.CUANDO_FUE || '') : '',
+                        movCount: evs.length
+                    };
+                    const upd = App.edits.prodUpdates[origKey];
+                    if (upd) Object.assign(baseObj, upd);
+                    baseObj.dept = this.deptMap.get(baseObj.deptId) || `Depto ${baseObj.deptId}`;
+                    baseObj.__dirty = !!upd || baseObj.__deleted;
+                    list.push(baseObj);
+                }
+
+                for (const added of App.edits.prodAdded) {
+                    const row = {
+                        __key: added.__key,
+                        __orig: null,
+                        __added: true,
+                        __deleted: deletedSet.has(added.__key),
+                        __dirty: true,
+                        codigo: added.codigo,
+                        descripcion: added.descripcion,
+                        deptId: Number(added.deptId) || 0,
+                        ubicacion: added.ubicacion || '',
+                        tventa: added.tventa || 'U',
+                        pcosto: Number(added.pcosto) || 0,
+                        pventa: Number(added.pventa) || 0,
+                        mayoreo: Number(added.mayoreo) || 0,
+                        dinvRaw: Number(added.stockEdit) || 0,
+                        stockHist: null,
+                        stockEdit: Number(added.stockEdit) || 0,
+                        dinvminimo: 0,
+                        dinvmaximo: null,
+                        lastMoveDate: '',
+                        movCount: 0
+                    };
+                    row.dept = this.deptMap.get(row.deptId) || `Depto ${row.deptId}`;
+                    list.push(row);
+                }
+
+                this.rows = list;
+                const badge = document.getElementById('badge-prod');
+                badge.style.display = 'inline-block';
+                badge.textContent = list.filter(r => !r.__deleted).length.toLocaleString('es-CL');
+            },
+
+            getActiveStock(r, useHist) {
+                if (r.stockEdit !== null && r.stockEdit !== undefined && !isNaN(r.stockEdit)) return Number(r.stockEdit);
+                if (useHist && r.stockHist !== null && r.stockHist !== undefined) return Number(r.stockHist);
+                return Number(r.dinvRaw) || 0;
+            },
+
+            applyFilters() {
+                const qTerms = Util.norm(document.getElementById('prod-search').value).trim().split(' ').filter(Boolean);
+                const deptVal = document.getElementById('prod-dept').value;
+                const stFilter = document.getElementById('prod-stock-filter').value;
+                const tvFilter = document.getElementById('prod-tventa').value;
+                const useHist = document.getElementById('prod-use-hist').checked;
+
+                this.filtered = this.rows.filter(r => {
+                    if (stFilter !== 'edited' && r.__deleted) return false;
+                    r.stockActive = this.getActiveStock(r, useHist);
+                    r.margen = (Number(r.pventa) || 0) - (Number(r.pcosto) || 0);
+                    if (deptVal !== '__ALL__' && String(r.deptId) !== deptVal) return false;
+                    if (tvFilter !== 'all' && r.tventa !== tvFilter) return false;
+                    if (stFilter === 'pos' && !(r.stockActive > 0)) return false;
+                    if (stFilter === 'zero' && r.stockActive !== 0) return false;
+                    if (stFilter === 'neg' && !(r.stockActive < 0)) return false;
+                    if (stFilter === 'edited' && !r.__dirty && !r.__added) return false;
+                    if (qTerms.length) {
+                        const hay = Util.norm(`${r.codigo} ${r.descripcion} ${r.dept} ${r.ubicacion}`);
+                        if (!qTerms.every(t => hay.includes(t))) return false;
+                    }
+                    return true;
+                });
+
+                this.doSort();
+                this.page = 1;
+                this.updateMetrics();
+                this.render();
+            },
+
+            updateMetrics() {
+                let pos = 0, units = 0, totalVal = 0;
+                for (const r of this.filtered) {
+                    if (r.__deleted) continue;
+                    if (r.stockActive > 0) {
+                        pos++;
+                        units += r.stockActive;
+                        totalVal += r.stockActive * (Number(r.pventa) || 0);
+                    }
+                }
+                document.getElementById('prod-m-count').textContent = this.filtered.length.toLocaleString('es-CL');
+                document.getElementById('prod-m-pos').textContent = pos.toLocaleString('es-CL');
+                document.getElementById('prod-m-units').textContent = Util.fmtNum(units);
+                document.getElementById('prod-m-val').textContent = Util.fmtMoney(totalVal);
+            },
+
+            sortBy(col) {
+                if (this.sortCol === col) this.sortAsc = !this.sortAsc;
+                else { this.sortCol = col; this.sortAsc = true; }
+                this.doSort();
+                this.render();
+            },
+
+            doSort() {
+                const numCols = new Set(['pcosto', 'pventa', 'mayoreo', 'margen', 'stockActive', 'dinvminimo']);
+                this.filtered.sort((a, b) => {
+                    let cmp = 0;
+                    if (numCols.has(this.sortCol)) cmp = (Number(a[this.sortCol]) || 0) - (Number(b[this.sortCol]) || 0);
+                    else cmp = Util.natCmp(a[this.sortCol], b[this.sortCol]);
+                    return this.sortAsc ? cmp : -cmp;
+                });
+            },
+
+            changePageSize(val) {
+                this.pageSize = parseInt(val, 10) || 50;
+                this.page = 1;
+                this.render();
+            },
+
+            changePage(delta) {
+                const total = Math.max(1, Math.ceil(this.filtered.length / this.pageSize));
+                this.page = Math.min(total, Math.max(1, this.page + delta));
+                this.render();
+            },
+
+            editCell(key, field, rawVal) {
+                const row = this.rows.find(r => r.__key === key);
+                if (!row) return;
+                const isNum = ['pcosto', 'pventa', 'mayoreo', 'stockEdit', 'dinvminimo'].includes(field);
+                const val = isNum ? (rawVal === '' ? 0 : parseFloat(rawVal)) : rawVal;
+                row[field] = val;
+                if (field === 'deptId') {
+                    row.deptId = parseInt(rawVal, 10) || 0;
+                    row.dept = this.deptMap.get(row.deptId) || `Depto ${row.deptId}`;
+                }
+                row.stockActive = this.getActiveStock(row, document.getElementById('prod-use-hist').checked);
+                row.margen = (Number(row.pventa) || 0) - (Number(row.pcosto) || 0);
+                row.__dirty = true;
+
+                if (row.__added) {
+                    const idx = App.edits.prodAdded.findIndex(x => x.__key === key);
+                    if (idx >= 0) App.edits.prodAdded[idx][field] = row[field];
+                } else {
+                    if (!App.edits.prodUpdates[key]) App.edits.prodUpdates[key] = {};
+                    App.edits.prodUpdates[key][field] = row[field];
+                }
+                App.saveEdits();
+                this.updateMetrics();
+                this.render();
+            },
+
+            toggleDelete(key) {
+                const row = this.rows.find(r => r.__key === key);
+                if (!row) return;
+                if (row.__added) {
+                    App.edits.prodAdded = App.edits.prodAdded.filter(x => x.__key !== key);
+                    App.saveEdits();
+                    this.buildRows();
+                    this.applyFilters();
+                    Util.toast(`Producto nuevo eliminado`);
+                    return;
+                }
+                const set = new Set(App.edits.prodDeleted);
+                if (set.has(key)) set.delete(key); else set.add(key);
+                App.edits.prodDeleted = [...set];
+                row.__deleted = set.has(key);
+                row.__dirty = row.__deleted || !!App.edits.prodUpdates[key];
+                App.saveEdits();
+                this.updateMetrics();
+                this.render();
+                const badge = document.getElementById('badge-prod');
+                badge.textContent = this.rows.filter(r => !r.__deleted).length.toLocaleString('es-CL');
+            },
+
+            openAddModal() {
+                document.getElementById('add-cod').value = '';
+                document.getElementById('add-desc').value = '';
+                document.getElementById('add-ubic').value = '';
+                document.getElementById('add-pcosto').value = '0';
+                document.getElementById('add-pventa').value = '0';
+                document.getElementById('add-mayoreo').value = '0';
+                document.getElementById('add-stock').value = '1';
+                Modal.open('modal-add');
+            },
+
+            confirmAdd() {
+                const cod = document.getElementById('add-cod').value.trim();
+                const desc = document.getElementById('add-desc').value.trim();
+                if (!cod || !desc) { Util.toast('Código y Descripción son obligatorios', true); return; }
+                const key = `NEW::${Date.now()}::${cod}`;
+                App.edits.prodAdded.push({
+                    __key: key,
+                    codigo: cod,
+                    descripcion: desc,
+                    deptId: parseInt(document.getElementById('add-dept').value, 10) || 0,
+                    ubicacion: document.getElementById('add-ubic').value.trim(),
+                    tventa: document.getElementById('add-tventa').value,
+                    pcosto: parseFloat(document.getElementById('add-pcosto').value) || 0,
+                    pventa: parseFloat(document.getElementById('add-pventa').value) || 0,
+                    mayoreo: parseFloat(document.getElementById('add-mayoreo').value) || 0,
+                    stockEdit: parseFloat(document.getElementById('add-stock').value) || 0
+                });
+                App.saveEdits();
+                Modal.close('modal-add');
+                this.buildRows();
+                this.applyFilters();
+                Util.toast(`Producto ${cod} agregado`);
+            },
+
+            openHistory(sku) {
+                const evs = this.histBySku.get(sku) || [];
+                const prod = this.rows.find(r => r.codigo === sku);
+                document.getElementById('modal-hist-title').textContent = `Historial · ${sku} ${prod ? '— ' + prod.descripcion : ''}`;
+                const typeNames = { e: 'Entrada (+)', s: 'Salida / Venta (-)', a: 'Ajuste (=)', d: 'Devolución (+)' };
+                const tbody = document.getElementById('modal-hist-tbody');
+                if (!evs.length) {
+                    document.getElementById('modal-hist-summary').textContent = 'Sin movimientos registrados en HISTORIAL_INVENTARIO.';
+                    tbody.innerHTML = '';
+                } else {
+                    const last = evs[evs.length - 1];
+                    const stk = this.calcStockFromEvent(last);
+                    document.getElementById('modal-hist-summary').innerHTML = `Total movimientos: <b>${evs.length}</b> · Último stock calculado: <b>${Util.fmtNum(stk)}</b> (el ${Util.esc(last.CUANDO_FUE)})`;
+                    tbody.innerHTML = [...evs].reverse().map(ev => {
+                        const t = String(ev.TIPO || '').toLowerCase();
+                        const res = this.calcStockFromEvent(ev);
+                        return `<tr>
+                            <td style="font-family:monospace;">${Util.esc(ev.ID)}</td>
+                            <td style="font-family:monospace; white-space:nowrap;">${Util.esc(ev.CUANDO_FUE)}</td>
+                            <td class="ctr">${Util.esc(typeNames[t] || t)}</td>
+                            <td class="num" style="font-family:monospace;">${Util.fmtNum(Number(ev.HABIA) || 0)}</td>
+                            <td class="num" style="font-family:monospace;">${Util.fmtNum(Number(ev.CANTIDAD) || 0)}</td>
+                            <td class="num" style="font-family:monospace; font-weight:800;">${Util.fmtNum(res)}</td>
+                        </tr>`;
+                    }).join('');
+                }
+                Modal.open('modal-hist');
+            },
+
+            render() {
+                const tbody = document.getElementById('prod-tbody');
+                if (!this.filtered.length) {
+                    tbody.innerHTML = `<tr><td colspan="13" style="text-align:center; padding:32px; color:var(--text-tertiary);">Sin productos con los filtros actuales.</td></tr>`;
+                    document.getElementById('prod-page-info').textContent = 'Página 1 de 1';
+                    document.getElementById('prod-prev').disabled = true;
+                    document.getElementById('prod-next').disabled = true;
+                    return;
+                }
+
+                const totalPages = Math.ceil(this.filtered.length / this.pageSize);
+                const start = (this.page - 1) * this.pageSize;
+                const slice = this.filtered.slice(start, start + this.pageSize);
+                const deptEntries = [...this.deptMap.entries()].sort((a, b) => Util.natCmp(a[1], b[1]));
+
+                document.getElementById('prod-page-info').textContent = `Página ${this.page} de ${totalPages} (${this.filtered.length.toLocaleString('es-CL')} reg.)`;
+                document.getElementById('prod-prev').disabled = this.page <= 1;
+                document.getElementById('prod-next').disabled = this.page >= totalPages;
+
+                tbody.innerHTML = slice.map(r => {
+                    const rowCls = r.__deleted ? 'row-deleted' : r.__added ? 'row-added' : r.__dirty ? 'row-edited' : '';
+                    const stCls = r.stockActive > 0 ? 'badge-pos' : r.stockActive < 0 ? 'badge-neg' : 'badge-zero';
+                    const pct = r.pcosto > 0 ? Math.round(((r.pventa - r.pcosto) / r.pcosto) * 100) + '%' : '-';
+                    const upd = App.edits.prodUpdates[r.__key] || {};
+                    const deptOpts = deptEntries.map(([id, nm]) =>
+                        `<option value="${id}" ${Number(r.deptId) === Number(id) ? 'selected' : ''}>${Util.esc(nm)}</option>`
+                    ).join('');
+                    const kAttr = Util.esc(r.__key);
+                    const safeCod = Util.esc(r.codigo);
+
+                    return `<tr class="${rowCls}">
+                        <td>
+                            <span class="code-copy" onclick="Util.copyText('${safeCod.replace(/'/g, "\\'")}')" title="Clic para copiar SKU">
+                                ${safeCod} <i class="fa-regular fa-copy" style="font-size:10px; opacity:0.6;"></i>
+                            </span>
+                        </td>
+                        <td><input class="cell-edit desc ${upd.descripcion !== undefined ? 'is-dirty' : ''}" value="${Util.esc(r.descripcion)}" onchange="ProdView.editCell('${kAttr}', 'descripcion', this.value)"></td>
+                        <td><select class="cell-edit ${upd.deptId !== undefined ? 'is-dirty' : ''}" style="min-width:130px;" onchange="ProdView.editCell('${kAttr}', 'deptId', this.value)">${deptOpts}</select></td>
+                        <td><input class="cell-edit loc ${upd.ubicacion !== undefined ? 'is-dirty' : ''}" placeholder="Sin ubic." value="${Util.esc(r.ubicacion)}" onchange="ProdView.editCell('${kAttr}', 'ubicacion', this.value)"></td>
+                        <td class="ctr">
+                            <select class="cell-edit" style="min-width:48px; text-align:center;" onchange="ProdView.editCell('${kAttr}', 'tventa', this.value)">
+                                <option value="U" ${r.tventa === 'U' ? 'selected' : ''}>U</option>
+                                <option value="D" ${r.tventa === 'D' ? 'selected' : ''}>D</option>
+                            </select>
+                        </td>
+                        <td class="num"><input type="number" step="0.01" class="cell-edit num ${upd.pcosto !== undefined ? 'is-dirty' : ''}" value="${r.pcosto}" onchange="ProdView.editCell('${kAttr}', 'pcosto', this.value)"></td>
+                        <td class="num"><input type="number" step="0.01" class="cell-edit num ${upd.pventa !== undefined ? 'is-dirty' : ''}" value="${r.pventa}" onchange="ProdView.editCell('${kAttr}', 'pventa', this.value)"></td>
+                        <td class="num"><input type="number" step="0.01" class="cell-edit num ${upd.mayoreo !== undefined ? 'is-dirty' : ''}" value="${r.mayoreo}" onchange="ProdView.editCell('${kAttr}', 'mayoreo', this.value)"></td>
+                        <td class="num" style="white-space:nowrap; font-size:11px; color:${r.margen < 0 ? 'var(--sys-red)' : 'var(--text-muted)'};">${Util.fmtMoney(r.margen)} <small>(${pct})</small></td>
+                        <td class="num">
+                            <input type="number" step="0.01" class="cell-edit num ${upd.stockEdit !== undefined ? 'is-dirty' : ''}" style="width:74px;" value="${r.stockActive}" onchange="ProdView.editCell('${kAttr}', 'stockEdit', this.value)" title="Doble verificación con botón de historial">
+                            <span class="badge-stk ${stCls}" style="display:none;">${r.stockActive}</span>
+                        </td>
+                        <td class="num"><input type="number" step="0.01" class="cell-edit num ${upd.dinvminimo !== undefined ? 'is-dirty' : ''}" style="width:60px;" value="${r.dinvminimo}" onchange="ProdView.editCell('${kAttr}', 'dinvminimo', this.value)"></td>
+                        <td style="font-family:monospace; font-size:10.5px; color:var(--text-muted); white-space:nowrap;">${r.lastMoveDate ? Util.esc(r.lastMoveDate.slice(0, 10)) : '-'}</td>
+                        <td class="ctr" style="white-space:nowrap;">
+                            <button class="icon-btn" onclick="ProdView.openHistory('${safeCod.replace(/'/g, "\\'")}')" title="Ver ${r.movCount} movimientos de historial"><i class="fa-solid fa-clock-rotate-left"></i></button>
+                            <button class="icon-btn danger" onclick="ProdView.toggleDelete('${kAttr}')" title="${r.__deleted ? 'Restaurar' : 'Marcar para eliminar'}"><i class="fa-solid ${r.__deleted ? 'fa-rotate-left' : 'fa-trash'}"></i></button>
+                        </td>
+                    </tr>`;
+                }).join('');
+            },
+
+            buildExportRows() {
+                const alm = document.getElementById('exp-almacen').value.trim() || 'PLANETA';
+                const ubiMode = document.getElementById('exp-ubi-mode').value;
+                return this.filtered.filter(r => !r.__deleted).map(r => {
+                    let ubi = '';
+                    if (ubiMode === 'dept') ubi = r.dept;
+                    else if (ubiMode === 'ubic_only') ubi = r.ubicacion || 'S/U';
+                    else ubi = r.ubicacion || r.dept || 'S/U';
+                    return {
+                        'Cod. almacén': alm,
+                        'Nº producto': r.codigo,
+                        'Descripción producto': r.descripcion,
+                        'ItemDescription': r.descripcion,
+                        'Cantidad': r.stockActive,
+                        'Cód. ubicación': ubi,
+                        'Departamento': r.dept,
+                        'Precio costo': r.pcosto,
+                        'Precio venta': r.pventa,
+                        'Mayoreo': r.mayoreo,
+                        'Tipo venta': r.tventa,
+                        'Stock mínimo': r.dinvminimo,
+                        'Último movimiento': r.lastMoveDate
+                    };
+                });
+            },
+
+            exportHubExcel() {
+                const data = this.buildExportRows();
+                if (!data.length) { Util.toast('No hay productos para exportar', true); return; }
+                if (typeof XLSX === 'undefined') { Util.toast('SheetJS no cargó. Verifica tu conexión o usa CSV.', true); return; }
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.json_to_sheet(data);
+                XLSX.utils.book_append_sheet(wb, ws, 'Maestro_Inventario');
+                const fecha = new Date().toISOString().slice(0, 10);
+                XLSX.writeFile(wb, `Maestro_pdvdata_Hub_${fecha}.xlsx`);
+                Util.toast(`Exportados ${data.length} productos listos para index.html`);
+            },
+
+            exportCsv() {
+                const data = this.buildExportRows();
+                if (!data.length) return;
+                const headers = Object.keys(data[0]);
+                const rows = data.map(o => headers.map(h => o[h]));
+                Util.downloadBlob(Util.toCsv(headers, rows), `Productos_pdvdata_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8');
+                Util.toast(`CSV descargado (${data.length} filas)`);
+            },
+
+            exportJson() {
+                const data = this.buildExportRows();
+                if (!data.length) return;
+                Util.downloadBlob(JSON.stringify(data, null, 2), `Productos_pdvdata_${new Date().toISOString().slice(0, 10)}.json`, 'application/json;charset=utf-8');
+                Util.toast(`JSON descargado (${data.length} filas)`);
+            },
+
+            exportSql() {
+                const lines = [
+                    `-- Script SQL Firebird generado desde ${App.fileName}`,
+                    `-- Fecha: ${new Date().toLocaleString('es-CL')}`,
+                    `-- Ejecutar en FlameRobin o isql sobre una COPIA de respaldo de pdvdata.fdb`,
+                    ''
+                ];
+                let count = 0;
+
+                for (const key of App.edits.prodDeleted) {
+                    lines.push(`DELETE FROM PRODUCTOS WHERE CODIGO = ${Util.sqlLit(key)};`);
+                    count++;
+                }
+
+                for (const [key, upd] of Object.entries(App.edits.prodUpdates)) {
+                    const sets = [];
+                    if (upd.descripcion !== undefined) sets.push(`DESCRIPCION = ${Util.sqlLit(upd.descripcion)}`);
+                    if (upd.deptId !== undefined) sets.push(`DEPT = ${Util.sqlLit(Number(upd.deptId))}`);
+                    if (upd.tventa !== undefined) sets.push(`TVENTA = ${Util.sqlLit(upd.tventa)}`);
+                    if (upd.pcosto !== undefined) sets.push(`PCOSTO = ${Util.sqlLit(Number(upd.pcosto))}`);
+                    if (upd.pventa !== undefined) sets.push(`PVENTA = ${Util.sqlLit(Number(upd.pventa))}`);
+                    if (upd.mayoreo !== undefined) sets.push(`MAYOREO = ${Util.sqlLit(Number(upd.mayoreo))}`);
+                    if (upd.stockEdit !== undefined) sets.push(`DINVENTARIO = ${Util.sqlLit(Number(upd.stockEdit))}`);
+                    if (upd.dinvminimo !== undefined) sets.push(`DINVMINIMO = ${Util.sqlLit(Number(upd.dinvminimo))}`);
+                    if (sets.length) {
+                        lines.push(`UPDATE PRODUCTOS SET ${sets.join(', ')} WHERE CODIGO = ${Util.sqlLit(key)};`);
+                        count++;
+                    }
+                }
+
+                for (const a of App.edits.prodAdded) {
+                    lines.push(
+                        `INSERT INTO PRODUCTOS (CODIGO, DESCRIPCION, TVENTA, PCOSTO, PVENTA, DEPT, MAYOREO, DINVENTARIO, DINVMINIMO) ` +
+                        `VALUES (${Util.sqlLit(a.codigo)}, ${Util.sqlLit(a.descripcion)}, ${Util.sqlLit(a.tventa)}, ${Util.sqlLit(Number(a.pcosto))}, ${Util.sqlLit(Number(a.pventa))}, ${Util.sqlLit(Number(a.deptId))}, ${Util.sqlLit(Number(a.mayoreo))}, ${Util.sqlLit(Number(a.stockEdit))}, 0);`
+                    );
+                    count++;
+                }
+
+                if (count === 0) {
+                    lines.push('-- No hay ediciones pendientes. Si deseas guardar el stock reconstruido desde HISTORIAL_INVENTARIO, descomenta abajo:');
+                    for (const r of this.filtered.slice(0, 50)) {
+                        lines.push(`-- UPDATE PRODUCTOS SET DINVENTARIO = ${Util.sqlLit(r.stockActive)} WHERE CODIGO = ${Util.sqlLit(r.codigo)};`);
+                    }
+                }
+                lines.push('', 'COMMIT;');
+                Util.downloadBlob(lines.join('\r\n'), `Cambios_pdvdata_${new Date().toISOString().slice(0, 10)}.sql`, 'text/plain;charset=utf-8');
+                Util.toast(`Script SQL descargado (${count} sentencia(s) de cambios)`);
+            }
+        };
+
+        /* ==============================================================
+           5. EXPLORADOR COMPLETO DE TODAS LAS TABLAS DEL .FDB
+           ============================================================== */
+        const RawView = {
+            activeTable: '',
+            filtered: [],
+            page: 1,
+            pageSize: 50,
+            sortCol: null,
+            sortAsc: true,
+
+            init() {
+                this.buildTableList();
+                const preferred = ['PRODUCTOS', 'DEPARTAMENTOS', 'HISTORIAL_INVENTARIO', 'CAJAS', 'CONFIGURACION'];
+                const first = preferred.find(t => App.parsed.tables[t] && App.parsed.tables[t].rows.length > 0)
+                    || App.parsed.metaTables[0]?.name || '';
+                if (first) this.selectTable(first);
+            },
+
+            buildTableList() {
+                const container = document.getElementById('raw-table-list');
+                const nonEmpty = App.parsed.metaTables.filter(t => t.count > 0);
+                const empty = App.parsed.metaTables.filter(t => t.count === 0);
+                const sorted = [...nonEmpty, ...empty];
+                document.getElementById('badge-tables').style.display = 'inline-block';
+                document.getElementById('badge-tables').textContent = nonEmpty.length;
+
+                container.innerHTML = sorted.map(t => {
+                    const cls = ['tbl-item'];
+                    if (t.name === this.activeTable) cls.push('active');
+                    if (t.count === 0) cls.push('is-empty');
+                    const delTag = t.chainCount > 0 ? ` <small title="${t.chainCount} eliminados">(+${t.chainCount} elim.)</small>` : '';
+                    return `<button class="${cls.join(' ')}" onclick="RawView.selectTable('${Util.esc(t.name)}')">
+                        <span>${Util.esc(t.name)}${delTag}</span>
+                        <span class="cnt">${t.count.toLocaleString('es-CL')}</span>
+                    </button>`;
+                }).join('');
+            },
+
+            selectTable(name) {
+                if (!App.parsed.tables[name]) return;
+                this.activeTable = name;
+                this.sortCol = null;
+                this.sortAsc = true;
+                this.page = 1;
+                document.getElementById('raw-search').value = '';
+                this.buildTableList();
+                this.applyFilters();
+            },
+
+            applyFilters() {
+                const t = App.parsed.tables[this.activeTable];
+                if (!t) return;
+                const q = Util.norm(document.getElementById('raw-search').value).trim();
+                const terms = q ? q.split(' ').filter(Boolean) : [];
+                this.filtered = terms.length
+                    ? t.rows.filter(r => {
+                        const hay = Util.norm(t.cols.map(c => r[c]).join(' '));
+                        return terms.every(term => hay.includes(term));
+                    })
+                    : [...t.rows];
+                if (this.sortCol) this.doSort();
+                this.page = 1;
+                document.getElementById('raw-table-title').textContent = this.activeTable;
+                document.getElementById('raw-row-count').textContent = this.filtered.length.toLocaleString('es-CL');
+                this.render();
+            },
+
+            sortBy(col) {
+                if (this.sortCol === col) this.sortAsc = !this.sortAsc;
+                else { this.sortCol = col; this.sortAsc = true; }
+                this.doSort();
+                this.render();
+            },
+
+            doSort() {
+                this.filtered.sort((a, b) => {
+                    const va = a[this.sortCol], vb = b[this.sortCol];
+                    let cmp;
+                    if (typeof va === 'number' && typeof vb === 'number') cmp = va - vb;
+                    else cmp = Util.natCmp(va, vb);
+                    return this.sortAsc ? cmp : -cmp;
+                });
+            },
+
+            changePage(delta) {
+                const total = Math.max(1, Math.ceil(this.filtered.length / this.pageSize));
+                this.page = Math.min(total, Math.max(1, this.page + delta));
+                this.render();
+            },
+
+            render() {
+                const t = App.parsed.tables[this.activeTable];
+                if (!t) return;
+                const maskPass = document.getElementById('raw-mask-pass').checked;
+                const showState = t.chainCount > 0;
+                const thead = document.getElementById('raw-thead');
+                const tbody = document.getElementById('raw-tbody');
+
+                thead.innerHTML = `<tr>` +
+                    (showState ? `<th class="ctr no-sort">Estado</th>` : '') +
+                    t.cols.map(c => `<th onclick="RawView.sortBy('${Util.esc(c)}')">${Util.esc(c)} <i class="fa-solid fa-sort" style="opacity:0.45;"></i></th>`).join('') +
+                    `</tr>`;
+
+                if (!this.filtered.length) {
+                    tbody.innerHTML = `<tr><td colspan="${t.cols.length + (showState ? 1 : 0)}" style="text-align:center; padding:30px; color:var(--text-tertiary);">Tabla sin registros visibles. Activa "Incluir eliminados (rhd_chain)" si la tabla fue vaciada.</td></tr>`;
+                    document.getElementById('raw-page-info').textContent = 'Página 1 de 1';
+                    document.getElementById('raw-prev').disabled = true;
+                    document.getElementById('raw-next').disabled = true;
+                    return;
+                }
+
+                const totalPages = Math.ceil(this.filtered.length / this.pageSize);
+                const start = (this.page - 1) * this.pageSize;
+                const slice = this.filtered.slice(start, start + this.pageSize);
+
+                document.getElementById('raw-page-info').textContent = `Página ${this.page} de ${totalPages} (${this.filtered.length.toLocaleString('es-CL')} reg.)`;
+                document.getElementById('raw-prev').disabled = this.page <= 1;
+                document.getElementById('raw-next').disabled = this.page >= totalPages;
+
+                tbody.innerHTML = slice.map(r => {
+                    const cls = r.__deletedFdb ? 'row-fdb-del' : '';
+                    const stateCell = showState
+                        ? `<td class="ctr">${r.__deletedFdb ? `<span class="badge-del" title="Eliminada en tx ${r.__tx}">ELIM.</span>` : `<span class="badge-stk badge-pos">ACT.</span>`}</td>`
+                        : '';
+                    const cells = t.cols.map(c => {
+                        let v = r[c];
+                        if (maskPass && c.toUpperCase() === 'CLAVE' && v) v = '••••••';
+                        const isNum = typeof v === 'number';
+                        return `<td class="${isNum ? 'num' : ''}" style="${isNum ? 'font-family:monospace;' : 'max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;'}" title="${Util.esc(v)}">${v === null || v === undefined ? '<span style="opacity:0.4;">NULL</span>' : Util.esc(v)}</td>`;
+                    }).join('');
+                    return `<tr class="${cls}">${stateCell}${cells}</tr>`;
+                }).join('');
+            },
+
+            exportCurrentExcel() {
+                const t = App.parsed.tables[this.activeTable];
+                if (!t || !this.filtered.length) { Util.toast('Sin datos para exportar', true); return; }
+                const clean = this.filtered.map(r => {
+                    const o = {};
+                    if (t.chainCount > 0) o['ESTADO_FDB'] = r.__deletedFdb ? 'ELIMINADO' : 'ACTIVO';
+                    for (const c of t.cols) o[c] = r[c];
+                    return o;
+                });
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(clean), this.activeTable.slice(0, 31));
+                XLSX.writeFile(wb, `${this.activeTable}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+                Util.toast(`Exportado ${this.activeTable}.xlsx (${clean.length} filas)`);
+            },
+
+            exportCurrentCsv() {
+                const t = App.parsed.tables[this.activeTable];
+                if (!t || !this.filtered.length) return;
+                const rows = this.filtered.map(r => t.cols.map(c => r[c]));
+                Util.downloadBlob(Util.toCsv(t.cols, rows), `${this.activeTable}.csv`, 'text/csv;charset=utf-8');
+                Util.toast(`CSV descargado (${this.filtered.length} filas)`);
+            },
+
+            exportCurrentJson() {
+                const t = App.parsed.tables[this.activeTable];
+                if (!t || !this.filtered.length) return;
+                const clean = this.filtered.map(r => {
+                    const o = {};
+                    for (const c of t.cols) o[c] = r[c];
+                    return o;
+                });
+                Util.downloadBlob(JSON.stringify(clean, null, 2), `${this.activeTable}.json`, 'application/json;charset=utf-8');
+                Util.toast(`JSON descargado (${clean.length} filas)`);
+            },
+
+            exportCurrentSql() {
+                const t = App.parsed.tables[this.activeTable];
+                if (!t || !this.filtered.length) return;
+                const lines = [`-- Volcado INSERT para ${this.activeTable} (${this.filtered.length} filas)`, ''];
+                const colsList = t.cols.join(', ');
+                for (const r of this.filtered) {
+                    const vals = t.cols.map(c => {
+                        const v = r[c];
+                        if (typeof v === 'string' && v.startsWith('<BLOB:')) return 'NULL';
+                        return Util.sqlLit(v);
+                    }).join(', ');
+                    lines.push(`INSERT INTO ${this.activeTable} (${colsList}) VALUES (${vals});`);
+                }
+                lines.push('', 'COMMIT;');
+                Util.downloadBlob(lines.join('\r\n'), `${this.activeTable}.sql`, 'text/plain;charset=utf-8');
+                Util.toast(`SQL descargado (${this.filtered.length} INSERT)`);
+            }
+        };
+
+        /* ==============================================================
+           6. INICIALIZACIÓN Y DRAG & DROP
+           ============================================================== */
+        document.addEventListener('DOMContentLoaded', () => {
+            ThemeManager.restore();
+            document.getElementById('file-fdb').addEventListener('change', (e) => {
+                if (e.target.files[0]) App.loadFile(e.target.files[0]);
+            });
+
+            const wireDrop = (el) => {
+                el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('dragover'); });
+                el.addEventListener('dragleave', () => el.classList.remove('dragover'));
+                el.addEventListener('drop', (e) => {
+                    e.preventDefault(); el.classList.remove('dragover');
+                    const f = e.dataTransfer.files[0];
+                    if (f) App.loadFile(f);
+                });
+            };
+            wireDrop(document.getElementById('dz-header'));
+            wireDrop(document.getElementById('dz-hero'));
+        });
+    </script>
+</body>
+</html>
