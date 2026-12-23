@@ -905,7 +905,7 @@
         .action-del { cursor: pointer; font-size: 1.4rem; color: #dc2626; transition: transform 0.2s; padding: 5px;}
         .action-del:hover { transform: scale(1.2); }
 
-        /* Columna de datos (Bodega / Ubicación / OC / Fecha) */
+/* Columna de datos (Logo / Bodega / Ubicación / OC / Fecha) */
         .left-col {
             width: 17.5mm;
             flex-shrink: 0;
@@ -913,11 +913,55 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
+            align-items: flex-start;
             padding-right: 0.6mm;
             box-sizing: border-box;
             text-align: left;
             overflow: hidden;
         }
+        .left-col.logo-only {
+            align-items: center;
+            padding-right: 0;
+        }
+        .lbl-logo-wrap {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.9mm;
+            flex-shrink: 0;
+        }
+        .left-col.logo-only .lbl-logo-wrap {
+            margin-bottom: 0;
+        }
+        .lbl-logo-img {
+            max-width: 100%;
+            max-height: 8.5mm;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+        }
+        .left-col.logo-only .lbl-logo-img {
+            max-height: 17mm;
+        }
+        .label-content.dense-left .lbl-logo-wrap {
+            margin-bottom: 0.45mm;
+        }
+        .label-content.dense-left .lbl-logo-img {
+            max-height: 5.8mm;
+        }
+        .lbl-logo-status {
+            margin-top: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            line-height: 1.2;
+            display: none;
+        }
+        .lbl-logo-status.ok { display: block; color: var(--sys-green); }
+        .lbl-logo-status.miss { display: block; color: var(--sys-yellow); }
+
         .divider-print {
             width: 0;
             height: 82%;
@@ -956,7 +1000,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0.5mm 0 0.4mm 0;
+            margin: 0.4mm 0 0.35mm 0;
         }
         .barcode-svg {
             width: 100%;
@@ -964,8 +1008,14 @@
             height: 9mm;
             display: block;
         }
+        .label-content.mode-barcode.has-price .barcode-svg {
+            height: 7.2mm;
+        }
+        .label-content.mode-barcode.has-price .barcode-wrap {
+            margin: 0.3mm 0 0.25mm 0;
+        }
 
-        .data-group { margin-bottom: 1.2mm; line-height: 1.06; }
+        .data-group { margin-bottom: 1.1mm; line-height: 1.05; width: 100%; }
         .data-group:last-child { margin-bottom: 0; }
         .t-title {
             font-size: 5.5pt;
@@ -974,30 +1024,30 @@
             text-transform: uppercase;
             letter-spacing: 0.1px;
             line-height: 1.02;
-            margin-bottom: 0.25mm;
+            margin-bottom: 0.2mm;
         }
         .t-value {
             font-size: 7pt;
             font-weight: 800;
             color: #000000;
             text-transform: uppercase;
-            line-height: 1.06;
+            line-height: 1.05;
             letter-spacing: -0.15px;
             overflow-wrap: break-word;
             word-break: normal;
         }
-        .label-content.dense-left .data-group { margin-bottom: 0.7mm; }
-        .label-content.dense-left .t-title { font-size: 5pt; }
-        .label-content.dense-left .t-value { font-size: 6.4pt; }
+        .label-content.dense-left .data-group { margin-bottom: 0.45mm; }
+        .label-content.dense-left .t-title { font-size: 4.6pt; }
+        .label-content.dense-left .t-value { font-size: 5.9pt; }
         .val-blue { color: #0284c7 !important; }
 
-        /* Jerarquía Descripción + SKU monoespaciado */
+        /* Jerarquía Descripción + SKU monoespaciado + Precio */
         .t-desc {
             font-size: 9.5pt;
             font-weight: 700;
             color: #000000;
             text-transform: uppercase;
-            margin-bottom: 1.5mm;
+            margin-bottom: 1.3mm;
             line-height: 1.06;
             display: -webkit-box;
             -webkit-line-clamp: 4;
@@ -1016,22 +1066,50 @@
             line-height: 1.02;
             white-space: nowrap;
         }
+        .t-price {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10.5pt;
+            font-weight: 900;
+            color: #000000;
+            letter-spacing: -0.2px;
+            line-height: 1.04;
+            margin-top: 0.45mm;
+            white-space: nowrap;
+        }
+        .badge-price-mini {
+            background: var(--surface2);
+            color: var(--sys-green);
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 800;
+            margin-left: 4px;
+            border: 1px solid var(--border);
+        }
 
         /* Ajustes según modo activo */
-        .label-content.mode-qr .t-desc { font-size: 8.5pt; margin-bottom: 1.4mm; }
+        .label-content.mode-qr .t-desc { font-size: 8.5pt; margin-bottom: 1.2mm; }
         .label-content.mode-qr .t-code { font-size: 9pt; }
-        .label-content.mode-qr.no-left .t-desc { font-size: 10pt; margin-bottom: 1.8mm; }
+        .label-content.mode-qr.has-price .t-desc { font-size: 7.9pt; -webkit-line-clamp: 3; margin-bottom: 0.8mm; }
+        .label-content.mode-qr.has-price .t-code { font-size: 8.2pt; }
+        .label-content.mode-qr.has-price .t-price { font-size: 9.8pt; }
+        .label-content.mode-qr.no-left .t-desc { font-size: 10pt; margin-bottom: 1.6mm; }
         .label-content.mode-qr.no-left .t-code { font-size: 10.5pt; }
         .label-content.mode-qr.no-left .qr-col { width: 19.5mm; margin-left: 1.4mm; }
         .label-content.mode-qr.no-left .qr-svg { width: 19mm; height: 19mm; }
 
-        .label-content.mode-barcode .t-desc { font-size: 8.5pt; -webkit-line-clamp: 2; margin-bottom: 0.6mm; }
+        .label-content.mode-barcode .t-desc { font-size: 8.5pt; -webkit-line-clamp: 2; margin-bottom: 0.5mm; }
         .label-content.mode-barcode .t-code { font-size: 9pt; }
+        .label-content.mode-barcode.has-price .t-desc { font-size: 7.8pt; -webkit-line-clamp: 2; margin-bottom: 0.4mm; }
+        .label-content.mode-barcode.has-price .t-code { font-size: 8pt; }
+        .label-content.mode-barcode.has-price .t-price { font-size: 9.5pt; margin-top: 0.25mm; }
         .label-content.mode-barcode.no-left .t-desc { font-size: 9.5pt; }
         .label-content.mode-barcode.no-left .t-code { font-size: 10pt; }
 
-        .label-content.mode-none .t-desc { font-size: 10pt; margin-bottom: 2mm; }
+        .label-content.mode-none .t-desc { font-size: 10pt; margin-bottom: 1.8mm; }
         .label-content.mode-none .t-code { font-size: 9.5pt; }
+        .label-content.mode-none.has-price .t-desc { font-size: 9.2pt; -webkit-line-clamp: 3; margin-bottom: 1mm; }
+        .label-content.mode-none.has-price .t-price { font-size: 11.5pt; }
         .label-content.mode-none.no-left .t-desc { font-size: 11.5pt; }
         .label-content.mode-none.no-left .t-code { font-size: 11pt; }
 
@@ -1363,7 +1441,7 @@
                             <option value="none">Sin código (solo texto)</option>
                         </select>
 
-                        <div class="lbl-checks-grid">
+<div class="lbl-checks-grid">
                             <label class="lbl-check-pill">
                                 <input type="checkbox" id="lbl-cfg-bodega" checked onchange="LblApp.updateLabelConfig()"> Bodega
                             </label>
@@ -1376,7 +1454,14 @@
                             <label class="lbl-check-pill">
                                 <input type="checkbox" id="lbl-cfg-fecha" checked onchange="LblApp.updateLabelConfig()"> Fecha hoy
                             </label>
+                            <label class="lbl-check-pill">
+                                <input type="checkbox" id="lbl-cfg-precio" checked onchange="LblApp.updateLabelConfig()"> Precio
+                            </label>
+                            <label class="lbl-check-pill">
+                                <input type="checkbox" id="lbl-cfg-logo" checked onchange="LblApp.updateLabelConfig()"> Logo
+                            </label>
                         </div>
+                        <div id="lbl-logo-status" class="lbl-logo-status"></div>
 
                         <button type="button" class="lbl-cal-btn" onclick="LblApp.toggleCalibration()">
                             <span><i class="fa-solid fa-ruler-combined" style="margin-right: 4px;"></i> Calibrar Hoja A4 (mm)</span>
@@ -1482,8 +1567,9 @@
                                 <input type="text" id="man-bod" class="pl-input" placeholder="Bodega">
                                 <input type="text" id="man-ubi" class="pl-input" placeholder="Ubicación">
                             </div>
-                            <div class="fila-inputs">
+<div class="fila-inputs">
                                 <input type="text" id="man-oc" class="pl-input" placeholder="O. Compra">
+                                <input type="number" id="man-precio" class="pl-input" placeholder="Precio ($)" min="0" step="1">
                                 <input type="number" id="man-cant" class="pl-input" placeholder="Cant." min="1" value="1">
                             </div>
                             <button class="btn-outline" style="margin-top: 5px;" onclick="LblApp.agregarManual()">Agregar a la lista</button>
@@ -1696,12 +1782,14 @@ restoreSession() {
                         const ubi = String(item.ubicacion || 'S/U').trim();
                         const qty = Math.max(1, parseInt(item.cantidad, 10) || 1);
                         const stk = (item.stock !== null && item.stock !== undefined && !isNaN(item.stock)) ? Number(item.stock) : null;
+                        const precio = (item.precio !== null && item.precio !== undefined && !isNaN(item.precio)) ? Number(item.precio) : null;
                         const existing = LblApp.queue.find(q =>
                             q.codigo === cod && q.bodega === bod && q.ubicacion === ubi
                         );
                         if (existing) {
                             existing.cantidad = qty;
                             existing.stock = stk;
+                            existing.precio = precio;
                             existing.desc = String(item.desc || existing.desc || '').trim();
                             updated++;
                         } else {
@@ -1711,6 +1799,7 @@ restoreSession() {
                                 ubicacion: ubi,
                                 bodega: bod,
                                 stock: stk,
+                                precio: precio,
                                 cantidad: qty,
                                 oc: String(item.oc || '').trim()
                             });
@@ -2098,11 +2187,12 @@ restoreSession() {
                 return 1;
             },
 
-            sendSingleToLabels(id, btnEl) {
+           sendSingleToLabels(id, btnEl) {
                 const item = GlobalApp.data.find(x => x.id === id);
                 if (!item) return;
 
                 const qty = this.getLabelQtyForItem(item);
+                const precioVal = (item.precio !== null && item.precio !== undefined && item.precio !== '' && !isNaN(item.precio)) ? Number(item.precio) : null;
                 const existing = LblApp.queue.find(q =>
                     q.codigo === item.codigo && q.bodega === item.bodega && q.ubicacion === item.ubicacion
                 );
@@ -2110,11 +2200,12 @@ restoreSession() {
                 if (existing) {
                     existing.cantidad = qty;
                     existing.stock = item.stock;
+                    existing.precio = precioVal;
                     existing.desc = item.desc;
                 } else {
                     LblApp.queue.push({
                         codigo: item.codigo, desc: item.desc, ubicacion: item.ubicacion,
-                        bodega: item.bodega, stock: item.stock, cantidad: qty, oc: ""
+                        bodega: item.bodega, stock: item.stock, precio: precioVal, cantidad: qty, oc: ""
                     });
                 }
 
@@ -2139,6 +2230,7 @@ restoreSession() {
                 let added = 0, updated = 0;
                 this.filtered.forEach(item => {
                     const qty = this.getLabelQtyForItem(item);
+                    const precioVal = (item.precio !== null && item.precio !== undefined && item.precio !== '' && !isNaN(item.precio)) ? Number(item.precio) : null;
                     const existing = LblApp.queue.find(q =>
                         q.codigo === item.codigo && q.bodega === item.bodega && q.ubicacion === item.ubicacion
                     );
@@ -2146,12 +2238,13 @@ restoreSession() {
                     if (existing) {
                         existing.cantidad = qty;
                         existing.stock = item.stock;
+                        existing.precio = precioVal;
                         existing.desc = item.desc;
                         updated++;
                     } else {
                         LblApp.queue.push({
                             codigo: item.codigo, desc: item.desc, ubicacion: item.ubicacion,
-                            bodega: item.bodega, stock: item.stock, cantidad: qty, oc: ""
+                            bodega: item.bodega, stock: item.stock, precio: precioVal, cantidad: qty, oc: ""
                         });
                         added++;
                     }
@@ -2171,7 +2264,6 @@ restoreSession() {
                     : `${updated} registro(s) actualizados en Impresión Etiquetas`;
                 GlobalApp.showToast(msg);
             },
-
             sortBy(col) {
                 if (this.sortCol === col) this.sortAsc = !this.sortAsc;
                 else { this.sortCol = col; this.sortAsc = true; }
@@ -2750,6 +2842,7 @@ restoreSession() {
                 matchProds.forEach(p => {
                     if(!this.isInQueue(p)) { 
                         this.queue.push({
+                            precio: (p.precio !== undefined) ? p.precio : null,
                             codigo: p.codigo, desc: p.desc, ubicacion: p.ubicacion, bodega: p.bodega,
                             stock: p.stock, cantidad: p.stock > 0 ? Math.max(1, Math.ceil(p.stock)) : 1, oc: ""
                         }); 
@@ -2778,6 +2871,7 @@ restoreSession() {
                     if(selectedBodegas.includes(p.bodega) && p.stock > 0 && !this.isInQueue(p)) {
                         this.queue.push({
                             codigo: p.codigo, desc: p.desc, ubicacion: p.ubicacion, bodega: p.bodega,
+                            precio: (p.precio !== undefined) ? p.precio : null,
                             stock: p.stock, cantidad: 1, oc: ""
                         });
                         added++;
@@ -2869,6 +2963,7 @@ restoreSession() {
                         this.queue.push({
                             codigo: p.codigo, desc: p.desc, ubicacion: p.ubicacion, bodega: p.bodega,
                             stock: p.stock, cantidad: p.stock > 0 ? Math.max(1, Math.ceil(p.stock)) : 1, oc: ""
+                            precio: (p.precio !== undefined) ? p.precio : null,
                         });
                         added++;
                     }
@@ -2895,28 +2990,30 @@ restoreSession() {
                 else { content.style.display = 'none'; icon.innerText = '➕'; }
             },
 
-            agregarManual() {
-                const selectedBodegas = this.getSelectedBodegas();
-                const defaultBod = selectedBodegas.length === 1 ? selectedBodegas[0] : "S/B";
+agregarManual() {
+             const selectedBodegas = this.getSelectedBodegas();
+             const defaultBod = selectedBodegas.length === 1 ? selectedBodegas[0] : "S/B";
 
-                const cod = document.getElementById('man-cod').value.trim();
-                const desc = document.getElementById('man-desc').value.trim();
-                const bod = document.getElementById('man-bod').value.trim() || defaultBod;
-                const ubi = document.getElementById('man-ubi').value.trim() || "";
-                const oc = document.getElementById('man-oc').value.trim();
-                let cant = parseInt(document.getElementById('man-cant').value);
-                if (isNaN(cant) || cant < 1) cant = 1;
-                if (!cod || !desc) { alert("Los campos 'Código' y 'Descripción' son obligatorios."); return; }
+             const cod = document.getElementById('man-cod').value.trim();
+             const desc = document.getElementById('man-desc').value.trim();
+             const bod = document.getElementById('man-bod').value.trim() || defaultBod;
+             const ubi = document.getElementById('man-ubi').value.trim() || "";
+             const oc = document.getElementById('man-oc').value.trim();
+             const precioRaw = document.getElementById('man-precio').value;
+             const precio = (precioRaw !== '' && !isNaN(precioRaw)) ? parseFloat(precioRaw) : null;
+             let cant = parseInt(document.getElementById('man-cant').value);
+             if (isNaN(cant) || cant < 1) cant = 1;
+             if (!cod || !desc) { alert("Los campos 'Código' y 'Descripción' son obligatorios."); return; }
 
-                this.queue.push({ codigo: cod, desc: desc, ubicacion: ubi, bodega: bod, stock: null, isManual: true, cantidad: cant, oc: oc });
-                this.renderQueue();
-                this.syncPreviewIfOpen();
-                
-                document.getElementById('man-cod').value = ''; document.getElementById('man-desc').value = '';
-                document.getElementById('man-bod').value = ''; document.getElementById('man-ubi').value = '';
-                document.getElementById('man-oc').value = ''; document.getElementById('man-cant').value = '1';
-            },
+             this.queue.push({ codigo: cod, desc: desc, ubicacion: ubi, bodega: bod, stock: null, precio: precio, isManual: true, cantidad: cant, oc: oc });
+             this.renderQueue();
+             this.syncPreviewIfOpen();
 
+             document.getElementById('man-cod').value = ''; document.getElementById('man-desc').value = '';
+             document.getElementById('man-bod').value = ''; document.getElementById('man-ubi').value = '';
+             document.getElementById('man-oc').value = ''; document.getElementById('man-precio').value = '';
+             document.getElementById('man-cant').value = '1';
+         },
             quitarStockCero() {
                 if (this.queue.length === 0) return;
                 const before = this.queue.length;
@@ -2984,11 +3081,11 @@ restoreSession() {
                 }
             },
 
-            renderQueue() {
+renderQueue() {
                 const tbody = document.getElementById('lbl-cola-tbody');
                 let tEti = 0, zeroCount = 0;
-                
-                if(this.queue.length === 0) {
+
+                if (this.queue.length === 0) {
                     tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; padding:15px; color:var(--text-tertiary);">Cola vacía</td></tr>';
                 } else {
                     tbody.innerHTML = this.queue.map((item, i) => {
@@ -2997,12 +3094,14 @@ restoreSession() {
                         if (isMasterZero) zeroCount++;
                         const zeroBadge = isMasterZero ? `<span class="badge-stock-zero" title="Este producto tiene Stock 0 en el maestro">STK 0</span>` : '';
                         const ocBadge = item.oc ? `<span style="background:var(--accent); color:var(--on-accent); padding:1px 4px; border-radius:3px; font-size:9px; font-weight:800; margin-left:4px;">OC ${GlobalApp.escapeHtml(item.oc)}</span>` : '';
+                        const priceTag = this.formatPrice(item.precio);
+                        const priceBadge = priceTag ? `<span class="badge-price-mini">${priceTag}</span>` : '';
                         const locMeta = [item.bodega, item.ubicacion].filter(Boolean).join(' · ');
                         return `
                         <tr>
                             <td style="overflow:hidden;">
                                 <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                                    <strong style="font-size:11px; color:var(--text);">${GlobalApp.escapeHtml(item.codigo)}</strong>${ocBadge}${zeroBadge}
+                                    <strong style="font-size:11px; color:var(--text);">${GlobalApp.escapeHtml(item.codigo)}</strong>${ocBadge}${zeroBadge}${priceBadge}
                                     <span style="font-size:9px; color:var(--accent); font-weight:700; margin-left:4px;">${GlobalApp.escapeHtml(locMeta)}</span>
                                 </div>
                                 <span class="cola-desc-text" title="${GlobalApp.escapeHtml(item.desc)}">${GlobalApp.escapeHtml(item.desc)}</span>
@@ -3015,7 +3114,7 @@ restoreSession() {
 
                 const rmZeroBtn = document.getElementById('lbl-btn-rm-zero');
                 if (rmZeroBtn) rmZeroBtn.innerHTML = zeroCount > 0 ? `🚫 Quitar Stk 0 (${zeroCount})` : `🚫 Quitar Stk 0`;
-                
+
                 document.getElementById('lbl-total-eti').textContent = tEti;
                 document.getElementById('lbl-total-hoj').textContent = Math.ceil(tEti / 30);
                 this.updateTabBadge();
@@ -3029,7 +3128,7 @@ restoreSession() {
                 this.updateTabBadge();
             },
 
-            processPdfOC(file) {
+processPdfOC(file) {
                 document.getElementById('txt-pdf-status').innerHTML = '<span style="color:var(--sys-yellow); font-weight:700;">Procesando...</span>';
                 const reader = new FileReader();
                 reader.onload = async (e) => {
@@ -3087,6 +3186,7 @@ restoreSession() {
                                         desc: match ? match.desc : dsc,
                                         ubicacion: (match && match.ubicacion && match.ubicacion !== "S/U") ? match.ubicacion : "",
                                         bodega: pdfBodega, stock: match ? match.stock : null,
+                                        precio: (match && match.precio !== undefined) ? match.precio : null, // <-- AGREGADA
                                         isFromOC: true, cantidad: cant, oc: nroOc
                                     });
                                     added++;
@@ -3116,6 +3216,7 @@ restoreSession() {
                                                     codigo: cod, desc: dsc,
                                                     ubicacion: (match && match.ubicacion && match.ubicacion !== "S/U") ? match.ubicacion : "",
                                                     bodega: pdfBodega, stock: match ? match.stock : null,
+                                                    precio: (match && match.precio !== undefined) ? match.precio : null, // <-- AGREGADA
                                                     isFromOC: true, cantidad: cant, oc: nroOc
                                                 });
                                                 added++;
@@ -3142,6 +3243,7 @@ restoreSession() {
                                             codigo: p.codigo, desc: p.desc,
                                             ubicacion: (p.ubicacion && p.ubicacion !== "S/U") ? p.ubicacion : "",
                                             bodega: pdfBodega, stock: p.stock,
+                                            precio: (p.precio !== undefined) ? p.precio : null, // <-- AGREGADA
                                             isFromOC: true, cantidad: 1, oc: nroOc
                                         });
                                         added++;
