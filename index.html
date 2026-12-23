@@ -1662,18 +1662,70 @@
                 });
             },
 
-            restoreSession() {
+restoreSession() {
                 const stored = localStorage.getItem('hub_logistico_excel_base');
                 if (stored) {
                     try {
                         const parsedData = JSON.parse(stored);
                         this.data = parsedData.map(item => ({...item, fisico: null}));
-                        document.getElementById('txt-excel-status').innerHTML = `<span style="color:var(--sys-green); font-weight:700;">Memoria Recuperada (${this.data.length} reg)</span>`;
+                        const src = localStorage.getItem('hub_logistico_excel_source');
+                        const label = src ? src : `Memoria Recuperada (${this.data.length} reg)`;
+                        document.getElementById('txt-excel-status').innerHTML = `<span style="color:var(--sys-green); font-weight:700;">${this.escapeHtml(label)}</span>`;
                         InvApp.loadData();
                         LblApp.loadData();
                     } catch (e) {
                         console.error("Error restaurando sesión:", e);
                     }
+                }
+                this.consumePendingLabels();
+            },
+
+            consumePendingLabels() {
+                const rawPending = localStorage.getItem('hub_logistico_pending_labels');
+                if (!rawPending) return false;
+                try {
+                    const items = JSON.parse(rawPending);
+                    localStorage.removeItem('hub_logistico_pending_labels');
+                    if (!Array.isArray(items) || items.length === 0) return false;
+
+                    let added = 0, updated = 0;
+                    items.forEach(item => {
+                        const cod = String(item.codigo || '').trim();
+                        if (!cod) return;
+                        const bod = String(item.bodega || 'S/B').trim();
+                        const ubi = String(item.ubicacion || 'S/U').trim();
+                        const qty = Math.max(1, parseInt(item.cantidad, 10) || 1);
+                        const stk = (item.stock !== null && item.stock !== undefined && !isNaN(item.stock)) ? Number(item.stock) : null;
+                        const existing = LblApp.queue.find(q =>
+                            q.codigo === cod && q.bodega === bod && q.ubicacion === ubi
+                        );
+                        if (existing) {
+                            existing.cantidad = qty;
+                            existing.stock = stk;
+                            existing.desc = String(item.desc || existing.desc || '').trim();
+                            updated++;
+                        } else {
+                            LblApp.queue.push({
+                                codigo: cod,
+                                desc: String(item.desc || '').trim(),
+                                ubicacion: ubi,
+                                bodega: bod,
+                                stock: stk,
+                                cantidad: qty,
+                                oc: String(item.oc || '').trim()
+                            });
+                            added++;
+                        }
+                    });
+
+                    LblApp.renderQueue();
+                    this.switchTab('lbl');
+                    LblApp.generarVistaPrevia();
+                    this.showToast(`Desde FDB: ${added} nueva(s)` + (updated > 0 ? `, ${updated} actualizada(s)` : '') + ' en cola de etiquetas');
+                    return true;
+                } catch (e) {
+                    console.error("Error recibiendo etiquetas desde FDB:", e);
+                    return false;
                 }
             },
 
@@ -1681,6 +1733,8 @@
                 if(confirm("¿Seguro que deseas borrar toda la memoria y el Excel base cargado?")) {
                     this.data = [];
                     localStorage.removeItem('hub_logistico_excel_base');
+                    localStorage.removeItem('hub_logistico_excel_source');
+                    localStorage.removeItem('hub_logistico_pending_labels');
                     document.getElementById('file-excel').value = '';
                     document.getElementById('file-pdf').value = '';
                     document.getElementById('txt-excel-status').textContent = 'Alimenta ambos sistemas';
@@ -1763,6 +1817,7 @@
                             
                             document.getElementById('txt-excel-status').innerHTML = `<span style="color:var(--sys-green); font-weight:700;">Cargado (${this.data.length} reg)</span>`;
                             localStorage.setItem('hub_logistico_excel_base', JSON.stringify(this.data));
+                            localStorage.removeItem('hub_logistico_excel_source');
                             InvApp.loadData();
                             LblApp.loadData();
                         }
@@ -3405,11 +3460,38 @@
             }
         };
 
-        // --- EVENT LISTENERS E INICIALIZACIÓN ---
+// --- EVENT LISTENERS E INICIALIZACIÓN ---
         document.addEventListener('DOMContentLoaded', () => {
             GlobalApp.restoreTheme();
             LblApp.initLabelConfig();
             GlobalApp.restoreSession();
+
+            const go = new URLSearchParams(window.location.search).get('go');
+            if (go === 'lbl' || go === 'inv') {
+                GlobalApp.switchTab(go);
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
+            }
+        });
+
+        // Sincronización en vivo cuando fdb-visor.html envía datos desde otra pestaña
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'hub_logistico_bridge_event' && e.newValue) {
+                try {
+                    const ev = JSON.parse(e.newValue);
+                    if (ev.reloadBase) {
+                        GlobalApp.restoreSession();
+                    } else {
+                        GlobalApp.consumePendingLabels();
+                    }
+                    if (ev.target === 'lbl' || ev.target === 'inv') {
+                        GlobalApp.switchTab(ev.target);
+                    }
+                } catch (err) {
+                    console.error('Error sincronizando con Lector FDB:', err);
+                }
+            }
         });
 
         document.getElementById('file-excel').addEventListener('change', e => { if (e.target.files[0]) GlobalApp.processExcel(e.target.files[0]); });
